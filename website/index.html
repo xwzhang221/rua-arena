@@ -3,683 +3,722 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RUA-Arena: Benchmarking Recursive Self-Improvement Harnesses for Robot-Use Agents</title>
-  <meta name="description" content="RUA-Arena is a harness-centric benchmark evaluating recursive self-improvement (RSI) generalization for Robot-Use Agents across 30 single-arm and bimanual tasks, 4 physical robot arms, and 6 controlled OOD dimensions.">
-  <meta property="og:title" content="RUA-Arena: Benchmarking Recursive Self-Improvement Harnesses for Robot-Use Agents">
-  <meta property="og:description" content="30 single-arm & bimanual Isaac Sim tasks, 539 verified layouts, 4 physical robots, 6 controlled generalization dimensions, and 7 official RSI harnesses under realistic RGB-only sensing.">
+  <title>RUA-Arena: Benchmarking Recursive Self-Improvement for Robot-Use Agents</title>
+  <meta name="description" content="RUA-Arena benchmarks recursive self-improvement for Robot-Use Agents across 30 single-arm and bimanual Isaac Sim tasks, 539 verified layouts, 4 robot arms, and 6 controlled out-of-distribution axes under RGB-only sensing.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:title" content="RUA-Arena: Benchmarking Recursive Self-Improvement for Robot-Use Agents">
+  <meta property="og:description" content="30 tasks · 539 verified layouts · 4 robot arms · 6 controlled OOD axes · 7 self-improving harnesses under realistic RGB-only sensing.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/figures/fig1_teaser.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- Sticky Translucent Top Navigation -->
-  <nav id="top-nav" class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v6"/><circle cx="12" cy="12" r="3"/><path d="M5 19l4.5-4.5"/><path d="M19 19l-4.5-4.5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
-          </svg>
-        </span>
-        RUA-Arena
+  <!-- ═════════ Floating Glass Capsule Navigation ═════════ -->
+  <nav id="capsule" class="capsule" aria-label="Primary">
+    <a class="brand" href="#top" aria-label="RUA-Arena home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6"/><circle cx="12" cy="12" r="3"/><path d="M5 19l4.5-4.5"/><path d="M19 19l-4.5-4.5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+      </span>
+      <span class="brand-word">RUA-Arena</span>
+    </a>
+
+    <div id="nav-track" class="nav-track">
+      <span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+      <a href="#overview">Overview</a>
+      <a href="#shifts">Shifts</a>
+      <a href="#protocol">Protocol</a>
+      <a href="#stats">Statistics</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#citation">Citation</a>
+    </div>
+
+    <div class="cap-actions">
+      <a class="cap-btn cap-ghost" href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Paper PDF
       </a>
-
-      <ul class="nav-links">
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#shifts">Generalization</a></li>
-        <li><a href="#protocol">Protocol</a></li>
-        <li><a href="#stats">Statistics</a></li>
-        <li><a href="#tasks">Tasks</a></li>
-        <li><a href="#comparison">Comparison</a></li>
-        <li><a href="#leaderboard">Leaderboard</a></li>
-        <li><a href="#citation">Citation</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <a class="nav-btn nav-btn-outline" href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
-        <a class="nav-btn nav-btn-dark" href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-          GitHub
-        </a>
-      </div>
+      <a class="cap-btn cap-dark" href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        GitHub
+      </a>
+      <button id="nav-burger" class="nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet">
+        <span></span><span></span>
+      </button>
     </div>
   </nav>
 
-  <!-- Monumental Editorial Hero + 3×3 Live Video Mosaic -->
+  <div id="nav-sheet" class="nav-sheet" aria-hidden="true">
+    <a href="#overview"><span>01</span>Overview</a>
+    <a href="#shifts"><span>02</span>Generalization Studio</a>
+    <a href="#protocol"><span>03</span>Protocol</a>
+    <a href="#stats"><span>04</span>Statistics</a>
+    <a href="#tasks"><span>05</span>Tasks</a>
+    <a href="#comparison"><span>06</span>Comparison</a>
+    <a href="#leaderboard"><span>07</span>Leaderboard</a>
+    <a href="#citation"><span>08</span>Citation</a>
+  </div>
+
+  <!-- ═════════ Monumental Minimal Hero ═════════ -->
   <header id="top" class="hero">
+    <div class="hero-mist" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="hero-top">
-        <div>
-          <div class="eyebrow-pill">
-            <span class="eyebrow-dot"></span>
-            ICML 2027 Submission &middot; Harness-Centric Embodied RSI Benchmark
-          </div>
-          <h1><span class="accent-word">RUA</span>-Arena</h1>
-          <p class="hero-subtitle">Benchmarking Recursive Self-Improvement Harnesses for Robot-Use Agents</p>
-          <div class="hero-meta">
-            <strong>Anonymous Authors</strong>
-            <span class="hero-meta-sep">&middot;</span>
-            <span>Under Double-Blind Review at ICML 2027</span>
-            <span class="hero-meta-sep">&middot;</span>
-            <span>NVIDIA Isaac Sim &middot; RGB-Only</span>
-          </div>
-        </div>
+      <div class="hero-head">
+        <h1 class="wordmark"><span class="wm-strong">RUA</span><span class="wm-dash">-</span><span class="wm-light">Arena</span></h1>
+        <p class="hero-subtitle">Benchmarking Recursive Self-Improvement for Robot-Use Agents</p>
 
-        <div class="hero-kpis" aria-label="Benchmark scale summary">
-          <div>
-            <div class="kpi-num">30</div>
-            <div class="kpi-lbl">Tasks</div>
-          </div>
-          <div>
-            <div class="kpi-num">539</div>
-            <div class="kpi-lbl">Layouts</div>
-          </div>
-          <div>
-            <div class="kpi-num">&times;4</div>
-            <div class="kpi-lbl">Arms</div>
-          </div>
-          <div>
-            <div class="kpi-num accent">6</div>
-            <div class="kpi-lbl">OOD Axes</div>
-          </div>
-          <div>
-            <div class="kpi-num accent">7</div>
-            <div class="kpi-lbl">Harnesses</div>
-          </div>
+        <dl class="ledger" aria-label="Benchmark scale">
+          <div class="ledger-cell"><dt>Tasks</dt><dd>30</dd></div>
+          <div class="ledger-cell"><dt>Layouts</dt><dd>539</dd></div>
+          <div class="ledger-cell"><dt>Robot Arms</dt><dd><span class="ledger-x">&times;</span>4</dd></div>
+          <div class="ledger-cell"><dt>OOD Axes</dt><dd>6</dd></div>
+          <div class="ledger-cell"><dt>Harnesses</dt><dd>7</dd></div>
+        </dl>
+
+        <div class="action-strip">
+          <a class="act act-primary" href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Paper PDF</span>
+          </a>
+          <a class="act" href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a class="act" href="#shifts">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>6-Axis Studio</span>
+          </a>
+          <a class="act" href="#leaderboard">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span>Leaderboard</span>
+          </a>
+          <a class="act" href="#citation">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h4v4c0 3-1.5 5-4 6"/><path d="M15 7h4v4c0 3-1.5 5-4 6"/></svg>
+            <span>BibTeX</span>
+          </a>
         </div>
       </div>
 
-      <!-- RoboWild-Style Hairline-Divided 5-Column Action Bar -->
-      <div class="action-bar">
-        <a class="action-cell primary" href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Paper (PDF)
-        </a>
-        <a class="action-cell" href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-          Code &amp; Suite
-        </a>
-        <a class="action-cell" href="#shifts">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          6-Axis Studio
-        </a>
-        <a class="action-cell" href="#leaderboard">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-          Leaderboard
-        </a>
-        <a class="action-cell" href="#citation">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
-          BibTeX
-        </a>
-      </div>
+      <!-- Dual-Mode Obsidian Cinema Frame -->
+      <div id="cinema" class="cinema" data-mode="mosaic">
+        <div class="cinema-screen">
+          <div id="hero-mosaic" class="mosaic-grid" aria-label="Nine live Isaac Sim rollouts"></div>
 
-      <!-- RobotAgentBench-Inspired 3×3 Live Cinema Video Mosaic -->
-      <div class="cinema-shell">
-        <div id="hero-mosaic" class="mosaic-grid"></div>
-        <div class="cinema-footer">
+          <div id="hud-stage" class="hud-stage" aria-label="Six-axis cinema viewer">
+            <video id="hud-video" muted loop playsinline preload="none"></video>
+            <div class="hud-vignette" aria-hidden="true"></div>
+            <div class="hud-top">
+              <span class="hud-chip"><span class="live-dot"></span><span id="hud-task">Spring Drawer Hold</span></span>
+              <span class="hud-chip hud-chip-mono" id="hud-arm">Dual ARX X5</span>
+            </div>
+            <div class="hud-dock">
+              <div class="hud-caption">
+                <span id="hud-index" class="hud-index">00</span>
+                <div>
+                  <div id="hud-title" class="hud-title">In-Distribution Baseline</div>
+                  <p id="hud-note" class="hud-note"></p>
+                </div>
+              </div>
+              <div id="hud-axes" class="hud-axes" role="tablist" aria-label="Generalization axis"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinema-bar">
           <div class="cinema-caption">
             <span class="live-dot"></span>
-            <span>9 Real NVIDIA Isaac Sim Rollouts &middot; Single-Arm &amp; Bimanual Physics &middot; Click any video to expand</span>
+            <span id="cinema-caption-text">Nine live Isaac Sim rollouts &middot; click any tile to expand</span>
           </div>
-          <button id="mosaic-toggle" class="cinema-ctrl-btn" type="button">Pause All</button>
+          <div id="mode-toggle" class="mode-toggle" role="tablist" aria-label="Showcase mode">
+            <span class="mode-thumb" aria-hidden="true"></span>
+            <button class="active" data-mode="mosaic" type="button" role="tab" aria-selected="true">3&times;3 Live Mosaic</button>
+            <button data-mode="hud" type="button" role="tab" aria-selected="false">6-Axis Cinema HUD</button>
+          </div>
+          <button id="mosaic-toggle" class="cinema-btn" type="button">
+            <span class="ico-pause" aria-hidden="true"></span><span class="lbl">Pause All</span>
+          </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Section 01: Overview & Tabbed Paper Figures -->
-  <section id="overview">
+  <main>
+  <!-- ═════════ 01 · Overview ═════════ -->
+  <section id="overview" class="sec sec-white">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>01 &mdash; Overview</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
-          <h2 class="sec-title">From ranking base models to <em>benchmarking harnesses</em>.</h2>
-          <p class="sec-lead">
-            Holding the base foundation model <strong>M</strong> and realistic RGB-only sensor interface <strong>I</strong> fixed, RUA-Arena isolates whether recursive self-improvement (RSI) harnesses genuinely transfer across shifting physical worlds or merely overfit to development scenes.
-          </p>
+          <div class="sec-index"><span class="si-num">01</span><span class="si-rule"></span><span>Overview</span></div>
+          <h2 class="sec-title">From ranking base models to <em>benchmarking self-improvement</em>.</h2>
         </div>
+        <p class="sec-lead">
+          With the foundation model and the RGB-only sensor interface held fixed, RUA-Arena asks one question: do self-improving agent harnesses genuinely transfer to shifted physical worlds, or do they overfit to the scenes they practiced in?
+        </p>
       </div>
 
       <div class="overview-grid">
-        <div class="abstract-card">
+        <article class="abstract reveal">
+          <div class="abstract-kicker">Abstract</div>
           <p class="abstract-lead">
-            Foundation-model Robot-Use Agents increasingly rely on self-improving agent harnesses&mdash;combining iterative code synthesis, reusable skill libraries, and persistent memory&mdash;to master physical manipulation without updating model weights.
+            Foundation-model Robot-Use Agents increasingly rely on self-improving harnesses&mdash;iterative code synthesis, reusable skill libraries, and persistent memory&mdash;to master physical manipulation without updating model weights.
           </p>
           <p>
-            However, existing robotics benchmarks remain overwhelmingly model-centric: they pair diverse foundation models with a single fixed wrapper, leaving self-improving harnesses uncompared on equal footing and obscuring whether practice gains generalize beyond development scenes.
+            Yet robotics benchmarks remain overwhelmingly model-centric: they pair many foundation models with a single fixed wrapper, leaving self-improving harnesses uncompared on equal footing and obscuring whether practice gains generalize beyond development scenes.
           </p>
           <p>
-            <strong>RUA-Arena</strong> spans 30 single-arm and bimanual tasks across four physical robot arms and diverse indoor environments. Harnesses evolve during development, freeze their learned artifacts read-only, and deploy zero-shot across six controlled generalization dimensions: novel scenes, unseen objects, structural task-rule shifts, language paraphrases, cross-embodiment robot swaps, and their simultaneous combination.
+            <strong>RUA-Arena</strong> spans 30 single-arm and bimanual tasks across four robot arms and six photorealistic indoor rooms. Harnesses evolve during development, freeze their learned artifacts read-only, and deploy zero-shot across six controlled generalization axes: novel scenes, unseen objects, structural task-rule shifts, language paraphrases, cross-embodiment swaps, and all five at once.
           </p>
-        </div>
+        </article>
 
-        <aside class="contrib-card">
-          <div class="contrib-title">Key Benchmark Contributions</div>
-          <ul class="contrib-list">
+        <aside class="contrib reveal">
+          <div class="contrib-head">
+            <span>Key Contributions</span>
+            <span class="mono-faint">04</span>
+          </div>
+          <ol class="contrib-list">
             <li>
-              <span class="contrib-num">01</span>
+              <span class="c-num" style="--c:var(--teal)">01</span>
               <div>
-                <strong>Harness-Centric RSI Paradigm</strong>
-                <span>Two-stage <em>Practice &rarr; Freeze &rarr; Transfer</em> evaluation comparing seven official harnesses under pinned base models to measure OOD transfer, Overfit Gap, and net gain (&Delta;<sub>RSI</sub>).</span>
+                <strong>Harness-centric RSI paradigm</strong>
+                <span>A two-stage <em>Practice &rarr; Freeze &rarr; Transfer</em> protocol compares seven harnesses under pinned base models, reporting OOD success, overfit gap, and net gain &Delta;<sub>RSI</sub>.</span>
               </div>
             </li>
             <li>
-              <span class="contrib-num">02</span>
+              <span class="c-num" style="--c:var(--blue)">02</span>
               <div>
-                <strong>Balanced Multi-Embodiment Suite</strong>
-                <span>30 non-overlapping single-arm and bimanual tasks (539 oracle-verified OpenUSD layouts) with full arm kinematics and variable compliance across four physical robot platforms.</span>
+                <strong>Balanced multi-embodiment suite</strong>
+                <span>30 non-overlapping single-arm and bimanual tasks, 539 oracle-verified OpenUSD layouts, and four robot platforms with full arm kinematics.</span>
               </div>
             </li>
             <li>
-              <span class="contrib-num">03</span>
+              <span class="c-num" style="--c:var(--bronze)">03</span>
               <div>
-                <strong>Controlled Multi-Axis &amp; Compositional Shifts</strong>
-                <span>Every task pairs its canonical development split with five single-factor shifts plus a simultaneous 5-in-1 compositional stress test to diagnose exact failure modes.</span>
+                <strong>Controlled &amp; compositional shifts</strong>
+                <span>Every task pairs its development split with five single-factor shifts and a simultaneous five-in-one stress test.</span>
               </div>
             </li>
             <li>
-              <span class="contrib-num">04</span>
+              <span class="c-num" style="--c:var(--crimson)">04</span>
               <div>
-                <strong>Realistic RGB-Only &amp; Isolated Execution</strong>
-                <span>Identical multi-view RGB perception server and OS-isolated workspaces without ground-truth states, simulator depth, or test-time reward feedback.</span>
+                <strong>RGB-only, isolated execution</strong>
+                <span>One shared multi-view RGB perception server and OS-isolated workspaces &mdash; no ground-truth state, simulator depth, or test-time reward.</span>
               </div>
             </li>
-          </ul>
+          </ol>
         </aside>
       </div>
 
-      <!-- Interactive Tabbed Paper Figure Viewer -->
-      <div class="fig-showcase">
-        <div id="fig-tabs" class="fig-tabs"></div>
-        <div class="fig-stage">
-          <img id="fig-img" src="assets/figures/fig1_teaser.png" alt="RUA-Arena paper figure">
+      <!-- Museum-Framed Tabbed Paper Figure Viewer -->
+      <div class="figviewer reveal">
+        <div class="figviewer-top">
+          <div id="fig-tabs" class="seg seg-light" role="tablist" aria-label="Paper figures"></div>
         </div>
-        <div class="fig-caption">
-          <span id="fig-cap"></span>
-          <span class="zoom-hint">Click figure to enlarge &#8599;</span>
-        </div>
+        <figure class="fig-mat">
+          <button id="fig-stage" class="fig-stage" type="button" aria-label="Enlarge figure">
+            <img id="fig-img" src="assets/figures/fig1_teaser.png" alt="RUA-Arena paper figure">
+            <span class="zoom-fab" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+            </span>
+          </button>
+          <figcaption class="fig-caption">
+            <p><span id="fig-label" class="fig-label">Figure 1.</span>
+            <span id="fig-cap"></span></p>
+            <div class="fig-nav">
+              <button id="fig-prev" class="round-btn" type="button" aria-label="Previous figure">&larr;</button>
+              <span id="fig-count" class="mono-faint">1 / 5</span>
+              <button id="fig-next" class="round-btn" type="button" aria-label="Next figure">&rarr;</button>
+            </div>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- Section 02: Interactive Controlled Generalization Studio -->
-  <section id="shifts">
+  <!-- ═════════ 02 · 6-Axis Generalization Studio ═════════ -->
+  <section id="shifts" class="sec sec-mist">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>02 &mdash; Controlled Generalization</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
+          <div class="sec-index"><span class="si-num">02</span><span class="si-rule"></span><span>Generalization Studio</span></div>
           <h2 class="sec-title">Six controlled shifts, <em>one physical world</em>.</h2>
-          <p class="sec-lead">
-            Select a showcase task and step through each evaluation split to inspect how a single physical factor changes while all others stay locked to the matched development layout&mdash;culminating in simultaneous 5-in-1 compositional transfer.
-          </p>
         </div>
+        <p class="sec-lead">
+          Pick a showcase task and step through each split. Exactly one physical factor changes while the rest stay locked to the matched development layout &mdash; until the compositional split shifts all five at once.
+        </p>
       </div>
 
-      <div class="demo-switcher">
-        <div id="demo-tabs" class="pill-group"></div>
-      </div>
+      <div id="demo-tabs" class="demo-tabs reveal" role="tablist" aria-label="Showcase task"></div>
 
-      <div class="studio-grid">
-        <div class="studio-stage-card">
-          <div id="studio-media-wrap" class="studio-media-wrap">
-            <!-- Dynamically populated with <video> or <img> -->
-            <div class="studio-badge-row">
-              <span id="studio-axis-badge" class="axis-floating-badge">00 · Dev</span>
-              <div id="media-mode-toggle" class="media-mode-toggle">
-                <button class="media-mode-btn active" data-mode="video" type="button">Live Video</button>
-                <button class="media-mode-btn" data-mode="still" type="button">High-Res Still</button>
+      <div class="studio reveal">
+        <div class="studio-stage">
+          <div id="studio-media" class="studio-media">
+            <div class="studio-overlay">
+              <span id="studio-badge" class="axis-badge">00 &middot; Dev</span>
+              <div id="media-mode" class="media-mode" role="tablist" aria-label="Media mode">
+                <button class="active" data-mode="video" type="button">Live Video</button>
+                <button data-mode="still" type="button">Still</button>
               </div>
             </div>
+            <div id="studio-hint" class="studio-hint"></div>
           </div>
-          <div class="studio-stage-foot">
-            <div>
-              <div class="studio-stage-head">
-                <h3 id="studio-title">Dev &mdash; In-Distribution Baseline</h3>
-                <span id="studio-arm-tag" class="studio-arm-tag">Dual ARX X5 &rarr; Dual I2RT YAM</span>
-              </div>
-              <p id="studio-note" class="studio-note"></p>
+          <div class="studio-foot">
+            <div class="studio-foot-head">
+              <h3 id="studio-title">In-Distribution Baseline</h3>
+              <span id="studio-arm" class="arm-tag">Dual ARX X5 &rarr; Dual I2RT YAM</span>
             </div>
-            <div id="var-lock-strip" class="var-lock-strip"></div>
+            <p id="studio-note" class="studio-note"></p>
+            <div id="var-lock" class="var-lock" aria-label="Variable lock matrix"></div>
           </div>
         </div>
 
-        <div class="axis-list-card">
-          <div class="axis-list-header">
+        <div class="axis-panel">
+          <div class="axis-panel-head">
             <span>Controlled Splits</span>
-            <span>539 Layouts Total</span>
+            <span class="axis-matrix-key" aria-hidden="true"><i>S</i><i>O</i><i>T</i><i>I</i><i>E</i></span>
+            <span>Layouts</span>
           </div>
-          <div id="axis-list"></div>
+          <div id="axis-list" class="axis-list" role="tablist" aria-label="Evaluation split"></div>
+          <div class="axis-panel-foot">
+            <span><i class="dot-lock"></i>Locked to Dev</span>
+            <span><i class="dot-shift"></i>Shifted</span>
+            <span class="mono-faint">539 total</span>
+          </div>
         </div>
       </div>
 
-      <div id="shift-filmstrip" class="filmstrip" aria-label="Quick preview of all seven splits"></div>
+      <div id="filmstrip" class="filmstrip reveal" aria-label="All seven splits"></div>
     </div>
   </section>
 
-  <!-- Section 03: Interactive Two-Stage Protocol & Live Cyclic Architecture -->
-  <section id="protocol">
+  <!-- ═════════ 03 · Protocol & Architecture ═════════ -->
+  <section id="protocol" class="sec sec-white">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>03 &mdash; Evaluation Architecture</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
-          <h2 class="sec-title">How self-improving harnesses <em>evolve and transfer</em>.</h2>
-          <p class="sec-lead">
-            Toggle between unfrozen Development Practice and read-only Frozen OOD Transfer, or switch across all seven benchmarked harnesses to inspect how artifacts, sensors, and isolation boundaries operate.
-          </p>
+          <div class="sec-index"><span class="si-num">03</span><span class="si-rule"></span><span>Protocol &amp; Architecture</span></div>
+          <h2 class="sec-title">Practice, freeze, <em>then transfer</em>.</h2>
         </div>
+        <p class="sec-lead">
+          Toggle between unfrozen development practice and read-only frozen transfer, and switch across the seven harnesses to see how artifacts, sensing, and isolation boundaries behave in each stage.
+        </p>
       </div>
 
-      <div class="protocol-controls">
-        <div class="stage-switch" role="tablist" aria-label="Evaluation stage switcher">
-          <button class="stage-btn active" data-stage="practice" type="button">
-            <span class="badge-letter">A</span>
-            Stage 1: Dev Practice
-          </button>
-          <button class="stage-btn" data-stage="transfer" type="button">
-            <span class="badge-letter">B</span>
-            Stage 2: Frozen OOD Transfer
-          </button>
+      <div class="proto-controls reveal">
+        <div id="stage-switch" class="stage-switch" role="tablist" aria-label="Evaluation stage">
+          <span class="stage-thumb" aria-hidden="true"></span>
+          <button class="active" data-stage="practice" type="button"><span class="stage-letter">1</span>Stage 1: Dev Practice</button>
+          <button data-stage="transfer" type="button"><span class="stage-letter">2</span>Stage 2: Frozen OOD Transfer</button>
         </div>
-        <div id="harness-pills" class="harness-pills"></div>
+        <div id="harness-pills" class="harness-pills" role="tablist" aria-label="Harness"></div>
       </div>
 
-      <!-- RoboWild-Inspired Live 4-Node Cyclic Architecture Canvas -->
-      <div class="arch-canvas">
-        <div class="arch-col">
-          <div class="arch-node accent-teal">
-            <div class="arch-node-top">
-              <h3>1. RGB-Only Sensor &amp; Task Input</h3>
-              <span class="state-pill practice">Calibrated Multi-View</span>
+      <div id="cycle" class="cycle reveal" data-stage="practice">
+        <article class="node n1">
+          <header class="node-head">
+            <span class="node-num">01</span>
+            <h3>RGB-Only Sensor &amp; Task Input</h3>
+            <span class="state-pill">Multi-View</span>
+          </header>
+          <div class="mv-frame">
+            <div class="mv-crop">
+              <video src="assets/videos/d3_multiview.mp4" poster="assets/studio/shift__D3_spring_drawer__Dev.jpg" autoplay muted loop playsinline preload="metadata"></video>
             </div>
-            <div class="multiview-frame">
-              <div class="multiview-video-crop">
-                <video src="assets/videos/d3_multiview.mp4" poster="assets/fancy/D3_spring_drawer__G-All.png" autoplay muted loop playsinline></video>
-              </div>
-              <div class="multiview-labels">
-                <span>FRONT (THIRD-PERSON)</span>
-                <span>LEFT WRIST</span>
-                <span>RIGHT WRIST</span>
-              </div>
-            </div>
-            <div class="contract-grid">
-              <div class="contract-box allow">
-                <div class="cb-head">&#10003; Observable</div>
-                Multi-view RGB cameras, live intrinsics/extrinsics, robot proprioception.
-              </div>
-              <div class="contract-box deny">
-                <div class="cb-head">&#10007; Strictly Unavailable</div>
-                Simulator depth maps, ground-truth object poses, overhead oracle views.
-              </div>
-            </div>
+            <div class="mv-labels"><span>Front &middot; Third-Person</span><span>Left Wrist</span><span>Right Wrist</span></div>
           </div>
-
-          <div class="arch-arrow-v" aria-hidden="true">&uarr;</div>
-
-          <div class="arch-node" id="arch-sim-node">
-            <div class="arch-node-top">
-              <h3>4. Isolated Multi-Embodiment Isaac Sim</h3>
-              <span id="sim-stage-pill" class="state-pill practice">Feedback Enabled</span>
-            </div>
-            <p id="sim-stage-desc" style="margin:0 0 10px;font-size:13.8px;color:var(--soft);"></p>
-            <div class="tool-chips" id="sim-stage-chips"></div>
+          <div class="contract">
+            <div class="contract-box allow"><b>Observable</b>Multi-view RGB, live intrinsics &amp; extrinsics, proprioception.</div>
+            <div class="contract-box deny"><b>Unavailable</b>Simulator depth, ground-truth poses, overhead oracle views.</div>
           </div>
+        </article>
+
+        <div class="link l12 lh" aria-hidden="true"><span class="rail"></span><span class="link-lbl">RGB + task</span></div>
+
+        <article class="node n2" id="harness-node">
+          <header class="node-head">
+            <span class="node-num">02</span>
+            <h3 id="harness-title">Harness</h3>
+            <span id="harness-pill" class="state-pill">Evolving</span>
+          </header>
+          <div id="harness-meta" class="harness-meta"></div>
+          <p id="harness-desc" class="node-desc"></p>
+          <div class="contract">
+            <div class="contract-box"><b>Pinned Base Model</b>Gemini 4 Neon &middot; GPT-6.2-Extra &middot; GPT-6-Luna</div>
+            <div class="contract-box"><b>Persisted Artifact <span id="artifact-lock" class="artifact-lock"></span></b><span id="artifact-val">None</span></div>
+          </div>
+        </article>
+
+        <div class="link l23 lv" aria-hidden="true"><span class="rail"></span><span class="link-lbl">Skill calls</span></div>
+
+        <div class="cycle-hub" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="30" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5"/></svg>
+          <span id="hub-label">Practice</span>
         </div>
 
-        <div class="arch-bridge" aria-hidden="true">
-          <span>&rarr;</span>
-          <span>&larr;</span>
-        </div>
-
-        <div class="arch-col">
-          <div class="arch-node accent-terra" id="arch-harness-node">
-            <div class="arch-node-top">
-              <h3 id="arch-harness-title">2. Harness: Pure VLM Zero-Shot</h3>
-              <span id="harness-stage-pill" class="state-pill practice">Unfrozen Artifacts</span>
-            </div>
-            <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--accent);margin-bottom:8px;" id="arch-harness-meta"></div>
-            <p id="arch-harness-desc" style="margin:0 0 12px;font-size:14px;color:var(--ink-2);"></p>
-            <div class="contract-grid">
-              <div class="contract-box">
-                <div class="cb-head" style="color:var(--ink-2);">Pinned Base Model (M)</div>
-                Gemini 4 Neon &middot; GPT-6.2-Extra &middot; GPT-6-Luna
-              </div>
-              <div class="contract-box">
-                <div class="cb-head" style="color:var(--ink-2);">Persisted Artifact</div>
-                <span id="arch-artifact-val">None (stateless)</span>
-              </div>
-            </div>
+        <article class="node n3">
+          <header class="node-head">
+            <span class="node-num">03</span>
+            <h3>Shared Perception &amp; Unified Control</h3>
+            <span id="perc-pill" class="state-pill">RGB Stack</span>
+          </header>
+          <p class="node-desc">Every harness shares identical perception services computed purely from RGB, and actuates all four robots through one morphology-agnostic end-effector and compliance interface.</p>
+          <div class="chips">
+            <span class="chip">SAM 3.1 Segmentation</span>
+            <span class="chip">Depth-Anything-3</span>
+            <span class="chip">6-DoF GraspNet</span>
+            <span class="chip">Lula IK &amp; Compliance</span>
           </div>
+        </article>
 
-          <div class="arch-arrow-v" aria-hidden="true">&darr;</div>
+        <div class="link l34 lh rev" aria-hidden="true"><span class="rail"></span><span class="link-lbl">Commands</span></div>
 
-          <div class="arch-node">
-            <div class="arch-node-top">
-              <h3>3. Shared Perception &amp; Unified Control</h3>
-              <span class="state-pill practice" id="arch-perc-pill">RGB-Only Stack</span>
-            </div>
-            <p style="margin:0 0 10px;font-size:13.8px;color:var(--soft);">
-              All harnesses share identical perception services computed purely from RGB inputs and actuate all four robots through one morphology-agnostic end-effector and compliance interface.
-            </p>
-            <div class="tool-chips">
-              <span class="tool-chip">SAM 3.1 Segmentation</span>
-              <span class="tool-chip">Depth-Anything-3 Metric</span>
-              <span class="tool-chip">6-DoF GraspNet</span>
-              <span class="tool-chip">Lula IK &amp; Compliance</span>
-            </div>
-          </div>
-        </div>
+        <article class="node n4">
+          <header class="node-head">
+            <span class="node-num">04</span>
+            <h3>Isolated Multi-Embodiment Isaac Sim</h3>
+            <span id="sim-pill" class="state-pill">Feedback On</span>
+          </header>
+          <p id="sim-desc" class="node-desc"></p>
+          <div id="sim-chips" class="chips"></div>
+        </article>
+
+        <div class="link l41 lv rev" aria-hidden="true"><span class="rail"></span><span id="feedback-lbl" class="link-lbl">Task feedback</span></div>
       </div>
 
-      <!-- RoboWild-Inspired 4 Physical Embodiments Strip -->
-      <div id="emb-strip" class="emb-strip"></div>
+      <div id="emb-strip" class="emb-strip reveal"></div>
 
-      <div style="margin-top:18px;text-align:right;">
-        <button id="open-fig4-btn" class="seg-pill" type="button">Inspect Full Paper Diagram (Figure 4) &#8599;</button>
+      <div class="proto-foot">
+        <button id="open-fig4" class="text-btn" type="button">Inspect the full paper diagram (Figure 4) <span aria-hidden="true">&#8599;</span></button>
       </div>
     </div>
   </section>
 
-  <!-- Section 04: Interactive Publication SVG Charts (Real Verified Suite Stats Only) -->
-  <section id="stats">
+  <!-- ═════════ 04 · Dataset Statistics ═════════ -->
+  <section id="stats" class="sec sec-warm">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>04 &mdash; Benchmark Statistics</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
+          <div class="sec-index"><span class="si-num">04</span><span class="si-rule"></span><span>Dataset Statistics</span></div>
           <h2 class="sec-title">Balanced across <em>arms, domains, and rooms</em>.</h2>
-          <p class="sec-lead">
-            Verified structural composition of all 30 tasks and 539 oracle-verified layouts in RUA-Arena. Hover any chart segment or bar to inspect exact verified counts.
-          </p>
         </div>
+        <p class="sec-lead">
+          The verified composition of all 30 tasks and 539 oracle-checked layouts. Hover any segment or bar to read exact counts.
+        </p>
       </div>
 
-      <div class="stats-grid">
-        <!-- Chart 1: Interactive SVG Donut -->
-        <div class="chart-card">
-          <div class="chart-kicker">Task Taxonomy</div>
-          <h3 class="chart-title">Six Manipulation Domains</h3>
-          <p class="chart-sub">30 non-overlapping single-arm and bimanual skills spanning articulated, force-controlled, and semantic challenges.</p>
+      <div class="charts">
+        <article class="chart reveal">
+          <div class="chart-kicker"><span>A</span>Task Taxonomy</div>
+          <h3 class="chart-title">Six manipulation domains</h3>
+          <p class="chart-sub">30 non-overlapping single-arm and bimanual skills.</p>
           <div class="donut-wrap">
-            <svg id="domain-donut" class="donut-svg" viewBox="0 0 200 200" aria-label="Task domain distribution donut chart"></svg>
-            <div id="domain-legend" class="donut-legend"></div>
+            <svg id="donut" class="donut" viewBox="0 0 200 200" role="img" aria-label="Tasks per manipulation domain"></svg>
+            <div id="donut-legend" class="donut-legend"></div>
           </div>
-        </div>
+        </article>
 
-        <!-- Chart 2: Interactive SVG Stacked Split Bars -->
-        <div class="chart-card">
-          <div class="chart-kicker">Controlled Evaluation Splits</div>
-          <h3 class="chart-title">539 Oracle-Verified Layouts</h3>
-          <p class="chart-sub">Evenly split between single-arm (268 layouts) and bimanual (271 layouts) episodes across Dev and all six OOD dimensions.</p>
-          <svg id="split-bars" class="bar-chart-svg" viewBox="0 0 460 215" aria-label="Verified layouts per evaluation split"></svg>
-          <div id="split-tooltip" class="chart-tooltip">Hover any split bar to view single-arm vs. bimanual breakdown.</div>
-        </div>
+        <article class="chart reveal">
+          <div class="chart-kicker"><span>B</span>Evaluation Splits</div>
+          <h3 class="chart-title">539 oracle-verified layouts</h3>
+          <p class="chart-sub">268 single-arm and 271 bimanual layouts across Dev and six OOD splits.</p>
+          <svg id="split-bars" class="bars" viewBox="0 0 460 220" role="img" aria-label="Verified layouts per evaluation split"></svg>
+          <div id="split-readout" class="readout">Hover a bar for the single-arm / bimanual breakdown.</div>
+        </article>
 
-        <!-- Chart 3: Four Physical Robot Platforms Ledger -->
-        <div class="chart-card">
-          <div class="chart-kicker">Multi-Embodiment Coverage</div>
-          <h3 class="chart-title">Four Real-Arm Physics Platforms</h3>
-          <p class="chart-sub">Zero-shot cross-embodiment transfer from canonical Dev arms to unseen target arms with distinct kinematics.</p>
-          <div id="robot-ledger" class="ledger-bars"></div>
-        </div>
+        <article class="chart reveal">
+          <div class="chart-kicker"><span>C</span>Embodiments</div>
+          <h3 class="chart-title">Four robot platforms</h3>
+          <p class="chart-sub">Zero-shot transfer from development arms to unseen arms with distinct kinematics.</p>
+          <div id="robot-ledger" class="robot-ledger"></div>
+        </article>
 
-        <!-- Chart 4: Six Indoor Environments Gallery -->
-        <div class="chart-card">
-          <div class="chart-kicker">Photorealistic OpenUSD Rooms</div>
-          <h3 class="chart-title">Six Distinct Indoor Environments</h3>
-          <p class="chart-sub">Canonical wood-desk practice room paired with held-out indoor scenes varying illumination, geometry, and table height.</p>
-          <div id="rooms-gallery" class="rooms-mini-grid"></div>
-        </div>
+        <article class="chart reveal">
+          <div class="chart-kicker"><span>D</span>Environments</div>
+          <h3 class="chart-title">Six indoor rooms</h3>
+          <p class="chart-sub">A development wood-desk room paired with held-out rooms varying light, geometry, and table height.</p>
+          <div id="rooms" class="rooms"></div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Section 05: Tasks in Motion Marquee + Full 30-Task Explorer -->
-  <section id="tasks">
+  <!-- ═════════ 05 · Tasks in Motion ═════════ -->
+  <section id="tasks" class="sec sec-white">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>05 &mdash; Task Suite</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
-          <h2 class="sec-title">Manipulation tasks, <em>in motion</em>.</h2>
-          <p class="sec-lead">
-            Explore real NVIDIA Isaac Sim rollouts across single-arm and bimanual tasks. Click any moving preview or task card below to open the full-resolution player.
-          </p>
+          <div class="sec-index"><span class="si-num">05</span><span class="si-rule"></span><span>Task Suite</span></div>
+          <h2 class="sec-title">30 manipulation tasks, <em>in motion</em>.</h2>
         </div>
-        <div class="marquee-controls">
-          <button id="marquee-pause" class="seg-pill" type="button">Pause scrolling</button>
+        <div class="sec-lead-col">
+          <p class="sec-lead">Live Isaac Sim rollouts across single-arm and bimanual tasks. Hover to pause, click any clip for the full player.</p>
+          <button id="marquee-pause" class="ghost-pill" type="button"><span class="ico-pause" aria-hidden="true"></span><span class="lbl">Pause scrolling</span></button>
         </div>
       </div>
+    </div>
 
-      <!-- Dual-Row Auto-Scrolling Marquee -->
-      <div id="marquee-shell" class="marquee-shell">
-        <div id="marquee-row-1" class="marquee-row"></div>
-        <div id="marquee-row-2" class="marquee-row reverse"></div>
-      </div>
+    <div id="marquee" class="marquee reveal">
+      <div class="marquee-row"><div id="marquee-1" class="marquee-track"></div></div>
+      <div class="marquee-row"><div id="marquee-2" class="marquee-track rev"></div></div>
+    </div>
 
-      <!-- Complete Filterable & Searchable 30-Task Catalog -->
-      <div class="catalog-toolbar">
-        <div class="pill-group" id="task-filters">
-          <button class="seg-pill active" data-filter="all" type="button">All (30)</button>
-          <button class="seg-pill" data-filter="single" type="button">Single-Arm (15)</button>
-          <button class="seg-pill" data-filter="dual" type="button">Bimanual (15)</button>
-          <button class="seg-pill" data-filter="Articulated Mechanisms" type="button">Articulated</button>
-          <button class="seg-pill" data-filter="Compliant & Force Control" type="button">Compliant</button>
-          <button class="seg-pill" data-filter="Bimanual Transport" type="button">Transport</button>
-          <button class="seg-pill" data-filter="Semantic Sorting" type="button">Sorting</button>
-          <button class="seg-pill" data-filter="Spatial & Photo Align" type="button">Spatial</button>
-          <button class="seg-pill" data-filter="Detour & Occlusion" type="button">Detour</button>
+    <div class="wrap">
+      <div class="catalog-bar reveal">
+        <div id="task-filters" class="filter-pills" role="tablist" aria-label="Filter tasks">
+          <button class="active" data-filter="all" type="button">All <i>30</i></button>
+          <button data-filter="single" type="button">Single-Arm <i>15</i></button>
+          <button data-filter="dual" type="button">Bimanual <i>15</i></button>
+          <span class="filter-sep" aria-hidden="true"></span>
+          <button data-filter="Articulated Mechanisms" type="button">Articulated</button>
+          <button data-filter="Compliant & Force Control" type="button">Compliant</button>
+          <button data-filter="Bimanual Transport" type="button">Transport</button>
+          <button data-filter="Semantic Sorting" type="button">Sorting</button>
+          <button data-filter="Spatial & Photo Align" type="button">Spatial</button>
+          <button data-filter="Detour & Occlusion" type="button">Detour</button>
         </div>
-        <input id="task-search" class="task-search" type="search" placeholder="Search tasks or domains...">
+        <label class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="task-search" type="search" placeholder="Search tasks or domains" aria-label="Search tasks">
+        </label>
       </div>
       <p id="task-count" class="task-count"></p>
       <div id="task-grid" class="task-grid"></div>
     </div>
   </section>
 
-  <!-- Section 06: Landscape Comparison (Table 1) -->
-  <section id="comparison">
+  <!-- ═════════ 06 · Landscape Comparison ═════════ -->
+  <section id="comparison" class="sec sec-mist">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>06 &mdash; Landscape Comparison</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
-          <h2 class="sec-title">Comparison with 2026 <em>embodied benchmarks</em>.</h2>
-          <p class="sec-lead">
-            RUA-Arena uniquely unifies multi-scene cross-embodiment simulation with structural task-rule shifts, simultaneous compositional transfer, frozen RSI transfer, harness-centric benchmarking, and isolated zero-privileged execution.
-          </p>
+          <div class="sec-index"><span class="si-num">06</span><span class="si-rule"></span><span>Landscape Comparison</span></div>
+          <h2 class="sec-title">How RUA-Arena compares to <em>2026 embodied benchmarks</em>.</h2>
         </div>
+        <p class="sec-lead">
+          Table 1 of the paper. RUA-Arena is the only suite that combines multi-scene cross-embodiment simulation with task-rule shifts, compositional transfer, frozen RSI evaluation, and isolated zero-privilege execution.
+        </p>
       </div>
 
-      <div class="table-shell">
-        <table class="acad">
+      <div class="table-card reveal">
+        <table class="acad cmp">
+          <colgroup><col class="c-name"><col span="9"></colgroup>
           <thead>
-            <tr class="group-row">
-              <th rowspan="2" style="vertical-align:middle;">Benchmark</th>
-              <th colspan="2">Environment</th>
-              <th colspan="3">Generalization</th>
-              <th colspan="4">Evaluation Protocol</th>
+            <tr class="grp">
+              <th rowspan="2" class="th-left">Benchmark</th>
+              <th colspan="2"><span style="--g:var(--teal)">Environment</span></th>
+              <th colspan="3"><span style="--g:var(--blue)">Generalization</span></th>
+              <th colspan="4"><span style="--g:var(--bronze)">Evaluation Protocol</span></th>
             </tr>
-            <tr class="col-row">
-              <th>Multi-Scene</th>
-              <th>Cross-Emb.</th>
-              <th>OOD Eval</th>
-              <th>Task Shift</th>
-              <th>Compositional</th>
-              <th>RUA-Native</th>
-              <th>RSI Transfer</th>
-              <th>Harness-Centric</th>
-              <th>Anti-Cheat</th>
+            <tr>
+              <th>Multi-Scene</th><th>Cross-Emb.</th>
+              <th>OOD Eval</th><th>Task Shift</th><th>Compositional</th>
+              <th>RUA-Native</th><th>RSI Transfer</th><th>Harness-Centric</th><th>Anti-Cheat</th>
             </tr>
           </thead>
-          <tbody id="cmp-tbody"></tbody>
+          <tbody id="cmp-body"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- Section 07: Official Harness Leaderboard (Strictly Blank Placeholders) -->
-  <section id="leaderboard">
+  <!-- ═════════ 07 · Official Arena Leaderboard ═════════ -->
+  <section id="leaderboard" class="sec sec-white">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>07 &mdash; Official Arena Leaderboard</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
-          <h2 class="sec-title">Harness standings <em>across pinned models</em>.</h2>
-          <p class="sec-lead">
-            Each full sweep evaluates 30 tasks &times; 7 splits &times; 7 harnesses = 1,470 isolated episodes under matched reasoning effort and identical RGB-only sensing.
-          </p>
+          <div class="sec-index"><span class="si-num">07</span><span class="si-rule"></span><span>Official Arena Leaderboard</span></div>
+          <h2 class="sec-title">Harness standings, <em>across pinned models</em>.</h2>
+        </div>
+        <p class="sec-lead">
+          Each full sweep evaluates 30 tasks &times; 7 splits &times; 7 harnesses = 1,470 isolated episodes under matched reasoning effort and identical RGB-only sensing.
+        </p>
+      </div>
+
+      <div class="lb-bar reveal">
+        <div id="model-tabs" class="seg seg-light" role="tablist" aria-label="Base model"></div>
+        <div id="lb-views" class="seg seg-light" role="tablist" aria-label="Table view">
+          <button class="active" data-view="main" type="button">Main Leaderboard (Table 4)</button>
+          <button data-view="arms" type="button">Single vs. Bimanual (Table 5)</button>
+          <button data-view="ablations" type="button">Protocol Ablations (Table 6)</button>
         </div>
       </div>
 
-      <div class="lb-bar">
-        <div id="model-tabs" class="pill-group"></div>
-        <div id="lb-view-tabs" class="pill-group">
-          <button class="seg-pill active" data-view="main" type="button">Main Leaderboard (Table 4)</button>
-          <button class="seg-pill" data-view="arms" type="button">Single vs. Bimanual (Table 5)</button>
-          <button class="seg-pill" data-view="ablations" type="button">Protocol Ablations (Table 6)</button>
-        </div>
-      </div>
+      <div id="lb-notice" class="lb-notice reveal"></div>
 
-      <div id="lb-notice" class="pending-notice"></div>
-
-      <!-- View 1: Main Leaderboard -->
-      <div id="lb-view-main" class="table-shell">
-        <table class="acad">
+      <div id="lb-main" class="table-card lb-card reveal">
+        <table class="acad lb">
+          <colgroup>
+            <col style="width:15.5%"><col style="width:17.5%">
+            <col span="7" style="width:6.6%"><col style="width:7.2%"><col style="width:6.8%"><col style="width:6.8%">
+          </colgroup>
           <thead>
-            <tr class="col-row">
-              <th>Harness</th>
-              <th style="text-align:left;">RSI Mechanism</th>
-              <th class="sortable" data-col="dev">Dev &#8597;</th>
-              <th class="sortable" data-col="scene">Scene &#8597;</th>
-              <th class="sortable" data-col="object">Object &#8597;</th>
-              <th class="sortable" data-col="task">Task &#8597;</th>
-              <th class="sortable" data-col="instr">Instr. &#8597;</th>
-              <th class="sortable" data-col="emb">Emb. &#8597;</th>
-              <th class="sortable" data-col="comp">Comp. &#8597;</th>
-              <th class="sortable" data-col="ood" title="OOD Macro Success Rate (%)">OOD Avg &#8597;</th>
-              <th class="sortable" data-col="gap" title="Overfit Gap (Dev − OOD, pp)">Gap &#8597;</th>
-              <th class="sortable" data-col="drsi" title="Net RSI Gain over Zero-Shot (pp)">&Delta;<sub>RSI</sub> &#8597;</th>
+            <tr>
+              <th class="th-left">Harness</th>
+              <th class="th-left">RSI Mechanism</th>
+              <th class="sortable" data-col="dev">Dev</th>
+              <th class="sortable" data-col="scene">Scene</th>
+              <th class="sortable" data-col="object">Object</th>
+              <th class="sortable" data-col="task">Task</th>
+              <th class="sortable" data-col="instr">Instr.</th>
+              <th class="sortable" data-col="emb">Emb.</th>
+              <th class="sortable" data-col="comp">Comp.</th>
+              <th class="sortable th-key" data-col="ood" title="OOD macro success rate (%)">OOD Avg</th>
+              <th class="sortable" data-col="gap" title="Overfit gap: Dev − OOD (pp)">Gap</th>
+              <th class="sortable" data-col="drsi" title="Net RSI gain over zero-shot (pp)">&Delta;<sub>RSI</sub></th>
             </tr>
           </thead>
-          <tbody id="lb-tbody"></tbody>
+          <tbody id="lb-body"></tbody>
         </table>
       </div>
 
-      <!-- View 2: Single-Arm vs Bimanual -->
-      <div id="lb-view-arms" class="table-shell" style="display:none;">
-        <table class="acad">
+      <div id="lb-arms" class="table-card lb-card" hidden>
+        <table class="acad lb">
+          <colgroup><col style="width:22%"><col span="6"></colgroup>
           <thead>
-            <tr class="group-row">
-              <th rowspan="2" style="vertical-align:middle;">Harness</th>
-              <th colspan="2">Gemini 4 Neon</th>
-              <th colspan="2">GPT-6.2-Extra</th>
-              <th colspan="2">GPT-6-Luna</th>
+            <tr class="grp">
+              <th rowspan="2" class="th-left">Harness</th>
+              <th colspan="2"><span style="--g:var(--teal)">Gemini 4 Neon</span></th>
+              <th colspan="2"><span style="--g:var(--blue)">GPT-6.2-Extra</span></th>
+              <th colspan="2"><span style="--g:var(--bronze)">GPT-6-Luna</span></th>
             </tr>
-            <tr class="col-row">
-              <th>Single-Arm (15)</th>
-              <th>Bimanual (15)</th>
-              <th>Single-Arm (15)</th>
-              <th>Bimanual (15)</th>
-              <th>Single-Arm (15)</th>
-              <th>Bimanual (15)</th>
+            <tr>
+              <th>Single-Arm (15)</th><th>Bimanual (15)</th>
+              <th>Single-Arm (15)</th><th>Bimanual (15)</th>
+              <th>Single-Arm (15)</th><th>Bimanual (15)</th>
             </tr>
           </thead>
-          <tbody id="lb-arms-tbody"></tbody>
+          <tbody id="lb-arms-body"></tbody>
         </table>
       </div>
 
-      <!-- View 3: Protocol Ablations -->
-      <div id="lb-view-ablations" class="table-shell" style="display:none;">
-        <table class="acad">
+      <div id="lb-abl" class="table-card lb-card" hidden>
+        <table class="acad lb">
+          <colgroup><col style="width:40%"><col span="4"></colgroup>
           <thead>
-            <tr class="col-row">
-              <th>Evaluation Setting</th>
-              <th>Dev SR (%)</th>
-              <th>OOD SR (%)</th>
-              <th>Overfit Gap (pp)</th>
-              <th>&Delta;<sub>RSI</sub> (pp)</th>
+            <tr>
+              <th class="th-left">Evaluation Setting</th>
+              <th>Dev SR (%)</th><th>OOD SR (%)</th><th>Overfit Gap (pp)</th><th>&Delta;<sub>RSI</sub> (pp)</th>
             </tr>
           </thead>
-          <tbody id="lb-abl-tbody"></tbody>
+          <tbody id="lb-abl-body"></tbody>
         </table>
       </div>
+
+      <p class="lb-legend">
+        <span><b>OOD Avg</b> macro success over the six OOD splits</span>
+        <span><b>Gap</b> Dev &minus; OOD, in points</span>
+        <span><b>&Delta;<sub>RSI</sub></b> net gain over the zero-shot baseline</span>
+      </p>
     </div>
   </section>
 
-  <!-- Section 08: Reproducibility & Citation -->
-  <section id="citation">
+  <!-- ═════════ 08 · Reproducibility & Citation ═════════ -->
+  <section id="citation" class="sec sec-mist">
     <div class="wrap">
-      <div class="sec-eyebrow"><span class="sec-ring"></span>08 &mdash; Reproducibility &amp; Citation</div>
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div>
-          <h2 class="sec-title">Reproducible harness evaluation, <em>open to the community</em>.</h2>
+          <div class="sec-index"><span class="si-num">08</span><span class="si-rule"></span><span>Reproducibility &amp; Citation</span></div>
+          <h2 class="sec-title">Reproducible evaluation, <em>open to everyone</em>.</h2>
         </div>
+        <p class="sec-lead">Three commands take you from a clean checkout to a full two-stage sweep. If RUA-Arena helps your research, please cite the paper.</p>
       </div>
 
       <div class="cite-grid">
-        <div class="code-card">
-          <div class="code-card-head">
-            <span class="code-card-title">Three-Step Evaluation Workflow</span>
-            <button id="copy-cli" class="copy-btn" type="button">Copy CLI</button>
+        <article class="steps-card reveal">
+          <div class="card-head">
+            <span>Three-Step Evaluation</span>
+            <button id="copy-cli" class="copy-btn" type="button">Copy all</button>
           </div>
-<pre id="cli-code"># 1. Verify isolated sandbox and SHA-256 task manifests
-rua-arena verify --check-isolation --check-manifests
+          <ol id="cli-steps" class="steps">
+            <li>
+              <span class="step-n">1</span>
+              <div><b>Verify sandbox &amp; manifests</b><code>rua-arena verify --check-isolation --check-manifests</code></div>
+            </li>
+            <li>
+              <span class="step-n">2</span>
+              <div><b>Launch the shared RGB perception stack</b><code>rua-arena serve-perception --gpu 0</code></div>
+            </li>
+            <li>
+              <span class="step-n">3</span>
+              <div><b>Run practice &rarr; freeze &rarr; transfer</b><code>rua-arena eval --suite all-30 --model gemini-4-neon --harnesses all</code></div>
+            </li>
+          </ol>
+        </article>
 
-# 2. Launch shared RGB-only perception stack (SAM 3.1 + DA3 + 6-DoF Grasp)
-rua-arena serve-perception --gpu 0 --port 18114
-
-# 3. Run a full two-stage (Practice -&gt; Freeze -&gt; OOD Transfer) sweep
-rua-arena eval --suite all-30 --model gemini-4-neon \
-  --harnesses zero_shot,rpent,enpire,aspire,embodiedevo,roborsi,seek</pre>
-        </div>
-
-        <div class="code-card">
-          <div class="code-card-head">
-            <span class="code-card-title">BibTeX Citation</span>
-            <button id="copy-bib" class="copy-btn" type="button">Copy BibTeX</button>
+        <article class="bib-card reveal">
+          <div class="card-head">
+            <span>BibTeX</span>
+            <button id="copy-bib" class="copy-btn dark" type="button">Copy BibTeX</button>
           </div>
-<pre id="bib-code">@inproceedings{anonymous2027ruaarena,
-  title     = {{RUA-Arena}: Benchmarking Recursive Self-Improvement
-               Harnesses for Robot-Use Agents},
-  author    = {Anonymous Authors},
-  booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2027}
+<pre id="bib-code"><span class="b-k">@inproceedings</span>{ruaarena2027,
+  <span class="b-f">title</span>     = {{RUA-Arena}: Benchmarking Recursive Self-Improvement
+               for Robot-Use Agents},
+  <span class="b-f">author</span>    = {Anonymous Authors},
+  <span class="b-f">booktitle</span> = {International Conference on Machine Learning (ICML)},
+  <span class="b-f">year</span>      = {2027}
 }</pre>
-        </div>
+        </article>
       </div>
     </div>
   </section>
+  </main>
 
-  <!-- Dark Obsidian Editorial Footer -->
-  <footer>
-    <div class="wrap footer-inner">
-      <div>
-        <div class="footer-brand">RUA-Arena</div>
-        <div class="footer-sub">Benchmarking Recursive Self-Improvement Harnesses for Robot-Use Agents &middot; ICML 2027 Anonymous Submission.</div>
+  <!-- ═════════ Obsidian Footer ═════════ -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <div class="footer-mark">RUA-Arena</div>
+          <p class="footer-sub">Benchmarking Recursive Self-Improvement for Robot-Use Agents</p>
+        </div>
+        <nav class="footer-cols" aria-label="Footer">
+          <div>
+            <span class="fc-h">Resources</span>
+            <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
+            <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
+            <a href="#citation">BibTeX</a>
+          </div>
+          <div>
+            <span class="fc-h">Explore</span>
+            <a href="#shifts">Generalization Studio</a>
+            <a href="#protocol">Protocol</a>
+            <a href="#tasks">Task Suite</a>
+          </div>
+          <div>
+            <span class="fc-h">Results</span>
+            <a href="#comparison">Comparison</a>
+            <a href="#leaderboard">Leaderboard</a>
+            <a href="#stats">Statistics</a>
+          </div>
+        </nav>
       </div>
-      <div class="footer-links">
-        <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
-        <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
-        <a href="#shifts">Generalization</a>
-        <a href="#protocol">Protocol</a>
-        <a href="#leaderboard">Leaderboard</a>
-        <a href="#top">Back to top &uarr;</a>
+      <div class="footer-bottom">
+        <span>&copy; 2027 RUA-Arena</span>
+        <span>Rendered in NVIDIA Isaac Sim</span>
       </div>
     </div>
   </footer>
 
-  <!-- Unified Image + Video Lightbox Modal -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Media preview">
-    <div class="lightbox-box">
-      <div id="lightbox-media" class="lightbox-media"></div>
-      <div class="lightbox-bar">
+  <a id="to-top" class="to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">&uarr;</span> Top</a>
+
+  <!-- ═════════ Lightbox ═════════ -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Media preview" aria-hidden="true">
+    <div class="lb-box">
+      <div id="lb-media" class="lb-media"></div>
+      <div class="lb-meta">
         <div>
-          <div id="lightbox-title" class="lightbox-title"></div>
-          <div id="lightbox-desc" class="lightbox-desc"></div>
+          <div id="lb-title" class="lb-title"></div>
+          <div id="lb-desc" class="lb-desc"></div>
         </div>
-        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close preview">&#10005;</button>
+        <button id="lb-close" class="lb-close" type="button" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
     </div>
   </div>
