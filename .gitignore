@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+# Keep local working files and raw debug data out of the public GitHub Pages repo
+/data/
+/paper/
+/scripts/
+/website/assets/renders/
+/website/assets/showcase/
+/website/assets/showcase_crops/
