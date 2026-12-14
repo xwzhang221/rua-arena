@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents</title>
   <meta name="description" content="Compare seven robot-use agent harnesses on 30 manipulation tasks across 539 verified OpenUSD layouts and six controlled distribution shifts.">
-  <meta name="theme-color" content="#F6F8FA">
+  <meta name="theme-color" content="#F5F0EB">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/figures/fig1_teaser.png">
@@ -74,7 +74,7 @@
               <path d="M154 64h52v46h-52zM148 120h64m-58-6v12m52-12v12M8 10h10m-5-5v10m330-5h10m-5-5v10"/>
             </g>
             <use href="#manipulator"/><use href="#manipulator" transform="translate(360) scale(-1 1)"/>
-            <path d="m180 69 16 9v18l-16 9-16-9V78z" fill="#dbeee8" stroke-width="1.5"/>
+            <path d="m180 69 16 9v18l-16 9-16-9V78z" fill="#DFECE6" stroke-width="1.5"/>
             <path d="m180 87 16-9v18l-16 9z" fill="currentColor" opacity=".22"/>
             <path d="m164 78 16 9 16-9m-16 9v18" stroke-width="1.5"/>
           </svg>
@@ -113,7 +113,7 @@
       <div class="overview-grid">
         <article>
           <h3>Abstract</h3>
-          <p>A robot learns to hold a spring-loaded drawer open while it puts a block inside. How much of that practice helps when the drawer becomes a hinged toolbox?</p>
+          <p>A bimanual agent learns to carry a loaded serving tray across a tabletop divider in a study. How much of that practice transfers when the scene moves to a dining room, the tray becomes a lidded pot, and the robot hardware swaps zero-shot?</p>
           <p>The software around a robot-use agent’s model, called a harness, can revise control code, store lessons from failed attempts or build reusable skills. RUA-Arena tests these strategies on 30 manipulation tasks in NVIDIA Isaac Sim.</p>
           <p>After development, we freeze each harness’s work and run it on unseen layouts. Five out-of-distribution (OOD) tests change one factor at a time. A sixth combines all five changes in a single rollout.</p>
         </article>

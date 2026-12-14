@@ -208,7 +208,7 @@ modal.onclose = () => {
 };
 
 const reel = data.heroReel;
-choices('#reel', ['Toolbox', 'Unstack', 'Tray', 'Breadbox', 'Stack', 'Pour'].map((label, i) =>
+choices('#reel', ['Tray', 'Unstack', 'Breadbox', 'Toolbox', 'Stack', 'Pour'].map((label, i) =>
   `<span>${String(i + 1).padStart(2,'0')}</span>${label}`), showReel);
 function showReel(i) {
   const clip = reel[i];
@@ -226,20 +226,18 @@ showReel(0);
 const figures = [...data.paperFigures].sort((a, b) => a.id.localeCompare(b.id));
 function showFigure(i) {
   const fig = figures[i];
-  const caption = fig.id === 'fig5'
-    ? 'Verified layouts across seven evaluation splits and four robot platforms, alongside a selection of indoor environments.'
-    : fig.caption;
+  const caption = fig.caption;
   $('#figure').innerHTML = `<button aria-label="Enlarge ${fig.label}"><img src="${fig.src}" alt="${fig.label}" loading="lazy"></button>
     <figcaption><b>Fig ${i + 1}</b><span>${caption}</span></figcaption>`;
   const open = () => showMedia(fig.label, caption, fig.src);
   $('#figure button').onclick = open;
   $('#figure figcaption').append(control('zoom', 'Enlarge figure', open));
 }
-choices('#fig-tabs', ['Teaser', 'Shifts', '30-Task Wheel', 'Protocol', 'Stats & Rooms'].map((name, i) =>
+choices('#fig-tabs', ['Teaser', 'Shift Matrix', '30-Task Wheel', 'System & Robots', 'Splits & Rooms'].map((name, i) =>
   `<span>Fig ${i + 1}</span> ${name}`), showFigure);
 showFigure(0);
 
-const hues = ['#1E56A0', '#0E5A4C', '#B45309', '#5B4B8A', '#2B7A78', '#A83B40'];
+const hues = ['#2B5C82', '#1E5647', '#9A4D1E', '#6D4F85', '#2A6F6B', '#A33E3E'];
 const axes = data.shiftAxes.slice(1);
 const factors = ['scene', 'object', 'task', 'instr', 'emb'];
 const symbols = ['scene', 'object', 'task', 'instr', 'robot', 'layers'];

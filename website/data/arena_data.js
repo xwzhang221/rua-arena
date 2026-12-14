@@ -6,17 +6,17 @@ window.RUA_DATA = {
   // Featured diverse hero reel — spans all 4 robot arms, 5 indoor rooms, and all 6 manipulation domains
   heroReel: [
     {
-      id: "d3_comp",
-      code: "D02 · 5-in-1 Shift",
-      title: "Compositional Toolbox Hold & Pack",
-      domain: "Compliant Control",
-      arm: "Dual I2RT YAM",
+      id: "d25_tray",
+      code: "D05 · Bimanual",
+      title: "Bimanual Loaded Tray Carry",
+      domain: "Bimanual Transport",
+      arm: "Dual ARX X5",
       armGroup: "dual",
-      room: "Sunlit Living Room",
-      roomId: "dev_living",
-      video: "assets/videos/d3_comp.mp4",
-      poster: "assets/studio/shift__D3_spring_drawer__G-All.jpg",
-      caption: "Simultaneous 5-in-1 OOD transfer: Dual I2RT YAM arms hold a hinged toolbox lid open, pack the target item inside, and close cleanly in a held-out living room."
+      room: "Walnut Dining Room",
+      roomId: "dining",
+      video: "assets/videos/d25_tray.mp4",
+      poster: "assets/studio/shift__D25_bimanual_tray_carry__G-Scene.jpg",
+      caption: "Synchronized dual-arm level transport carrying a mug and apple on a tray cleanly over a wooden tabletop divider onto the target mat."
     },
     {
       id: "h17_unstack",
@@ -32,19 +32,6 @@ window.RUA_DATA = {
       caption: "Three-stage active-perception sequence: clear the mug to the side mat, lift the bridge cover off, and relocate the uncovered apple onto the green target."
     },
     {
-      id: "d25_tray",
-      code: "D05 · Bimanual",
-      title: "Bimanual Loaded Tray Carry",
-      domain: "Bimanual Transport",
-      arm: "Dual ARX X5",
-      armGroup: "dual",
-      room: "Walnut Dining Room",
-      roomId: "dining",
-      video: "assets/videos/d25_tray.mp4",
-      poster: "assets/studio/task__D25_bimanual_tray_carry.jpg",
-      caption: "Synchronized dual-arm level transport carrying a mug and apple on a tray cleanly over a wooden tabletop divider onto the target mat."
-    },
-    {
       id: "h21_bread",
       code: "S10 · Articulated",
       title: "Hinged Breadbox Storage",
@@ -56,6 +43,19 @@ window.RUA_DATA = {
       video: "assets/videos/h21_bread.mp4",
       poster: "assets/studio/task__H21_breadbox_store.jpg",
       caption: "Open a hinged crimson breadbox lid on a brushed steel kitchen counter, store the apple inside, and close the lid cleanly."
+    },
+    {
+      id: "d3_comp",
+      code: "D02 · 5-in-1 Shift",
+      title: "Compositional Toolbox Hold & Pack",
+      domain: "Compliant Control",
+      arm: "Dual I2RT YAM",
+      armGroup: "dual",
+      room: "Sunlit Living Room",
+      roomId: "dev_living",
+      video: "assets/videos/d3_comp.mp4",
+      poster: "assets/studio/shift__D3_spring_drawer__G-All.jpg",
+      caption: "Simultaneous 5-in-1 OOD transfer: Dual I2RT YAM arms hold a hinged toolbox lid open, pack the target item inside, and close cleanly in a held-out living room."
     },
     {
       id: "h23_dish",
@@ -88,7 +88,7 @@ window.RUA_DATA = {
   // Official 3-camera RGB-only agent observation stream (Front + Left Wrist + Right Wrist)
   multiviewVideo: {
     src: "assets/videos/d3_multiview.mp4",
-    poster: "assets/studio/shift__D3_spring_drawer__G-Emb.jpg",
+    poster: "assets/studio/mv_front.jpg",
     title: "Synchronized Multi-View RGB Observation Stream",
     caption: "Exact pixels seen by every evaluated harness: one third-person overview camera paired with dorsal wrist cameras on each active arm (no depth maps or simulator ground truth)."
   },
@@ -404,74 +404,134 @@ window.RUA_DATA = {
       id: "fig1",
       label: "Fig 1 · Paradigm Teaser",
       src: "assets/figures/fig1_teaser.png",
-      caption: "Overview of RUA-Arena. (a) Prior benchmarks fix a single wrapper to rank base models. (b) RUA-Arena pins the base model and RGB-only sensor contract to benchmark competing adaptive harnesses through Practice → Freeze → Transfer. (c) Wide-angle 1280×720 NVIDIA Isaac Sim RTX renders of bimanual force-holding across controlled distribution shifts."
-    },
-    {
-      id: "fig3",
-      label: "Fig 3 · 30-Task Capability Wheel",
-      src: "assets/figures/fig3_taxonomy.png",
-      caption: "All 30 non-overlapping manipulation tasks in RUA-Arena. Wide-angle 1280×720 Isaac Sim RTX renders of 15 single-arm tasks (S01–S15) and 15 bimanual tasks (D01–D15) framing the central capability wheel across six manipulation domains and 539 verified layouts."
+      caption: "RUA-Arena paradigm overview. (a) Prior benchmarks fix one wrapper to rank models, whereas RUA-Arena holds the base model fixed to evaluate competing adaptive harnesses through Development Practice → Read-Only Freeze Gate → Zero-Shot OOD Transfer. (b) Camera-locked NVIDIA Isaac Sim renders of Bimanual Tray Carry across Dev and five controlled distribution shifts culminating in simultaneous 5-in-1 compositional transfer."
     },
     {
       id: "fig2",
       label: "Fig 2 · Multi-Task Shift Matrix",
       src: "assets/figures/fig2_shifts_gallery.png",
-      caption: "Controlled generalization across diverse single-arm and bimanual tasks. Each row shows wide-angle Isaac Sim renders under Dev and five progressive OOD shifts—culminating in simultaneous 5-in-1 compositional transfer."
+      caption: "Controlled single-factor and compositional shifts across three distinct non-overlapping tasks (Unstack & Uncover, Double-Door Cabinet, and Lamp / Fan Articulation) rendered with locked camera perspectives across all six splits."
+    },
+    {
+      id: "fig3",
+      label: "Fig 3 · 30-Task Capability Wheel",
+      src: "assets/figures/fig3_taxonomy.png",
+      caption: "Complete 30-task manipulation suite in RUA-Arena: 15 single-arm tasks (S01–S15) and 15 bimanual tasks (D01–D15) organized across six manipulation domains."
     },
     {
       id: "fig4",
-      label: "Fig 4 · Evaluation Architecture",
+      label: "Fig 4 · Perception, Isolation & Robots",
       src: "assets/figures/fig4_protocol.png",
-      caption: "Cyclic two-stage protocol separating unfrozen development practice from frozen zero-shot OOD deployment, shared RGB-only perception stack, and isolated four-robot NVIDIA Isaac Sim backend."
+      caption: "RGB-only agent interface and process isolation architecture: synchronized third-person and wrist RGB streams, minimal 6-DoF tool API, read-only test boundary with zero privileged state or reward leakage, and the four physical robot embodiments."
     },
     {
       id: "fig5",
-      label: "Fig 5 · Dataset & Indoor Rooms",
+      label: "Fig 5 · Split Distribution & Indoor Rooms",
       src: "assets/figures/fig5_stats_rooms.png",
-      caption: "Verified layout distribution across all seven evaluation splits (539 total), four physical robot platforms, and six photorealistic indoor environments."
+      caption: "Benchmark composition and scene diversity: 539 verified layouts balanced across seven controlled splits, per-task layout and 1,470-episode evaluation scale, and all eight photorealistic indoor rooms."
     }
   ],
 
-  // Controlled 6-Axis Generalization Studio
+  // Controlled 6-Axis Generalization Studio (100% camera-locked renders across every shift)
   shiftDemos: [
     {
-      id: "d3",
-      label: "Spring Drawer Hold",
-      badge: "Bimanual · Live Video + 1280p",
+      id: "d25",
+      label: "Bimanual Tray Carry",
+      badge: "Bimanual · Camera-Locked + Video",
       armPair: "Dual ARX X5 → Dual I2RT YAM",
       hasVideo: true,
       videos: {
-        Dev: "assets/videos/d3_dev.mp4",
-        Scene: "assets/videos/d3_scene.mp4",
-        Object: "assets/videos/d3_object.mp4",
+        Dev: null,
+        Scene: "assets/videos/d25_tray.mp4",
+        Object: null,
         Task: null,
         Instruction: null,
-        Embodiment: "assets/videos/d3_emb.mp4",
-        Compositional: "assets/videos/d3_comp.mp4"
+        Embodiment: null,
+        Compositional: null
       },
       images: {
-        Dev: "assets/studio/shift__D3_spring_drawer__Dev.jpg",
-        Scene: "assets/studio/shift__D3_spring_drawer__G-Scene.jpg",
-        Object: "assets/studio/shift__D3_spring_drawer__G-Obj.jpg",
-        Task: "assets/studio/shift__D3_spring_drawer__G-Task.jpg",
-        Instruction: "assets/studio/shift__D3_spring_drawer__G-Instr.jpg",
-        Embodiment: "assets/studio/shift__D3_spring_drawer__G-Emb.jpg",
-        Compositional: "assets/studio/shift__D3_spring_drawer__G-All.jpg"
+        Dev: "assets/studio/shift__D25_bimanual_tray_carry__Dev.jpg",
+        Scene: "assets/studio/shift__D25_bimanual_tray_carry__G-Scene.jpg",
+        Object: "assets/studio/shift__D25_bimanual_tray_carry__G-Obj.jpg",
+        Task: "assets/studio/shift__D25_bimanual_tray_carry__G-Task.jpg",
+        Instruction: "assets/studio/shift__D25_bimanual_tray_carry__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__D25_bimanual_tray_carry__G-Emb.jpg",
+        Compositional: "assets/studio/shift__D25_bimanual_tray_carry__G-All.jpg"
       },
       notes: {
-        Dev: "Canonical parquet study workspace with a crimson self-closing spring drawer and Dual ARX X5 arms.",
-        Scene: "Relocates the spring-drawer task into a sunlit living room with a matte white table, sofa backdrop, and new illumination.",
-        Object: "Replaces the crimson drawer with an unseen teal metallic multi-drawer chest featuring distinct handle geometry.",
-        Task: "Changes the physical mechanism and rule from a self-closing drawer to a yellow-latched hinged toolbox lid.",
-        Instruction: "Rephrases the manipulation goal using held-out English paraphrases across three linguistic complexity tiers.",
-        Embodiment: "Swaps the robot hardware zero-shot from Dual ARX X5 to Dual I2RT YAM arms with distinct link kinematics.",
-        Compositional: "Activates all five shifts simultaneously: sunlit living room, hinged toolbox mechanism, Dual I2RT YAM arms, and paraphrased prompt."
+        Dev: "Parquet study baseline: Dual ARX X5 carries a crimson serving tray loaded with a yellow enamel mug and red apple over a tabletop divider.",
+        Scene: "Moves the identical loaded-tray task into a dark walnut dining room with shifted lighting, table curvature, and residential chairs.",
+        Object: "Replaces the crimson tray and yellow mug with an unseen blue serving tray and white porcelain cup under identical physics.",
+        Task: "Changes the transported object and grasp structure from an open serving tray to a lidded pink Dutch-oven pot.",
+        Instruction: "Evaluates held-out English paraphrases across three linguistic complexity tiers while keeping the workspace fixed.",
+        Embodiment: "Swaps Dual ARX X5 arms zero-shot to Dual I2RT YAM manipulators with distinct link kinematics and wrist offsets.",
+        Compositional: "All five shifts together: walnut dining room, floral enamel pot rule shift, paraphrased prompt, and Dual I2RT YAM hardware."
+      }
+    },
+    {
+      id: "h17",
+      label: "Unstack & Uncover",
+      badge: "Single-Arm · Camera-Locked + Video",
+      armPair: "Franka Panda → UR5e + 2F-85",
+      hasVideo: true,
+      videos: {
+        Dev: null,
+        Scene: "assets/videos/h17_unstack.mp4",
+        Object: null,
+        Task: null,
+        Instruction: null,
+        Embodiment: null,
+        Compositional: null
+      },
+      images: {
+        Dev: "assets/studio/shift__H17_unstack_uncover__Dev.jpg",
+        Scene: "assets/studio/shift__H17_unstack_uncover__G-Scene.jpg",
+        Object: "assets/studio/shift__H17_unstack_uncover__G-Obj.jpg",
+        Task: "assets/studio/shift__H17_unstack_uncover__G-Task.jpg",
+        Instruction: "assets/studio/shift__H17_unstack_uncover__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__H17_unstack_uncover__G-Emb.jpg",
+        Compositional: "assets/studio/shift__H17_unstack_uncover__G-All.jpg"
+      },
+      notes: {
+        Dev: "Franka Panda clears the top mug, lifts the wooden bridge cover, and moves the hidden apple onto the green mat in the parquet study.",
+        Scene: "Relocates the active-perception stack onto a matte white table inside a bright sunlit living room.",
+        Object: "Substitutes unseen target objects and novel mug/cover geometries while preserving the three-stage occlusion structure.",
+        Task: "Shifts the multi-step clearing order and target placement rule beneath the occluding cover.",
+        Instruction: "Rephrases the multi-step occlusion specification using held-out natural-language descriptions.",
+        Embodiment: "Swaps Franka Panda zero-shot to a 6-DoF UR5e arm fitted with an adaptive Robotiq 2F-85 gripper.",
+        Compositional: "Activates all five shifts simultaneously: sunlit living room, unseen items, revised rule, UR5e + 2F-85 arm, and paraphrase."
+      }
+    },
+    {
+      id: "d23",
+      label: "Double-Door Cabinet",
+      badge: "Bimanual · Camera-Locked",
+      armPair: "Dual ARX X5 → Dual I2RT YAM",
+      hasVideo: false,
+      videos: {},
+      images: {
+        Dev: "assets/studio/shift__D23_double_door_cabinet__Dev.jpg",
+        Scene: "assets/studio/shift__D23_double_door_cabinet__G-Scene.jpg",
+        Object: "assets/studio/shift__D23_double_door_cabinet__G-Obj.jpg",
+        Task: "assets/studio/shift__D23_double_door_cabinet__G-Task.jpg",
+        Instruction: "assets/studio/shift__D23_double_door_cabinet__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__D23_double_door_cabinet__G-Emb.jpg",
+        Compositional: "assets/studio/shift__D23_double_door_cabinet__G-All.jpg"
+      },
+      notes: {
+        Dev: "Dual ARX X5 arms open both hinged cabinet doors and retrieve the interior target item in the parquet study.",
+        Scene: "Transfers the cabinet onto a brushed steel counter in a bright modern kitchen with indoor greenery.",
+        Object: "Substitutes unseen target objects and novel materials while keeping cabinet kinematics fixed.",
+        Task: "Inverts the task rule from retrieving an interior item to packing an exterior object inside and closing doors.",
+        Instruction: "Tests held-out natural-language paraphrases on the identical physical cabinet configuration.",
+        Embodiment: "Swaps Dual ARX X5 arms zero-shot to Dual I2RT YAM arms without retraining or recalibration.",
+        Compositional: "Simultaneously combines modern kitchen, unseen object, reverse pack rule, Dual I2RT YAM, and paraphrase."
       }
     },
     {
       id: "h01",
       label: "Lamp / Fan Articulation",
-      badge: "Single-Arm · Live Video + 1280p",
+      badge: "Single-Arm · Camera-Locked + Video",
       armPair: "Franka Panda → UR5e + 2F-85",
       hasVideo: true,
       videos: {
@@ -503,55 +563,37 @@ window.RUA_DATA = {
       }
     },
     {
-      id: "d23",
-      label: "Double-Door Cabinet",
-      badge: "Bimanual · 1280p Studio",
-      armPair: "Dual ARX X5 → Dual I2RT YAM",
-      hasVideo: false,
-      videos: {},
-      images: {
-        Dev: "assets/studio/shift__D23_double_door_cabinet__Dev.jpg",
-        Scene: "assets/studio/shift__D23_double_door_cabinet__G-Scene.jpg",
-        Object: "assets/studio/shift__D23_double_door_cabinet__G-Obj.jpg",
-        Task: "assets/studio/shift__D23_double_door_cabinet__G-Task.jpg",
-        Instruction: "assets/studio/shift__D23_double_door_cabinet__G-Instr.jpg",
-        Embodiment: "assets/studio/shift__D23_double_door_cabinet__G-Emb.jpg",
-        Compositional: "assets/studio/shift__D23_double_door_cabinet__G-All.jpg"
-      },
-      notes: {
-        Dev: "Dual ARX X5 arms open both hinged cabinet doors and retrieve the interior target item.",
-        Scene: "Transfers the cabinet onto a brushed steel counter in a bright modern kitchen with indoor greenery.",
-        Object: "Substitutes unseen target objects and novel materials while keeping cabinet kinematics fixed.",
-        Task: "Inverts the task rule from retrieving an interior item to packing an exterior object inside and closing doors.",
-        Instruction: "Tests held-out natural-language paraphrases on the identical physical cabinet configuration.",
-        Embodiment: "Swaps Dual ARX X5 arms zero-shot to Dual I2RT YAM arms without retraining or recalibration.",
-        Compositional: "Simultaneously combines modern kitchen, unseen object, reverse pack rule, Dual I2RT YAM, and paraphrase."
-      }
-    },
-    {
-      id: "h04",
-      label: "Child Safety Sorting",
-      badge: "Single-Arm · 1280p Studio",
+      id: "h21",
+      label: "Hinged Breadbox",
+      badge: "Single-Arm · Camera-Locked + Video",
       armPair: "Franka Panda → UR5e + 2F-85",
-      hasVideo: false,
-      videos: {},
+      hasVideo: true,
+      videos: {
+        Dev: null,
+        Scene: "assets/videos/h21_bread.mp4",
+        Object: null,
+        Task: null,
+        Instruction: null,
+        Embodiment: null,
+        Compositional: null
+      },
       images: {
-        Dev: "assets/studio/shift__H04_child_safety__Dev.jpg",
-        Scene: "assets/studio/shift__H04_child_safety__G-Scene.jpg",
-        Object: "assets/studio/shift__H04_child_safety__G-Obj.jpg",
-        Task: "assets/studio/shift__H04_child_safety__G-Task.jpg",
-        Instruction: "assets/studio/shift__H04_child_safety__G-Instr.jpg",
-        Embodiment: "assets/studio/shift__H04_child_safety__G-Emb.jpg",
-        Compositional: "assets/studio/shift__H04_child_safety__G-All.jpg"
+        Dev: "assets/studio/shift__H21_breadbox_store__Dev.jpg",
+        Scene: "assets/studio/shift__H21_breadbox_store__G-Scene.jpg",
+        Object: "assets/studio/shift__H21_breadbox_store__G-Obj.jpg",
+        Task: "assets/studio/shift__H21_breadbox_store__G-Task.jpg",
+        Instruction: "assets/studio/shift__H21_breadbox_store__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__H21_breadbox_store__G-Emb.jpg",
+        Compositional: "assets/studio/shift__H21_breadbox_store__G-All.jpg"
       },
       notes: {
-        Dev: "Franka Panda identifies child-unsafe hazards, packs them into a shipping carton, and closes the flaps.",
-        Scene: "Relocates the sorting workspace into an executive office with pale ash grain and walnut shelving.",
-        Object: "Replaces hazards, safe toys, and the container with disjoint 3D meshes, shapes, and surface materials.",
-        Task: "Changes the task structure from carton packing to dual-zone tray triage separating hazard and safe groups.",
-        Instruction: "Rephrases commonsense safety instructions across three held-out linguistic complexity tiers.",
-        Embodiment: "Zero-shot hardware swap from Franka Panda to UR5e + Robotiq 2F-85 on the identical scene.",
-        Compositional: "All five shifts active together: executive office, unseen items, dual-zone triage rule, UR5e arm, and paraphrase."
+        Dev: "Franka Panda lifts a hinged red breadbox lid, stores the apple inside, and closes the lid cleanly in the study.",
+        Scene: "Relocates the breadbox onto a brushed steel counter inside a bright modern kitchen.",
+        Object: "Replaces the red breadbox and fruit with unseen container and object meshes under identical hinge kinematics.",
+        Task: "Inverts the goal from storing an exterior item inside to opening and retrieving an interior item out.",
+        Instruction: "Rephrases the hinged storage instruction using held-out natural-language tiers.",
+        Embodiment: "Zero-shot single-arm transfer from Franka Panda to UR5e + Robotiq 2F-85.",
+        Compositional: "Combines modern kitchen, unseen geometry, inverted rule, UR5e + 2F-85 arm, and paraphrase."
       }
     }
   ],
