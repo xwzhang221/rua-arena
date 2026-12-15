@@ -75,6 +75,41 @@ function choices(selector, labels, onSelect, initial = 0) {
   return mark;
 }
 
+// A single viewport-clamped tooltip for keyboard, touch and pointer exploration.
+const tooltip = $('#tooltip');
+let tipOwner;
+function hideTip() {
+  tooltip.hidden = true;
+  tipOwner = null;
+}
+function showTip(event) {
+  const node = event.target.closest('[data-tip]');
+  if (!node || node === tipOwner) return;
+  tipOwner = node;
+  tooltip.textContent = node.dataset.tip;
+  tooltip.hidden = false;
+  const anchor = node.querySelector('.hit') || node;
+  const box = anchor.getBoundingClientRect();
+  const {offsetWidth: w, offsetHeight: h} = tooltip;
+  const center = box.left + box.width / 2;
+  tooltip.style.left = Math.max(12, Math.min(innerWidth - w - 12, center - w / 2)) + 'px';
+  const top = box.top - h - 9;
+  tooltip.style.top = (top > $('.mast').offsetHeight ? top : Math.min(innerHeight - h - 8, box.bottom + 9)) + 'px';
+}
+document.addEventListener('pointerover', showTip);
+document.addEventListener('focusin', showTip);
+for (const name of ['focusout', 'pointerout']) {
+  document.addEventListener(name, event => {
+    if (tipOwner && !tipOwner.contains(event.relatedTarget)) hideTip();
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+document.addEventListener('pointerdown', e => {
+  if (tipOwner && !tipOwner.contains(e.target)) hideTip();
+});
+window.addEventListener('scroll', hideTip, {passive: true});
+window.addEventListener('resize', hideTip);
+
 // Navigation drawer & active section spy
 const nav = $('#navigation');
 const menu = $('#menu');
@@ -96,6 +131,8 @@ document.addEventListener('keydown', e => {
 });
 const links = [...nav.children];
 function trackSection() {
+  const range = document.documentElement.scrollHeight - innerHeight;
+  $('#reading-progress').style.transform = `scaleX(${Math.max(0, Math.min(1, scrollY / (range || 1)))})`;
   let current = null;
   for (const link of links) {
     const target = $(link.hash);
@@ -108,7 +145,8 @@ function trackSection() {
   }
 }
 window.addEventListener('scroll', trackSection, {passive: true});
-window.addEventListener('load', trackSection);
+new ResizeObserver(trackSection).observe(document.body);
+window.addEventListener('resize', trackSection);
 
 // Lightbox & RoboWild-style Full-Width Segmented Showreel lifecycle
 const modal = $('#lightbox');
@@ -139,8 +177,11 @@ function playbackLabel() {
 video.onplay = playbackLabel;
 
 // Build RoboWild-style segmented progress bar & chapter jump pills
-$('#seg-bar').innerHTML = chapters.map((ch, i) =>
-  `<button aria-label="Jump to ${ch.short}" title="${ch.num} · ${ch.short}"><span class="seg-track"><span class="seg-fill"></span></span></button>`
+const timecode = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+$('#runtime').textContent = timecode(showreel.duration);
+$('#seg-bar').style.gridTemplateColumns = chapters.map(ch => (ch.end - ch.start).toFixed(1) + 'fr').join(' ');
+$('#seg-bar').innerHTML = chapters.map(ch =>
+  `<button aria-label="Jump to ${ch.short}" data-tip="${ch.num} · ${ch.short}  /  ${ch.start.toFixed(1)}–${ch.end.toFixed(1)}s"><span class="seg-track"><span class="seg-fill"></span></span></button>`
 ).join('');
 const segButtons = $$('#seg-bar button');
 const segFills = $$('#seg-bar .seg-fill');
@@ -154,6 +195,10 @@ function setChapterUI(idx) {
   if (idx === activeChapter) return;
   activeChapter = idx;
   const ch = chapters[idx];
+  if (preview.contains(video)) {
+    $('#preview-title').textContent = ch.title;
+    $('#description').textContent = ch.caption;
+  }
   chButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
   segButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
   $('#hero-info').innerHTML = `<div><strong><b>${ch.num}</b>${ch.title}</strong>
@@ -165,24 +210,42 @@ function paintChapterBars(idx, frac = 0) {
     segFills[i].style.transform = `scaleX(${val})`;
   });
 }
-function tryApplySeek() {
-  if (pendingSeek == null) return false;
-  const target = pendingSeek;
-  const canSeek = video.seekable && video.seekable.length > 0 && video.seekable.end(video.seekable.length - 1) >= target;
-  if (canSeek || video.readyState >= 1) {
-    try { video.currentTime = target; } catch {}
-    if (Math.abs(video.currentTime - target) < 0.75) {
-      pendingSeek = null;
-      return true;
-    }
+// Static servers that ignore Range requests can report a seekable interval of [0, 0].
+// Only fetch a local blob when a chapter jump actually requires that fallback.
+let loadingFilm = false;
+async function cacheFilmForSeeking() {
+  if (loadingFilm) return;
+  loadingFilm = true;
+  try {
+    const response = await fetch(showreel.video);
+    if (!response.ok) throw new Error(response.statusText);
+    const file = await response.blob();
+    if (pendingSeek == null) return;
+    video.src = URL.createObjectURL(file);
+    syncVideo();
+  } catch {
+    pendingSeek = null;
+    updateProgress();
+  } finally {
+    loadingFilm = false;
   }
-  return false;
+}
+function tryApplySeek() {
+  if (pendingSeek == null || !video.readyState) return;
+  const ranges = video.seekable;
+  if (ranges.length && ranges.end(ranges.length - 1) >= pendingSeek) {
+    video.currentTime = pendingSeek;
+    pendingSeek = null;
+  } else if (video.readyState >= 2 && video.src.startsWith('http')) {
+    cacheFilmForSeeking();
+  }
 }
 function jumpChapter(idx) {
   const ch = chapters[idx];
   setChapterUI(idx);
-  paintChapterBars(idx, 0.04);
-  pendingSeek = ch.start + 0.02;
+  paintChapterBars(idx, 0);
+  pendingSeek = ch.start;
+  $('#elapsed').textContent = timecode(ch.start);
   tryApplySeek();
   enabled = true;
   if (video.paused) video.play().catch(playbackLabel);
@@ -193,13 +256,10 @@ setChapterUI(0);
 
 let animation;
 function updateProgress() {
-  if (pendingSeek != null) {
-    if (!tryApplySeek()) {
-      if (!video.paused) animation = requestAnimationFrame(updateProgress);
-      return;
-    }
-  }
+  if (pendingSeek != null) return;
+  cancelAnimationFrame(animation);
   const t = video.currentTime || 0;
+  if ($('#elapsed').textContent !== timecode(t)) $('#elapsed').textContent = timecode(t);
   let idx = chapters.findIndex(ch => t >= ch.start && t < ch.end);
   if (idx < 0) idx = chapters.length - 1;
   setChapterUI(idx);
@@ -208,11 +268,9 @@ function updateProgress() {
   paintChapterBars(idx, frac);
   if (!video.paused) animation = requestAnimationFrame(updateProgress);
 }
-video.onloadedmetadata = video.oncanplay = () => { tryApplySeek(); };
-video.onplaying = () => {
-  cancelAnimationFrame(animation);
-  updateProgress();
-};
+video.onloadedmetadata = video.oncanplay = video.onprogress = tryApplySeek;
+video.onseeked = updateProgress;
+video.onplaying = updateProgress;
 video.onpause = () => {
   cancelAnimationFrame(animation);
   playbackLabel();
@@ -271,18 +329,19 @@ modal.onclose = () => {
 
 $('#hero-tools').append(toggle, control('expand', 'Expand showreel', () => {
   const ch = chapters[Math.max(0, activeChapter)];
-  showMedia('RUA-Arena Official Showreel · ' + ch.title, ch.caption);
+  showMedia(ch.title, ch.caption);
 }));
 playbackLabel();
 
 // The selected stage and harness jointly determine the inspector readout.
-const connector = `<svg class="connector" aria-hidden="true" viewBox="0 0 48 12" preserveAspectRatio="none">
-  <path class="stream" d="M0 6H47"/><path d="m41 1 6 5-6 5"/></svg>`;
+// Stretch only the shaft so each arrowhead stays the same size at every breakpoint.
+const connector = `<svg class="connector" aria-hidden="true">
+  <line class="stream" x2="100%" y1="6" y2="6"/><path d="M-7 1.5 -1 6 -7 10.5"/></svg>`;
 $$('.route div + div, .seal').forEach(node => node.insertAdjacentHTML('afterbegin', connector));
 $('.seal').insertAdjacentHTML('beforeend', connector);
 const stages = $$('.pipeline button');
 let activeStage = stages[0];
-let harness = data.harnesses[0];
+let harness = data.harnesses[1];
 function inspect() {
   stages.forEach(button => button.setAttribute('aria-pressed', button === activeStage));
   const stage = activeStage.id;
@@ -318,17 +377,8 @@ const harnessIcons = {
   embodiedevo: 'code', roborsi: 'route', seek: 'database'
 };
 stages.forEach(button => button.onclick = () => { activeStage = button; inspect(); });
-choices('#harnesses', data.harnesses.map(h => `${cicon(harnessIcons[h.id] || 'bot', 16)}${h.name}`), i => { harness = data.harnesses[i]; inspect(); });
+choices('#harnesses', data.harnesses.map(h => `${cicon(harnessIcons[h.id] || 'bot', 16)}${h.name}`), i => { harness = data.harnesses[i]; inspect(); }, data.harnesses.indexOf(harness));
 inspect();
-
-$$('.mv-mosaic button').forEach(button => {
-  const image = button.querySelector('img');
-  button.onclick = () => showMedia(image.alt, 'Calibrated RGB · 640 × 480', image.src);
-});
-$('#arms').innerHTML = data.embodiments.map(robot => `<div class="arm-item">
-  <img loading="lazy" src="${robot.img}" alt="${robot.name}">
-  <div><strong>${robot.name.replace('Robotiq ', '')}</strong><span>${robot.dof}</span>
-  <b>${robot.layouts} instances</b></div></div>`).join('');
 
 // Compare the two camera-locked frames and the exact instructions independently.
 const axes = data.shiftAxes.slice(1);
@@ -395,7 +445,7 @@ choices('#tier-pills', ['I1 · Direct', 'I2 · Intent / Goal', 'I3 · Indirect']
   tier = i;
   renderPrompts();
 }, tier);
-choices('#bench-tasks', data.shiftDemos.map(task => task.label), i => {
+choices('#bench-tasks', data.shiftDemos.map(task => `<b>${task.code}</b>${task.label}`), i => {
   demo = data.shiftDemos[i];
   renderStage(true);
   updateShift();
@@ -423,10 +473,8 @@ const marqueeToggle = $('#marquee-toggle');
 let marqueePaused = reducedMotion.matches;
 let marqueeHover = false;
 let marqueeLoopable = true;
-let marqueeFilter = 'all';
 
 function renderMarquee(filterId) {
-  marqueeFilter = filterId;
   const items = data.sceneShowcase.filter(item => {
     if (filterId === 'all') return true;
     if (filterId === 'other') return item.roomId === 'kitchen' || item.roomId === 'rw_study';
@@ -434,7 +482,7 @@ function renderMarquee(filterId) {
   });
   marqueeLoopable = items.length >= 4;
   const rendered = marqueeLoopable ? [...items, ...items] : items;
-  marqueeTrack.innerHTML = rendered.map((sc, idx) => `<button class="scene-card" data-idx="${idx % items.length}">
+  marqueeTrack.innerHTML = rendered.map((sc, idx) => `<button class="scene-card" data-idx="${idx % items.length}" ${idx >= items.length ? 'tabindex="-1" aria-hidden="true"' : ''}>
     <img loading="lazy" src="${sc.img}" alt="${sc.title} in ${sc.room}">
     <div class="sc-scrim"></div>
     <div class="sc-meta">
@@ -449,54 +497,109 @@ function renderMarquee(filterId) {
       `${sc.role} workspace (${sc.surface}) — ${sc.arm}.`, sc.img);
   });
   marqueeStage.scrollLeft = 0;
+  requestAnimationFrame(measureScenes);
 }
 
 choices('#room-filters', roomGroups.map(g => g.label), i => renderMarquee(roomGroups[i].id));
 renderMarquee('all');
 
 let marqueeVisible = false;
-new IntersectionObserver(([entry]) => { marqueeVisible = entry.isIntersecting; }).observe(marqueeStage);
-marqueeStage.onpointerenter = () => { marqueeHover = true; };
+let drag = null;
+let distance = 0;
+let holdUntil = 0;
+let lastFrame = 0;
+let loopWidth = 0;
+
+function measureScenes() {
+  const cards = marqueeTrack.children;
+  const nextCopy = cards[cards.length / 2];
+  loopWidth = marqueeLoopable ? nextCopy.offsetLeft - cards[0].offsetLeft : 0;
+  const fits = marqueeStage.scrollWidth <= marqueeStage.clientWidth;
+  $('#marquee-prev').disabled = $('#marquee-next').disabled = fits;
+  marqueeToggle.disabled = !loopWidth;
+}
+const sceneObserver = new ResizeObserver(measureScenes);
+sceneObserver.observe(marqueeTrack);
+sceneObserver.observe(marqueeStage);
+new IntersectionObserver(([entry]) => {
+  marqueeVisible = entry.isIntersecting;
+  if (marqueeVisible) {
+    lastFrame = performance.now();
+    requestAnimationFrame(tickMarquee);
+  }
+}).observe(marqueeStage);
+marqueeStage.onpointerenter = e => { marqueeHover = e.pointerType === 'mouse'; };
 marqueeStage.onpointerleave = () => { marqueeHover = false; };
-marqueeStage.onfocusin = () => { marqueeHover = true; };
-marqueeStage.onfocusout = () => { marqueeHover = false; };
-
-let dragging = false, dragStartX = 0, dragScroll = 0;
 marqueeStage.onpointerdown = e => {
+  if (e.pointerType === 'touch') {
+    holdUntil = Infinity;
+    return;
+  }
   if (e.button !== 0) return;
-  dragging = true;
-  dragStartX = e.clientX;
-  dragScroll = marqueeStage.scrollLeft;
+  drag = {id: e.pointerId, x: e.clientX, left: marqueeStage.scrollLeft};
 };
-window.addEventListener('pointermove', e => {
-  if (!dragging) return;
-  const dx = e.clientX - dragStartX;
-  if (Math.abs(dx) > 4) marqueeStage.scrollLeft = dragScroll - dx;
-});
-window.addEventListener('pointerup', () => { dragging = false; });
-
+marqueeStage.onpointermove = e => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) < 5 && !marqueeStage.hasPointerCapture(e.pointerId)) return;
+  marqueeStage.setPointerCapture(e.pointerId);
+  marqueeStage.classList.add('dragging');
+  if (loopWidth && drag.left - dx < 0) drag.left += loopWidth;
+  if (loopWidth && drag.left - dx > loopWidth) drag.left -= loopWidth;
+  marqueeStage.scrollLeft = drag.left - dx;
+};
+window.addEventListener('pointerup', finishDrag);
+window.addEventListener('pointercancel', finishDrag);
+function finishDrag() {
+  if (!drag && holdUntil !== Infinity) return;
+  drag = null;
+  marqueeStage.classList.remove('dragging');
+  holdUntil = performance.now() + 900;
+}
 function syncMarqueeToggle() {
   marqueeToggle.setAttribute('aria-pressed', marqueePaused);
   marqueeToggle.innerHTML = icon(marqueePaused ? 'play' : 'pause');
   marqueeToggle.title = marqueePaused ? 'Resume auto-scroll' : 'Pause auto-scroll';
-  marqueeToggle.setAttribute('aria-label', marqueePaused ? 'Resume scene motion' : 'Pause scene motion');
+  marqueeToggle.setAttribute('aria-label', marqueeToggle.title);
 }
 marqueeToggle.onclick = () => { marqueePaused = !marqueePaused; syncMarqueeToggle(); };
-$('#marquee-prev').onclick = () => marqueeStage.scrollBy({ left: -360, behavior: 'smooth' });
-$('#marquee-next').onclick = () => marqueeStage.scrollBy({ left: 360, behavior: 'smooth' });
+function stepScene(direction) {
+  if (marqueeTrack.childElementCount < 2) return;
+  const step = marqueeTrack.children[1].offsetLeft - marqueeTrack.children[0].offsetLeft;
+  const max = marqueeStage.scrollWidth - marqueeStage.clientWidth;
+  let left = marqueeStage.scrollLeft;
+  if (loopWidth) {
+    if (direction < 0 && left < step) left += loopWidth;
+    if (direction > 0 && left >= loopWidth) left -= loopWidth;
+    marqueeStage.scrollLeft = left;
+  }
+  const edge = direction < 0 ? left <= 1 : left >= max - 1;
+  marqueeStage.scrollTo({
+    left: edge ? (direction < 0 ? max : 0) : left + direction * step,
+    behavior: reducedMotion.matches ? 'instant' : 'smooth'
+  });
+  holdUntil = performance.now() + 1500;
+}
+$('#marquee-prev').onclick = () => stepScene(-1);
+$('#marquee-next').onclick = () => stepScene(1);
 syncMarqueeToggle();
 
-function tickMarquee() {
-  if (marqueeVisible && marqueeLoopable && !marqueePaused && !marqueeHover && !dragging && !$('#rooms').hidden && !document.hidden) {
-    const half = marqueeTrack.scrollWidth / 2;
-    if (half > 0) {
-      marqueeStage.scrollLeft += 0.55;
-      if (marqueeStage.scrollLeft >= half) marqueeStage.scrollLeft -= half;
+function tickMarquee(now) {
+  if (!marqueeVisible) return;
+  const dt = Math.max(0, Math.min(50, now - lastFrame));
+  lastFrame = now;
+  if (loopWidth && !marqueePaused && !marqueeHover && !drag &&
+      now > holdUntil && !modal.open && !marqueeStage.matches(':focus-visible, :has(:focus-visible)')) {
+    // Accumulate fractions so speed stays constant on integer-scroll and high-refresh displays.
+    distance += dt * .032;
+    const pixels = Math.floor(distance);
+    if (pixels) {
+      marqueeStage.scrollLeft = (marqueeStage.scrollLeft + pixels) % loopWidth;
+      distance -= pixels;
     }
   }
   requestAnimationFrame(tickMarquee);
 }
-requestAnimationFrame(tickMarquee);
 
 choices('#modes', [`${cicon('home', 16)}Indoor Environments & Scenes`, `${cicon('grid', 16)}All 30 Task Families · 539 Instances`], i => {
   $('#catalog').hidden = i !== 1;
@@ -521,7 +624,7 @@ function renderTasks() {
   $('#no-tasks').hidden = items.length !== 0;
   const gallery = $('#tasks');
   gallery.innerHTML = items.map(t => `<button>
-    <img loading="lazy" src="${t.img}" alt="">
+    <span class="thumb"><img loading="lazy" src="${t.img}" alt=""></span>
     <strong>${t.name}</strong>
     <span><b class="${t.arm}">${t.code}</b>${t.layouts} instances</span>
   </button>`).join('');
@@ -596,14 +699,14 @@ function drawWheel() {
     const start = angle;
     angle += 2 * Math.PI * tasks.length / data.tasks.length;
     const mid = (start + angle) / 2;
-    const [x, y] = polar(156, mid);
+    const [x, y] = polar(i === 5 ? 160 : 156, mid);
     const isSpatial = name === 'Spatial Align';
     const label = isSpatial
-      ? `<tspan x="${x}" dy="-3">Spatial</tspan><tspan x="${x}" dy="13">Align</tspan>`
+      ? `<tspan x="${x}" dy="-3">Spatial</tspan><tspan x="${x}" dy="15">Align</tspan>`
       : name;
     const iconY = isSpatial ? y - 32 : y - 26;
-    const textY = isSpatial ? y + 1 : y + 4;
-    const countY = isSpatial ? y + 30 : y + 20;
+    const textY = isSpatial ? y : y + 4;
+    const countY = isSpatial ? y + 30 : y + 22;
     return `<g class="slice domain" tabindex="0" role="button" style="--color:var(--domain-${i})">
       <path d="${sector(116, 197, start, angle)}"/>
       <image href="assets/icons/${domainIcons[i]}.svg" x="${x - 9}" y="${iconY}" width="18" height="18" style="pointer-events:none"/>
@@ -621,20 +724,21 @@ function drawWheel() {
   });
   $('#wheel').innerHTML = outer.join('') + inner.join('') + `
     <g class="disk" role="button" tabindex="0"><circle r="76"/>
-      <image href="assets/icons/robot_arm.svg" x="-11" y="-61" width="22" height="22" style="pointer-events:none"/>
+      <image href="assets/icons/robot_arm.svg" x="-9" y="-66" width="18" height="18" style="pointer-events:none"/>
       <text id="wheel-value"></text></g>`;
   function read({name, tasks}) {
     const single = tasks.filter(t => t.arm === 'single').length;
-    $('#wheel-value').innerHTML = `<tspan x="0" y="-26">${name}</tspan>
+    $('#wheel-value').innerHTML = `<tspan x="0" y="-33">${name}</tspan>
       <tspan x="0" y="9" class="wheel-total">${total(tasks)}</tspan>
-      <tspan x="0" y="26">instances</tspan>
-      <tspan x="0" y="42">${tasks.length} families</tspan>
-      <tspan x="0" y="55" class="composition">${single} single · ${tasks.length - single} dual</tspan>`;
+      <tspan x="0" y="27">instances</tspan>
+      <tspan x="0" y="43">${tasks.length} families</tspan>
+      <tspan x="0" y="58" class="composition">${single} single · ${tasks.length - single} dual</tspan>`;
   }
   [...capabilities, ...arms, allTasks].forEach((item, i) => {
     const node = $('#wheel').children[i];
     node.setAttribute('aria-label', `Show ${item.domain || item.name}, ${item.tasks.length} families, ${total(item.tasks)} instances`);
     node.setAttribute('aria-controls', 'catalog');
+    node.dataset.tip = `${item.domain || item.name} · ${total(item.tasks)} instances`;
     interactiveMark(node, () => read(item), () => filterGallery(item.domain, item.arm), () => read(allTasks));
   });
   read(allTasks);
@@ -665,6 +769,8 @@ function drawSplits() {
     </g>`;
   }).join('');
   $$('#splits g').forEach((node, i) => {
+    const split = data.shiftAxes[i];
+    node.dataset.tip = `${split.id} · ${split.single} single-arm · ${split.layouts - split.single} bimanual`;
     const preview = () => showSplit(data.shiftAxes[i]);
     interactiveMark(node, preview, () => {
       preview();
@@ -703,6 +809,7 @@ function drawRobots() {
   }
   keys.forEach((key, i) => {
     for (const item of [key, bars[i]]) {
+      item.dataset.tip = `${robots[i].name} · ${robots[i].layouts} instances`;
       item.onfocus = item.onpointerenter = item.onclick = () => highlight(i);
       item.onblur = item.onpointerleave = () => highlight(-1);
     }
@@ -734,119 +841,139 @@ const markerSvg = (shape, color, size = 10) => {
   return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" aria-hidden="true">${shapes[shape] || shapes.circle}</svg>`;
 };
 
+// Keep the scales and definitions explorable while measurements are pending.
 let activeCostAxis = 0;
 let activeParetoHarness = 0;
+
+function markAttributes(tip, color = 'var(--accent)') {
+  return `class="chart-mark" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}" style="--mark:${color}"`;
+}
+
+function plotGrid() {
+  return [0, 25, 50, 75, 100].map(v => {
+    const y = 194 - v * 1.52;
+    return `<line class="grid-line" x1="52" y1="${y}" x2="524" y2="${y}"/>
+      <text class="tick" x="44" y="${y + 4}" text-anchor="end">${v}%</text>`;
+  }).join('');
+}
 
 function drawPareto() {
   const ax = costAxes[activeCostAxis];
   const h = data.harnesses[activeParetoHarness];
-  const x0 = 56, x1 = 514, y0 = 22, y1 = 216;
-  const gridY = [0, 25, 50, 75, 100].map(v => {
-    const y = y1 - (v / 100) * (y1 - y0);
-    return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#DDD5CC" stroke-dasharray="${v ? '3 4' : 'none'}"/>
-      <text x="${x0 - 8}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#7D756C" font-family="JetBrains Mono, monospace">${v}%</text>`;
-  }).join('');
-  const gridX = ax.ticks.map((t, i) => {
-    const x = x0 + (i / (ax.ticks.length - 1)) * (x1 - x0);
-    return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#E6DFD6" stroke-dasharray="2 4"/>
-      <text x="${x}" y="${y1 + 17}" text-anchor="middle" font-size="10.5" fill="#7D756C" font-family="JetBrains Mono, monospace">${t}</text>`;
-  }).join('');
-  $('#pareto-plot').innerHTML = `
-    <defs>
-      <linearGradient id="paretoZone" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#1E5647" stop-opacity="0.13"/>
-        <stop offset="55%" stop-color="#1E5647" stop-opacity="0.03"/>
-        <stop offset="100%" stop-color="#1E5647" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <path d="M ${x0} ${y0} L ${x1} ${y0} L ${x1} 52 Q 178 62 ${x0} 184 Z" fill="url(#paretoZone)"/>
-    ${gridY}${gridX}
-    <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="#CFC5B9" stroke-width="1.2"/>
-    <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#CFC5B9" stroke-width="1.2"/>
-    <path d="M ${x0 + 6} 184 Q 168 62 ${x1 - 8} 46" fill="none" stroke="#1E5647" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.58"/>
-    <text x="${x0 + 12}" y="${y0 + 16}" font-size="10.5" font-weight="600" fill="#1E5647">Ideal Frontier · High Transfer, Low Cost</text>
-    <text x="${x1 - 8}" y="39" text-anchor="end" font-size="10" fill="#1E5647" opacity="0.82" font-family="JetBrains Mono, monospace">PARETO GUIDE</text>
-    <line x1="${x0 + 14}" y1="${y0 + 24}" x2="${x0 + 14}" y2="${y1}" stroke="#6B645C" stroke-width="1.1" stroke-dasharray="2 3" opacity="0.65"/>
-    <text x="${x0 + 20}" y="${y1 - 8}" font-size="9.5" fill="#7D756C" font-family="JetBrains Mono, monospace">ZERO-SHOT BASELINE (0 PRACTICE)</text>
-    <text x="15" y="${(y0 + y1) / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5C554D" transform="rotate(-90 15 ${(y0 + y1) / 2})">OOD Macro SR (%)</text>
-    <text x="${(x0 + x1) / 2}" y="253" text-anchor="middle" font-size="11" font-weight="600" fill="#5C554D">${ax.xTitle}</text>
-    <g transform="translate(136 102)">
-      <rect width="298" height="44" rx="12" fill="#FDFBF9" fill-opacity="0.94" stroke="#D8CFC4" stroke-width="1"/>
-      <circle cx="19" cy="22" r="4.5" fill="${h.color}"/>
-      <text x="32" y="19" font-size="11.5" font-weight="700" fill="#1E1711">Frontier Points Pending Release</text>
-      <text x="32" y="34" font-size="10" fill="#6B645C" font-family="JetBrains Mono, monospace">1,470 isolated episodes / backbone running</text>
-    </g>`;
-  $('#pareto-note').innerHTML = `<strong>${h.name}</strong> (${h.mech}) — ${h.costProfile}`;
+  const plot = $('#pareto-plot');
+  plot.setAttribute('aria-label', `OOD Macro SR versus ${ax.label} · pending`);
+  plot.innerHTML = `
+    ${plotGrid()}
+    <text x="52" y="21" class="chart-label">OOD Macro SR</text>
+    <text x="524" y="21" text-anchor="end" class="tick">HIGHER IS BETTER ↑</text>
+    ${ax.ticks.map((t, i) => {
+      const x = 52 + i * 118;
+      return `<line class="grid-line" x1="${x}" y1="42" x2="${x}" y2="194"/>
+        <text class="tick" x="${x}" y="213" text-anchor="middle">${t}</text>`;
+    }).join('')}
+    <path class="axis-line" d="M52 42V194H524"/>
+    <g ${markAttributes(`${h.name} · ${ax.label} and OOD Macro SR pending. The upper left favors higher transfer with less compute.`)}>
+      <rect class="hit" x="52" y="42" width="472" height="152" rx="6"/>
+      <g transform="translate(288 118)" text-anchor="middle">
+        <rect class="pending-box" x="-128" y="-29" width="256" height="58" rx="12"/>
+        <text class="chart-label" y="-4">${h.name}</text>
+        <text class="tick" y="15">Frontier pending</text>
+      </g>
+    </g>
+    <text class="chart-label" x="288" y="238" text-anchor="middle">${ax.xTitle}</text>`;
+  $('#pareto-note').innerHTML = `<strong>${markerSvg(h.shape, h.color, 13)} ${h.name}</strong> · ${h.mech}<br>${h.costProfile}`;
 }
 
-function drawProfileChart(backboneLabel = 'Gemini 4 Neon') {
+function drawProfileChart(backboneLabel) {
   $('#profile-backbone').textContent = backboneLabel;
   const labels = ['Dev', 'Scene', 'Object', 'Task', 'Instr.', 'Emb.', 'Comp.'];
-  const x0 = 54, x1 = 516, y0 = 26, y1 = 160;
-  const step = (x1 - x0) / (labels.length - 1);
-  const gridY = [0, 25, 50, 75, 100].map(v => {
-    const y = y1 - (v / 100) * (y1 - y0);
-    return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#DDD5CC" stroke-dasharray="${v ? '3 4' : 'none'}"/>
-      <text x="${x0 - 8}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#7D756C" font-family="JetBrains Mono, monospace">${v}%</text>`;
-  }).join('');
-  const cols = labels.map((lbl, i) => {
-    const x = x0 + i * step;
-    const isDev = i === 0;
-    return `<rect x="${x - 24}" y="${y0}" width="48" height="${y1 - y0}" rx="5" fill="${isDev ? '#1E5647' : '#A85122'}" fill-opacity="${isDev ? '0.07' : '0.035'}"/>
-      <line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#E5DDD3" stroke-width="1"/>
-      <text x="${x}" y="${y1 + 18}" text-anchor="middle" font-size="11" font-weight="${isDev ? '700' : '600'}" fill="${isDev ? '#1E5647' : '#4C463F'}">${lbl}</text>`;
-  }).join('');
-  const divX = x0 + step * 0.5;
   $('#profile-plot').innerHTML = `
-    ${cols}${gridY}
-    <line x1="${divX}" y1="${y0 - 4}" x2="${divX}" y2="${y1 + 4}" stroke="#A85122" stroke-width="1.3" stroke-dasharray="4 3"/>
-    <text x="${x0}" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E5647" font-family="JetBrains Mono, monospace">PRACTICE</text>
-    <text x="${(divX + x1) / 2}" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#A85122" font-family="JetBrains Mono, monospace">SIX HELD-OUT OOD TRANSFER SPLITS</text>
-    <g transform="translate(132 72)">
-      <rect width="308" height="42" rx="11" fill="#FDFBF9" fill-opacity="0.95" stroke="#D8CFC4" stroke-width="1"/>
-      <text x="154" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E1711">Per-Axis Transfer Profiles Pending</text>
-      <text x="154" y="33" text-anchor="middle" font-size="10" fill="#6B645C" font-family="JetBrains Mono, monospace">${backboneLabel} · Populates automatically on release</text>
-    </g>`;
+    ${plotGrid()}
+    <text x="86" y="21" text-anchor="middle" class="chart-label">Practice</text>
+    <text x="322" y="21" text-anchor="middle" class="chart-label transfer">Held-out transfer</text>
+    <path class="split-line" d="M119 32V198"/>
+    ${data.shiftAxes.map((split, i) => {
+      const x = 86 + i * 67;
+      const tip = `${split.id} · ${split.title}. ${split.layouts} instances · ${backboneLabel} results pending.`;
+      return `<g ${markAttributes(tip, split.color)} transform="translate(${x} 0)">
+        <rect class="lane" x="-24" y="42" width="48" height="152" rx="8"/>
+        <rect class="hit" x="-32" y="36" width="64" height="184" rx="8"/>
+        <text class="placeholder" y="122">—</text>
+        <text class="axis-name" y="213">${labels[i]}</text>
+      </g>`;
+    }).join('')}
+    <text class="tick" x="288" y="238" text-anchor="middle">Success rates pending</text>`;
 }
 
 choices('#cost-axis', costAxes.map(a => a.label), i => {
   activeCostAxis = i;
   drawPareto();
 });
-$('#pareto-legend').innerHTML = data.harnesses.map((h, i) =>
-  `<button style="--chip-c:${h.color}" aria-pressed="${i === 0}">${markerSvg(h.shape, h.color, 11)}<span>${h.name}</span></button>`
-).join('');
-const paretoBtns = $$('#pareto-legend button');
-paretoBtns.forEach((btn, i) => {
-  const select = () => {
-    activeParetoHarness = i;
-    paretoBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-    drawPareto();
+choices('#pareto-legend', data.harnesses.map(h =>
+  `${markerSvg(h.shape, h.color, 13)}<span>${h.name}</span>`
+), i => {
+  activeParetoHarness = i;
+  drawPareto();
+});
+$$('#pareto-legend button').forEach((button, i) => {
+  button.style.setProperty('--chip-c', data.harnesses[i].color);
+  button.onpointerenter = event => {
+    if (event.pointerType === 'mouse' && i !== activeParetoHarness) button.click();
   };
-  btn.onclick = btn.onpointerenter = select;
 });
 drawPareto();
-drawProfileChart();
+
+// Official Provider Brand Marks (Google Gemini & OpenAI emblems, matching RoboWild style)
+let gradientId = 0;
+function providerLogo(provider, size = 18) {
+  if (provider === 'google') {
+    const gid = 'gem-' + ++gradientId;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#EA4335"/><stop offset="25%" stop-color="#FBBC05"/>
+        <stop offset="47%" stop-color="#34A853"/><stop offset="68%" stop-color="#4285F4"/>
+      </linearGradient></defs>
+      <path fill="url(#${gid})" d="M12 2C12.7 7.6 16.4 11.3 22 12C16.4 12.7 12.7 16.4 12 22C11.3 16.4 7.6 12.7 2 12C7.6 11.3 11.3 7.6 12 2Z"/>
+    </svg>`;
+  }
+  // OpenAI emblem path from Simple Icons v13 (CC0), embedded for offline use.
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
+  </svg>`;
+}
+function providerBadge(provider, small = false) {
+  return `<span class="provider-badge${small ? ' sm' : ''}">${providerLogo(provider, small ? 15 : 24)}</span>`;
+}
 
 const models = Object.entries(data.leaderboard);
 const summary = {ood: 'OOD Macro', gap: 'Overfit Gap', drsi: 'Δ<sub>RSI</sub>'};
-const fields = {dev: 'Dev', scene: 'Scene', object: 'Object', task: 'Task', instr: 'Instr.', emb: 'Emb.', comp: 'Comp.', ...summary};
+const fields = {dev: 'Dev', scene: 'Scene', object: 'Object', task: 'Task', instr: 'Instr.', emb: 'Emb.', comp: 'Multi-Axis', ...summary};
 const headers = labels => labels.map(label => `<th scope="col">${label}</th>`).join('');
 const cells = (row, keys) => keys.map(key => `<td class="score">${row[key] ?? '—'}</td>`).join('');
 const harnessById = id => data.harnesses.find(h => h.id === id);
 const hLabel = h => `<span class="h-cell">${cicon(harnessIcons[h.id], 15)}${h.name}</span>`;
 
+// Render clickable pinned foundation model cards with brand icons
+$('#backbone-cards').innerHTML = models.map(([, m], i) => `
+  <button class="model-card" aria-pressed="${i === 0}">
+    ${providerBadge(m.provider)}
+    <div class="mc-meta"><strong>${m.label}</strong><small>${m.org}</small></div>
+    <span class="mc-pill">Pending</span>
+  </button>`).join('');
+const modelCards = $$('#backbone-cards .model-card');
+
 function showBoard(index) {
   const model = models[index]?.[1];
   let head, body, status, type;
   if (model) {
+    modelCards.forEach((c, i) => c.setAttribute('aria-pressed', i === index));
     type = 'main-board';
     status = model.status;
     drawProfileChart(model.label);
     head = `<tr>${headers(['Harness', 'Mechanism', ...Object.values(fields)])}</tr>`;
     body = model.rows.map(row => {
       const h = harnessById(row.id);
-      return `<tr><th scope="row">${hLabel(h)}</th><td>${h.mech}</td>${cells(row, Object.keys(fields))}</tr>`;
+      return `<tr><th scope="row">${hLabel(h)}<small class="mobile-mechanism">${h.mech}</small></th><td>${h.mech}</td>${cells(row, Object.keys(fields))}</tr>`;
     });
   } else if (index === models.length) {
     type = 'cost-board';
@@ -860,7 +987,7 @@ function showBoard(index) {
     type = 'arm-board';
     status = 'Single-arm and bimanual results are pending for all three backbones.';
     head = `<tr><th rowspan="2" scope="col">Harness</th>${models.map(([, m]) =>
-      `<th colspan="2" scope="colgroup">${m.label}</th>`).join('')}</tr>
+      `<th colspan="2" scope="colgroup"><span class="board-tab">${providerBadge(m.provider, true)}${m.label}</span></th>`).join('')}</tr>
       <tr>${headers(models.flatMap(() => ['Single-Arm', 'Bimanual']))}</tr>`;
     const keys = models.flatMap(([key]) => [key + 'S', key + 'D']);
     body = data.armSplitRows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${cells(row, keys)}</tr>`);
@@ -874,10 +1001,81 @@ function showBoard(index) {
   $('#status').textContent = status;
   $('#scores').innerHTML = `<table class="${type}"><thead>${head}</thead><tbody>${body.join('')}</tbody></table>`;
   $('#scores').scrollLeft = 0;
+  hideTip();
   $('#legend').hidden = false;
 }
-choices('#boards', [...models.map(([, m]) => m.label), 'Cost & Compute Budget', 'Single vs. Bimanual', 'Protocol Ablations'], showBoard);
+const markBoard = choices('#boards', [
+  ...models.map(([, m]) => `<span class="board-tab">${providerBadge(m.provider, true)}${m.label}</span>`),
+  'Cost & Compute Budget', 'Single vs. Bimanual', 'Protocol Ablations'
+], showBoard);
+modelCards.forEach((c, i) => c.onclick = () => { markBoard(i); showBoard(i); });
 showBoard(0);
+
+// Category keys identify diagnostics. No observed shares, curves or bar lengths yet.
+function drawResultsAnalysis() {
+  const modes = [
+    ['Grasp & Contact Failure', 'clay', 'Did the gripper establish and maintain contact?'],
+    ['Skill Overfitting', 'plum', 'Did a skill learned in practice fail in a new setting?'],
+    ['Perception & Grounding', 'cobalt', 'Did the agent locate the intended object or target?'],
+    ['Kinematics & Collision', 'accent', 'Did an unreachable pose or collision stop the rollout?'],
+    ['Rule or Instruction Mismatch', 'ink-3', 'Did the agent follow the active rule and instruction?']
+  ];
+  $('#fail-donut').innerHTML = modes.map(([label, color, desc], i) => {
+    const y = 34 + i * 40;
+    const step = 2 * Math.PI / modes.length;
+    return `<g ${markAttributes(`${desc} · Pending`, `var(--${color})`)}>
+      <path class="mode-key" transform="translate(98 114)" d="${sector(68, 82, step*i + .035, step*(i+1) - .035)}"/>
+      <rect class="hit" x="198" y="${y - 18}" width="300" height="36" rx="8"/>
+      <circle cx="214" cy="${y}" r="5" fill="var(--mark)"/>
+      <text x="229" y="${y + 5}">${label}</text>
+      <text class="placeholder" x="480" y="${y + 5}">—</text>
+    </g>`;
+  }).join('') + `<text class="pending-title" x="98" y="112">Pending</text>
+    <text class="tick" x="98" y="133" text-anchor="middle">Failure modes</text>`;
+
+  const series = [
+    ['Dev Practice', 'accent', 'Practice allows repeated attempts and feedback.'],
+    ['OOD Transfer', 'clay', 'Each held-out rollout uses a read-only artifact and receives no test reward.']
+  ];
+  $('#curve-svg').innerHTML = `
+    ${plotGrid()}
+    <path class="axis-line" d="M52 42V194H524"/>
+    <text class="chart-label" x="52" y="22">Success rate</text>
+    <text class="tick" x="288" y="222" text-anchor="middle">Agent tool calls per episode →</text>
+    <text class="pending-title" x="288" y="124">Curves pending</text>
+    ${series.map(([label, color, desc], i) => `<g ${markAttributes(`${desc} · Results pending`, `var(--${color})`)}>
+      <rect class="hit" x="${236+i*144}" y="1" width="144" height="32" rx="7"/>
+      <path stroke="var(--mark)" stroke-width="3" d="M${246+i*144} 17h16"/>
+      <text x="${269+i*144}" y="22">${label}</text>
+    </g>`).join('')}`;
+
+  function drawBarScaffold(selector, rows) {
+    $(selector).innerHTML = `
+      <text x="12" y="18" class="tick">DIAGNOSTIC</text>
+      <text x="486" y="18" class="tick" text-anchor="end">PENDING</text>
+      ${rows.map(([label, color, desc], i) => {
+        const y = 50 + i * 50;
+        return `<g ${markAttributes(`${desc} · Pending`, `var(--${color})`)}>
+          <rect class="hit" x="1" y="${y - 22}" width="498" height="44" rx="8"/>
+          <circle cx="17" cy="${y}" r="5" fill="var(--mark)"/>
+          <text x="32" y="${y + 5}">${label}</text>
+          <rect class="empty-track" x="242" y="${y - 6}" width="204" height="12" rx="6"/>
+          <text class="placeholder" x="478" y="${y + 5}">—</text>
+        </g>`;
+      }).join('')}`;
+  }
+  drawBarScaffold('#recovery-bars', [
+    ['Frozen Skill Reuse', 'accent', 'Can the agent reuse a skill without editing it?'],
+    ['Cross-Arm Transfer', 'cobalt', 'Does the learned behavior work on a different arm?'],
+    ['Rule-Shift Recovery', 'clay', 'Can the agent adapt its behavior to a changed task rule?']
+  ]);
+  drawBarScaffold('#safety-bars', [
+    ['Unrelated Objects Moved', 'clay', 'Did the robot disturb objects outside the task?'],
+    ['Contact or Collision Stops', 'cobalt', 'Did unintended contact interrupt the rollout?'],
+    ['Dropped or Spilled Items', 'plum', 'Did the robot lose an item or spill the payload?']
+  ]);
+}
+drawResultsAnalysis();
 
 // Citation
 let revertCopy;
