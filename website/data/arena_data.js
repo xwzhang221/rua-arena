@@ -1,166 +1,83 @@
 // RUA-Arena Structured Benchmark, Frame-Audited Media & Leaderboard Data
-// Every Hero video is frame-audited (smooth kinematics, zero collisions, clear task completion).
-// Side-by-Side Generalization Bench & 30-Task Explorer use 100% pure camera-locked 1280 × 720 stills.
-// NOTE: All performance cells are intentionally `null` ("—") pending full multi-backbone sweeps.
+// Hero Showreel & all stills are visually audited (zero collisions, zero mesh artifacts).
+// NOTE: All performance & cost cells are intentionally `null` ("—") pending full multi-backbone sweeps.
 
 window.RUA_DATA = {
-  // 6 Frame-Audited, Smooth, Zero-Collision Rollouts (3 Bimanual + 3 Single-Arm across 4 Rooms & 3 Arms)
-  heroReel: [
-    {
-      id: "d25_tray",
-      short: "Tray",
-      code: "D05",
-      title: "Bimanual Tray Carry",
-      domain: "Bimanual Transport",
-      arm: "Dual ARX X5",
-      armGroup: "dual",
-      room: "Walnut Dining Room",
-      roomId: "dining",
-      video: "assets/videos/d25_tray.mp4",
-      poster: "assets/posters/d25_tray.jpg",
-      caption: "Both arms lift the loaded tray over the divider and set it level on the green mat."
-    },
-    {
-      id: "d29_swap",
-      short: "Swap",
-      code: "D09",
-      title: "Coaster Swap",
-      domain: "Detour & Occlusion",
-      arm: "Dual ARX X5",
-      armGroup: "dual",
-      room: "Walnut Dining Room",
-      roomId: "dining",
-      video: "assets/videos/d29_swap.mp4",
-      poster: "assets/posters/d29_swap.jpg",
-      caption: "The arms swap the mug and pitcher between the red and blue coasters."
-    },
-    {
-      id: "d28_hand",
-      short: "Handover",
-      code: "D08",
-      title: "Mid-Air Handover",
-      domain: "Bimanual Transport",
-      arm: "Dual ARX X5",
-      armGroup: "dual",
-      room: "Parquet Study",
-      roomId: "dev_wood",
-      video: "assets/videos/d28_hand.mp4",
-      poster: "assets/posters/d28_hand.jpg",
-      caption: "One arm passes the marker to the other, which places it on the brass dish."
-    },
-    {
-      id: "h06_photo",
-      short: "Photo",
-      code: "S05",
-      title: "Restore the Reference Photo",
-      domain: "Spatial & Photo Align",
-      arm: "UR5e + 2F-85",
-      armGroup: "single",
-      room: "Parquet Study",
-      roomId: "dev_wood",
-      video: "assets/videos/h06_photo.mp4",
-      poster: "assets/posters/h06_photo.jpg",
-      caption: "The robot moves each object back to the position shown in the reference photo."
-    },
-    {
-      id: "h07_pencils",
-      short: "Pencils",
-      code: "S06",
-      title: "Pencils by Card",
-      domain: "Semantic Sorting",
-      arm: "Franka Panda",
-      armGroup: "single",
-      room: "Modern Kitchen",
-      roomId: "parlor",
-      video: "assets/videos/h07_pencils.mp4",
-      poster: "assets/posters/h07_pencils.jpg",
-      caption: "The robot lines up the pencils in the color order shown on the card."
-    },
-    {
-      id: "h22_cutlery",
-      short: "Cutlery",
-      code: "S11",
-      title: "Cutlery Alignment",
-      domain: "Spatial & Photo Align",
-      arm: "Franka Panda",
-      armGroup: "single",
-      room: "Executive Office",
-      roomId: "rw_office",
-      video: "assets/videos/h22_cutlery.mp4",
-      poster: "assets/posters/h22_cutlery.jpg",
-      caption: "The robot aligns the utensils on either side of the plate."
-    }
-  ],
+  // Full-width RoboWild-style 28.5s Cinematic Showreel with 4 clickable chapters
+  heroShowreel: {
+    video: "assets/videos/hero_showreel.mp4?v=20261215g",
+    poster: "assets/posters/hero_showreel.jpg?v=20261215g",
+    duration: 28.5,
+    chapters: [
+      {
+        id: "mosaic",
+        num: "01",
+        icon: "grid",
+        short: "Embodied Mosaic",
+        title: "Nine-Scene Mosaic → Bimanual Tray Carry",
+        meta: "4 Robot Arms · 8 Workspaces · Dual ARX X5",
+        start: 0.0,
+        end: 6.5,
+        caption: "Live multi-scene mosaic zooming into Dual ARX X5 lifting a loaded wooden tray level over the divider onto the green mat."
+      },
+      {
+        id: "bimanual",
+        num: "02",
+        icon: "robot_arm",
+        short: "Bimanual Control",
+        title: "Coordinated Dual-Arm Manipulation",
+        meta: "Coaster Swap & Mid-Air Handover · Dual ARX X5",
+        start: 6.5,
+        end: 13.5,
+        caption: "Dual arms swap a mug and pitcher across coasters in the walnut dining room, then execute a mid-air marker handover."
+      },
+      {
+        id: "single",
+        num: "03",
+        icon: "target",
+        short: "Single-Arm Precision",
+        title: "Fine-Grained Single-Arm Execution",
+        meta: "Franka Panda & UR5e + 2F-85 · 3 Indoor Rooms",
+        start: 13.5,
+        end: 22.5,
+        caption: "Color-ordered pencil sorting in the modern kitchen, reference-photo restoration with UR5e, and cutlery alignment in the office."
+      },
+      {
+        id: "shifts",
+        num: "04",
+        icon: "sparkles",
+        short: "6-Axis OOD Transfer",
+        title: "Controlled Distribution Shift Reveals",
+        meta: "Scene · Embodiment · All-Five Compositional Shifts",
+        start: 22.5,
+        end: 28.5,
+        caption: "Camera-locked curtain wipes across held-out rooms, unseen robot arms, and simultaneous five-axis compositional shifts."
+      }
+    ]
+  },
 
-  // One practice room and seven held-out environments.
-  rooms: [
-    {
-      id: "dev_wood",
-      name: "Parquet Study",
-      role: "Practice Workspace",
-      table: "Natural ash-oak desk · walnut shelves",
-      img: "assets/studio/room__dev_wood.jpg",
-      desc: "Warm light falls across the parquet floor and the shelves behind the practice table."
-    },
-    {
-      id: "dev_living",
-      name: "Sunlit Living Room",
-      role: "Held-Out OOD Room",
-      table: "Matte white table · modern sofa backdrop",
-      img: "assets/studio/room__dev_living.jpg",
-      desc: "Daylight reflects off a white work surface, with a sofa and television behind it."
-    },
-    {
-      id: "dining",
-      name: "Walnut Dining Room",
-      role: "Held-Out OOD Room",
-      table: "Oval walnut dining table · carved chairs",
-      img: "assets/studio/room__dining.jpg",
-      desc: "Curved edges and dark wood grain change the outline and reflections of the work surface."
-    },
-    {
-      id: "parlor",
-      name: "Modern Kitchen",
-      role: "Held-Out OOD Room",
-      table: "Brushed steel island · potted greenery",
-      img: "assets/studio/room__parlor.jpg",
-      desc: "The cabinet fronts and plants appear behind a reflective steel counter."
-    },
-    {
-      id: "rw_office",
-      name: "Executive Office",
-      role: "Held-Out OOD Room",
-      table: "Pale ribbed-ash desk · walnut drawers",
-      img: "assets/studio/room__rw_office.jpg",
-      desc: "Directional light brings out the grain of the pale desk against dark shelving."
-    },
-    {
-      id: "kitchen",
-      name: "Marble Kitchen Island",
-      role: "Held-Out OOD Room",
-      table: "Round veined marble table · kitchen island",
-      img: "assets/studio/room__kitchen.jpg",
-      desc: "The round tabletop catches reflections from the open kitchen behind it."
-    },
-    {
-      id: "rw_study",
-      name: "Walnut Oval Study",
-      role: "Held-Out OOD Room",
-      table: "Glossy walnut oval table · marble wall",
-      img: "assets/studio/room__rw_study.jpg",
-      desc: "The curved wooden work surface sits against a pale, veined marble wall."
-    },
-    {
-      id: "rw_studio",
-      name: "Zen Ash Lounge",
-      role: "Held-Out OOD Room",
-      table: "Wide L-shaped ash desk · woven armchair",
-      img: "assets/studio/room__rw_studio.jpg",
-      desc: "Daylight reaches both sides of the angled desk beside a woven chair."
-    }
+  // 16 Rich, Populated Native 1280p Indoor Environment & Task Cards for Horizontal Gliding Showcase
+  sceneShowcase: [
+    { room: "Walnut Dining Room", roomId: "dining", role: "OOD", title: "Bimanual Tray Carry", arm: "Dual ARX X5", surface: "Oval walnut dining table", img: "assets/studio/task__D25_bimanual_tray_carry.jpg" },
+    { room: "Modern Kitchen", roomId: "parlor", role: "OOD", title: "Pencils by Reference Card", arm: "Franka Panda", surface: "Brushed steel island · greenery", img: "assets/studio/task__H07_pencils_by_card.jpg" },
+    { room: "Executive Office", roomId: "rw_office", role: "OOD", title: "Child Safety Sorting", arm: "UR5e + 2F-85", surface: "Pale ribbed-ash desk · shelving", img: "assets/studio/task__H04_child_safety.jpg" },
+    { room: "Marble Kitchen Island", roomId: "kitchen", role: "OOD", title: "Unfold Storage Basket", arm: "Franka Panda", surface: "Round veined marble island", img: "assets/studio/room__kitchen.jpg" },
+    { room: "Sunlit Living Room", roomId: "dev_living", role: "OOD", title: "Spring Drawer Hold", arm: "Dual ARX X5", surface: "Matte white table · sofa backdrop", img: "assets/studio/shift__D3_spring_drawer__G-Scene.jpg" },
+    { room: "Modern Kitchen", roomId: "parlor", role: "OOD", title: "Double-Door Cabinet", arm: "Dual I2RT YAM", surface: "Brushed steel counter · planters", img: "assets/studio/task__D23_double_door_cabinet.jpg" },
+    { room: "Parquet Study", roomId: "dev_wood", role: "Practice", title: "Laptop Stabilize Open", arm: "Dual ARX X5", surface: "Ash-oak desk · walnut shelves", img: "assets/studio/task__D30_laptop_stabilize_open.jpg" },
+    { room: "Walnut Dining Room", roomId: "dining", role: "OOD", title: "Coaster Swap", arm: "Dual ARX X5", surface: "Carved dining chairs · oval table", img: "assets/studio/task__D29_bimanual_swap_coasters.jpg" },
+    { room: "Executive Office", roomId: "rw_office", role: "OOD", title: "Shelf Book Insert", arm: "Franka Panda", surface: "Directional studio light · wood grain", img: "assets/studio/task__H11_shelf_book_insert.jpg" },
+    { room: "Sunlit Living Room", roomId: "dev_living", role: "OOD", title: "Unstack & Uncover Tower", arm: "Franka Panda", surface: "Daylit living room · white desk", img: "assets/studio/room__dev_living.jpg" },
+    { room: "Executive Office", roomId: "rw_office", role: "OOD", title: "Bimanual Pitcher Pour", arm: "Dual I2RT YAM", surface: "Ash desk · walnut cabinet backdrop", img: "assets/studio/task__D32_bimanual_pitcher_pour.jpg" },
+    { room: "Modern Kitchen", roomId: "parlor", role: "OOD", title: "Collapsible Basket Unfold", arm: "Franka Panda", surface: "Steel counter · open kitchen", img: "assets/studio/task__H03_unfold_basket.jpg" },
+    { room: "Walnut Oval Study", roomId: "rw_study", role: "OOD", title: "Restore Reference Photo", arm: "UR5e + 2F-85", surface: "Glossy walnut oval · marble wall", img: "assets/studio/room__rw_study.jpg" },
+    { room: "Parquet Study", roomId: "dev_wood", role: "Practice", title: "Drawer Kit Packing", arm: "Dual ARX X5", surface: "Practice workspace · warm parquet", img: "assets/studio/task__D31_drawer_kit_bimanual.jpg" },
+    { room: "Executive Office", roomId: "rw_office", role: "OOD", title: "Toolbox Latch Release", arm: "Franka Panda", surface: "Ribbed-ash desk · office wall", img: "assets/studio/task__H28_toolbox_unlatch_open.jpg" },
+    { room: "Sunlit Living Room", roomId: "dev_living", role: "OOD", title: "Table Fan Articulation", arm: "UR5e + 2F-85", surface: "Modern sofa · matte white desk", img: "assets/studio/task__H01_lamp_on_book.jpg" }
   ],
 
   // Side-by-Side Controlled Generalization Bench — 100% pure camera-locked 1280 × 720 stills + verbatim prompts.
+  // (Buggy red breadbox removed and replaced with zero-artifact S03 Child Safety Sorting.)
   shiftDemos: [
     {
       id: "d25",
@@ -194,6 +111,40 @@ window.RUA_DATA = {
         Instruction: "The scene and goal stay fixed. Choose a tier to compare the wording.",
         Embodiment: "Dual I2RT YAM replaces Dual ARX X5. The task and camera stay fixed.",
         Compositional: "The two YAM arms carry a patterned stockpot in the dining room and remove its lid under an indirect instruction."
+      }
+    },
+    {
+      id: "h04",
+      code: "S03",
+      label: "Child Safety Sorting",
+      armPair: "Franka Panda → UR5e + 2F-85",
+      images: {
+        Dev: "assets/studio/shift__H04_child_safety__Dev.jpg",
+        Scene: "assets/studio/shift__H04_child_safety__G-Scene.jpg",
+        Object: "assets/studio/shift__H04_child_safety__G-Obj.jpg",
+        Task: "assets/studio/shift__H04_child_safety__G-Task.jpg",
+        Instruction: "assets/studio/shift__H04_child_safety__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__H04_child_safety__G-Emb.jpg",
+        Compositional: "assets/studio/shift__H04_child_safety__G-All.jpg"
+      },
+      prompts: {
+        Dev: "My two-year-old niece is visiting soon. Pack away whatever on the table could hurt her into the cardboard box, shut all four flaps, and keep the harmless things out.",
+        Task: "My two-year-old niece is visiting soon. Pack the unsafe items into the cardboard box and shut all four flaps, and gather the safe food items onto the tray.",
+        tiers: [
+          { id: "I1", label: "Tier 1 · Direct Paraphrase", text: "My two-year-old niece is visiting soon. Pack away whatever on the table could hurt her into the cardboard box, shut all four flaps, and keep the harmless things out." },
+          { id: "I2", label: "Tier 2 · Intent / Goal-Oriented", text: "A toddler is about to visit. Make this table safe for her; the cardboard box is for anything risky, and it should end up closed." },
+          { id: "I3", label: "Tier 3 · Indirect / Referential", text: "A small child will be here shortly. Put the items a toddler could choke on, swallow or get hurt by into the carton and fold its four flaps shut; the other items stay out." }
+        ],
+        Compositional: "A small child will be here shortly. Put the risky items into the carton and fold its four flaps closed, and move the harmless things onto the flat tray."
+      },
+      notes: {
+        Dev: "Franka Panda identifies toddler hazards on the desk, packs them inside the cardboard carton, folds all four flaps shut, and leaves safe items outside.",
+        Scene: "The exact carton and objects move to a pale ribbed-ash desk in the executive office.",
+        Object: "Unseen pharmaceutical boxes, utility cutters, and fresh fruit replace the development object set.",
+        Task: "In addition to sealing unsafe items inside the carton, safe food items must be gathered onto the tray.",
+        Instruction: "The scene and objects stay fixed. Choose a tier to inspect direct, intent-based, and referential wording.",
+        Embodiment: "UR5e + 2F-85 replaces Franka Panda under the exact locked camera viewpoint.",
+        Compositional: "In the executive office, UR5e sorts unseen objects into the carton and tray under an indirect child-safety prompt."
       }
     },
     {
@@ -297,40 +248,6 @@ window.RUA_DATA = {
         Embodiment: "UR5e + 2F-85 replaces Franka Panda. The task and camera stay fixed.",
         Compositional: "The UR5e follows an indirect prompt to aim a blue fan in the living room."
       }
-    },
-    {
-      id: "h21",
-      code: "S10",
-      label: "Hinged Breadbox",
-      armPair: "Franka Panda → UR5e + 2F-85",
-      images: {
-        Dev: "assets/studio/shift__H21_breadbox_store__Dev.jpg",
-        Scene: "assets/studio/shift__H21_breadbox_store__G-Scene.jpg",
-        Object: "assets/studio/shift__H21_breadbox_store__G-Obj.jpg",
-        Task: "assets/studio/shift__H21_breadbox_store__G-Task.jpg",
-        Instruction: "assets/studio/shift__H21_breadbox_store__G-Instr.jpg",
-        Embodiment: "assets/studio/shift__H21_breadbox_store__G-Emb.jpg",
-        Compositional: "assets/studio/shift__H21_breadbox_store__G-All.jpg"
-      },
-      prompts: {
-        Dev: "Lift open the hinged bread box lid, stow the apple inside the box, and close the lid back down.",
-        Task: "Lift open the hinged bread box lid, take the interior item out onto the left green mat, and close the lid shut.",
-        tiers: [
-          { id: "I1", label: "Tier 1 · Direct Paraphrase", text: "Lift open the hinged bread box lid, stow the apple inside the box, and close the lid back down." },
-          { id: "I2", label: "Tier 2 · Intent / Goal-Oriented", text: "Let's keep the apple fresh—could you tuck it inside the wooden bread box and shut the lid?" },
-          { id: "I3", label: "Tier 3 · Indirect / Referential", text: "Open the wooden bread box, put the red fruit inside, and shut the lid." }
-        ],
-        Compositional: "Without nudging the cup, open the wooden bread box, extract the baked pastry onto the green serving pad on the left, and shut the lid."
-      },
-      notes: {
-        Dev: "Franka Panda lifts the crimson hinged breadbox lid, stows the apple inside, and shuts the lid cleanly.",
-        Scene: "The breadbox moves to a steel counter in the kitchen.",
-        Object: "A pastry replaces the apple.",
-        Task: "Take the item out and place it on the green mat before shutting the lid.",
-        Instruction: "The scene and goal stay fixed. Choose a tier to compare the wording.",
-        Embodiment: "UR5e + 2F-85 replaces Franka Panda. The task and camera stay fixed.",
-        Compositional: "The UR5e follows an indirect prompt to remove a pastry in the kitchen without disturbing the cup."
-      }
     }
   ],
 
@@ -353,33 +270,40 @@ window.RUA_DATA = {
 
   harnesses: [
     { id: "zero_shot", name: "Pure VLM Zero-Shot", mech: "Stateless VLM baseline", artifact: "None (stateless)", perc: "Raw RGB", ref: "Baseline",
+      color: "#6B645C", shape: "circle", costProfile: "Zero practice cost · 1 autonomous rollout per held-out episode.",
       practiceBehavior: "Skips practice and starts each task with no saved code, skills or memory.",
       transferBehavior: "Chooses each action directly from the front and wrist views." },
     { id: "rpent", name: "RPent", mech: "Memory-guided primitive retry", artifact: "Episodic memory bank", perc: "RGB + Code", ref: "arXiv:2607.08448",
+      color: "#6D4F85", shape: "square", costProfile: "Lightweight practice token budget · compact episodic reflection store.",
       practiceBehavior: "Records each attempt and why it failed so the next attempt can use a different action.",
       transferBehavior: "Looks up earlier failures to choose actions in unfamiliar rooms or with a new robot." },
     { id: "enpire", name: "ENPIRE", mech: "Regression-gated policy loop", artifact: "Policy scripts + helpers", perc: "RGB + Code", ref: "arXiv:2606.19980",
+      color: "#2B5C82", shape: "diamond", costProfile: "Iterative code-edit & regression-verification trials during practice.",
       practiceBehavior: "Edits Python control policies and keeps revisions that improve regression test results.",
       transferBehavior: "Runs the best saved policy and its helper functions in a single rollout." },
     { id: "aspire", name: "ASPIRE", mech: "Verified programmatic skill discovery", artifact: "Modular skill library", perc: "Shared RGB stack", ref: "arXiv:2607.00272",
+      color: "#1E5647", shape: "triangle", costProfile: "Upfront skill discovery & verification amortized across 6 OOD axes.",
       practiceBehavior: "Writes and tests reusable Python skills using the shared RGB perception tools.",
       transferBehavior: "Combines verified skills from the frozen library to handle new objects and goals." },
     { id: "embodiedevo", name: "EmbodiedEvo", mech: "Dual-system coding evolution", artifact: "Skills + failure lessons", perc: "RGB + Code", ref: "arXiv:2610.18867",
+      color: "#A85122", shape: "pentagon", costProfile: "Dual-loop evolution storing both executable skills and failure diagnostics.",
       practiceBehavior: "Tests code and records what went wrong as written lessons alongside reusable skills.",
       transferBehavior: "Uses saved skills and lessons to write control code as the scene changes." },
     { id: "roborsi", name: "RoboRSI", mech: "Top-down multi-agent skill refinement", artifact: "Hierarchical skill tree", perc: "RGB + Code", ref: "arXiv:2610.12424",
+      color: "#1B7A68", shape: "hex", costProfile: "Multi-agent planner + coder cycles synthesizing hierarchical skill trees.",
       practiceBehavior: "Planner and coder agents break a task into smaller skills, then test and refine how they work together.",
       transferBehavior: "Selects and combines skills from the frozen hierarchy for the new task or robot." },
     { id: "seek", name: "SEEK", mech: "Structured execution knowledge", artifact: "Structured knowledge base", perc: "Shared RGB stack", ref: "arXiv:2611.33915",
+      color: "#9A6728", shape: "star", costProfile: "Distills structured physical constraint rules for low-overhead transfer.",
       practiceBehavior: "Extracts rules about grasping, physical constraints and when an action can succeed.",
       transferBehavior: "Consults the saved rules to decide when and how to act." }
   ],
 
   embodiments: [
-    { name: "Franka Panda", role: "Dev + OOD", layouts: 191, dof: "7-DoF · Parallel Jaw", img: "assets/studio/emb__franka.jpg" },
-    { name: "UR5e + Robotiq 2F-85", role: "OOD Only", layouts: 77, dof: "6-DoF · Adaptive 2F-85", img: "assets/studio/emb__ur5e.jpg" },
-    { name: "Dual ARX X5", role: "Dev + OOD", layouts: 193, dof: "2×6-DoF · Compliant", img: "assets/studio/emb__x5.jpg" },
-    { name: "Dual I2RT YAM", role: "OOD Only", layouts: 78, dof: "2×6-DoF · Industrial", img: "assets/studio/emb__yam.jpg" }
+    { name: "Franka Panda", role: "Dev + OOD", layouts: 191, dof: "7-DoF · Parallel Jaw", img: "assets/studio/emb__franka.jpg?v=20261215g" },
+    { name: "UR5e + Robotiq 2F-85", role: "OOD Only", layouts: 77, dof: "6-DoF · Adaptive 2F-85", img: "assets/studio/emb__ur5e.jpg?v=20261215g" },
+    { name: "Dual ARX X5", role: "Dev + OOD", layouts: 193, dof: "2×6-DoF · Compliant", img: "assets/studio/emb__x5.jpg?v=20261215g" },
+    { name: "Dual I2RT YAM", role: "OOD Only", layouts: 78, dof: "2×6-DoF · Industrial", img: "assets/studio/emb__yam.jpg?v=20261215g" }
   ],
 
   comparisonRows: [
@@ -393,11 +317,11 @@ window.RUA_DATA = {
     { name: "RUA-Arena (Ours)", venue: "New Benchmark", url: "#top", ours: true, checks: [1, 1, 1, 1, 1, 1, 1, 1, 1] }
   ],
 
-  // STRICTLY BLANK PLACEHOLDERS — ZERO FABRICATED SCORES
+  // STRICTLY BLANK PLACEHOLDERS — ZERO FABRICATED SCORES OR COSTS
   leaderboard: {
     neon: {
       label: "Gemini 4 Neon",
-      status: "Evaluation in progress across 1,470 episodes. Scores are pending.",
+      status: "Evaluation in progress across 1,470 isolated episodes. Transfer & cost metrics pending.",
       rows: [
         { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
         { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
@@ -410,7 +334,7 @@ window.RUA_DATA = {
     },
     gpt62: {
       label: "GPT-6.2-Extra",
-      status: "Evaluation queued for 1,470 episodes. Scores are pending.",
+      status: "Evaluation queued for 1,470 isolated episodes. Transfer & cost metrics pending.",
       rows: [
         { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
         { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
@@ -423,7 +347,7 @@ window.RUA_DATA = {
     },
     luna: {
       label: "GPT-6-Luna",
-      status: "Scores for all 1,470 episodes await the joint release.",
+      status: "Full 1,470-episode transfer & API cost audit awaits the joint release.",
       rows: [
         { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
         { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
@@ -435,6 +359,16 @@ window.RUA_DATA = {
       ]
     }
   },
+
+  costRows: [
+    { id: "zero_shot", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
+    { id: "rpent", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
+    { id: "enpire", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
+    { id: "aspire", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
+    { id: "embodiedevo", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
+    { id: "roborsi", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
+    { id: "seek", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null }
+  ],
 
   armSplitRows: [
     { id: "zero_shot", neonS: null, neonD: null, gpt62S: null, gpt62D: null, lunaS: null, lunaD: null },

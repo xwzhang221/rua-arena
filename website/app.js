@@ -14,6 +14,8 @@ const paths = {
   out: 'M6 18 18 6M7 6h11v11',
   down: 'M12 4v16m-6-6 6 6 6-6',
   up: 'M12 20V4m-6 6 6-6 6 6',
+  left: 'm15 18-6-6 6-6',
+  right: 'm9 18 6-6-6-6',
   menu: 'M3 6h18M3 12h18M3 18h18',
   close: 'm5 5 14 14M5 19 19 5',
   github: 'M9 22v-3c-4 1-4-2-6-3m12 6v-4q0-1.5-1-2c3.4-.4 6.5-1.6 6.5-7 0-1.4-.5-2.7-1.5-3.6.2-.8.4-2-.2-3.4-1.1 0-2.6.5-4.1 1.5a13 13 0 0 0-5.5 0C7.7 2.5 6.2 2 5 2q-.7 2-.1 3.4A5 5 0 0 0 3.4 9c0 5.4 3.2 6.6 6.6 7q-1 .7-1 2.8',
@@ -96,7 +98,7 @@ const links = [...nav.children];
 function trackSection() {
   let current = null;
   for (const link of links) {
-    const target = $(link.hash === '#leaderboard' ? '#comparison' : link.hash);
+    const target = $(link.hash);
     if (target && target.getBoundingClientRect().top <= 115) current = link;
   }
   if (scrollY + innerHeight >= document.documentElement.scrollHeight - 3) current = links.at(-1);
@@ -108,34 +110,105 @@ function trackSection() {
 window.addEventListener('scroll', trackSection, {passive: true});
 window.addEventListener('load', trackSection);
 
-// Lightbox & video player lifecycle
+// Lightbox & RoboWild-style Full-Width Segmented Showreel lifecycle
 const modal = $('#lightbox');
 const preview = $('#preview');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const video = $('#hero-player video');
-const timeline = $('.timeline span');
+const showreel = data.heroShowreel;
+const chapters = showreel.chapters;
 video.muted = true;
 video.autoplay = !reducedMotion.matches;
+video.src = showreel.video;
+video.poster = showreel.poster;
 let visible = false;
 let enabled = !reducedMotion.matches;
-let clip;
-const toggle = control('play', 'Play', () => {
+let activeChapter = -1;
+let pendingSeek = null;
+
+const toggle = control('play', 'Play showreel', () => {
   enabled = video.paused;
   syncVideo();
 });
 function playbackLabel() {
   const label = video.paused ? 'Play' : 'Pause';
   toggle.innerHTML = icon(label.toLowerCase());
-  toggle.title = label;
-  toggle.setAttribute('aria-label', label + ' ' + clip.title);
+  toggle.title = label + ' showreel';
+  toggle.setAttribute('aria-label', label + ' RUA-Arena showreel');
 }
 video.onplay = playbackLabel;
+
+// Build RoboWild-style segmented progress bar & chapter jump pills
+$('#seg-bar').innerHTML = chapters.map((ch, i) =>
+  `<button aria-label="Jump to ${ch.short}" title="${ch.num} · ${ch.short}"><span class="seg-track"><span class="seg-fill"></span></span></button>`
+).join('');
+const segButtons = $$('#seg-bar button');
+const segFills = $$('#seg-bar .seg-fill');
+
+$('#reel-chapters').innerHTML = chapters.map(ch =>
+  `<button>${cicon(ch.icon, 20)}<div class="ch-copy"><b>${ch.num}</b><span>${ch.short}</span></div></button>`
+).join('');
+const chButtons = $$('#reel-chapters button');
+
+function setChapterUI(idx) {
+  if (idx === activeChapter) return;
+  activeChapter = idx;
+  const ch = chapters[idx];
+  chButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
+  segButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
+  $('#hero-info').innerHTML = `<div><strong><b>${ch.num}</b>${ch.title}</strong>
+    <span>${ch.meta}</span></div><p>${ch.caption}</p>`;
+}
+function paintChapterBars(idx, frac = 0) {
+  chapters.forEach((_, i) => {
+    const val = i < idx ? 1 : (i === idx ? frac : 0);
+    segFills[i].style.transform = `scaleX(${val})`;
+  });
+}
+function tryApplySeek() {
+  if (pendingSeek == null) return false;
+  const target = pendingSeek;
+  const canSeek = video.seekable && video.seekable.length > 0 && video.seekable.end(video.seekable.length - 1) >= target;
+  if (canSeek || video.readyState >= 1) {
+    try { video.currentTime = target; } catch {}
+    if (Math.abs(video.currentTime - target) < 0.75) {
+      pendingSeek = null;
+      return true;
+    }
+  }
+  return false;
+}
+function jumpChapter(idx) {
+  const ch = chapters[idx];
+  setChapterUI(idx);
+  paintChapterBars(idx, 0.04);
+  pendingSeek = ch.start + 0.02;
+  tryApplySeek();
+  enabled = true;
+  if (video.paused) video.play().catch(playbackLabel);
+}
+segButtons.forEach((b, i) => b.onclick = () => jumpChapter(i));
+chButtons.forEach((b, i) => b.onclick = () => jumpChapter(i));
+setChapterUI(0);
+
 let animation;
 function updateProgress() {
-  const progress = video.duration ? video.currentTime / video.duration : 0;
-  timeline.style.transform = `scaleX(${progress})`;
+  if (pendingSeek != null) {
+    if (!tryApplySeek()) {
+      if (!video.paused) animation = requestAnimationFrame(updateProgress);
+      return;
+    }
+  }
+  const t = video.currentTime || 0;
+  let idx = chapters.findIndex(ch => t >= ch.start && t < ch.end);
+  if (idx < 0) idx = chapters.length - 1;
+  setChapterUI(idx);
+  const ch = chapters[idx];
+  const frac = Math.max(0, Math.min(1, (t - ch.start) / (ch.end - ch.start)));
+  paintChapterBars(idx, frac);
   if (!video.paused) animation = requestAnimationFrame(updateProgress);
 }
+video.onloadedmetadata = video.oncanplay = () => { tryApplySeek(); };
 video.onplaying = () => {
   cancelAnimationFrame(animation);
   updateProgress();
@@ -144,6 +217,7 @@ video.onpause = () => {
   cancelAnimationFrame(animation);
   playbackLabel();
 };
+video.ontimeupdate = () => { if (video.paused) updateProgress(); };
 video.onclick = () => { if (!video.controls) toggle.click(); };
 function syncVideo() {
   if (modal.open && preview.contains(video)) return;
@@ -189,31 +263,17 @@ modal.onclose = () => {
   if (preview.contains(video)) {
     enabled = !video.paused;
     video.controls = false;
-    $('#hero-player').append(video);
+    $('#hero-player').prepend(video);
   }
   preview.replaceChildren();
   syncVideo();
 };
 
-// Rollout selector
-$('#hero-tools').append(toggle, control('expand', 'Expand video', () => showMedia(clip.title, clip.caption)));
-function showReel(i) {
-  clip = data.heroReel[i];
-  video.setAttribute('aria-label', clip.title);
-  video.poster = clip.poster;
-  timeline.style.transform = 'scaleX(0)';
-  video.src = clip.video;
-  $('#hero-info').innerHTML = `<div><strong><b>${clip.code}</b>${clip.title}</strong>
-    <span>${clip.arm} · ${clip.room}</span></div><p>${clip.caption}</p>`;
-  playbackLabel();
-  syncVideo();
-}
-choices('#reel', data.heroReel.map((c, i) =>
-  `<img src="${c.poster}" alt=""><span><b>0${i + 1}</b>${c.short}</span>`), i => {
-  enabled = true;
-  showReel(i);
-});
-showReel(0);
+$('#hero-tools').append(toggle, control('expand', 'Expand showreel', () => {
+  const ch = chapters[Math.max(0, activeChapter)];
+  showMedia('RUA-Arena Official Showreel · ' + ch.title, ch.caption);
+}));
+playbackLabel();
 
 // The selected stage and harness jointly determine the inspector readout.
 const connector = `<svg class="connector" aria-hidden="true" viewBox="0 0 48 12" preserveAspectRatio="none">
@@ -347,24 +407,98 @@ choices('#axes', axes.map((a, i) => `${cicon(shiftIcons[i], 16)}${a.id}`), i => 
 renderStage(true);
 updateShift();
 
-// Keep the room selection independent of the filters in the task gallery.
-function showRoom(index) {
-  const room = data.rooms[index];
-  const practice = room.role.startsWith('Practice');
-  $('#room-name').textContent = room.name;
-  $('#room-role').textContent = practice ? 'Practice' : 'OOD';
-  $('#room-role').classList.toggle('ood', !practice);
-  $('#room-table').textContent = room.table;
-  $('#room-desc').textContent = room.desc;
-  $('#room-photo').src = room.img;
-  $('#room-photo').alt = room.name;
-  $('.room-preview').setAttribute('aria-label', 'Enlarge ' + room.name);
-  $('.room-preview').onclick = () => showMedia(room.name, room.desc, room.img);
+// Horizontal gliding scene showcase (RoboWild-style rich horizontal filmstrip)
+const roomGroups = [
+  { id: 'all', label: 'All 16 Views' },
+  { id: 'parlor', label: 'Modern Kitchen' },
+  { id: 'dining', label: 'Walnut Dining' },
+  { id: 'rw_office', label: 'Executive Office' },
+  { id: 'dev_living', label: 'Sunlit Living' },
+  { id: 'dev_wood', label: 'Parquet Study' },
+  { id: 'other', label: 'Marble & Oval Study' }
+];
+const marqueeStage = $('#marquee-stage');
+const marqueeTrack = $('#marquee-track');
+const marqueeToggle = $('#marquee-toggle');
+let marqueePaused = reducedMotion.matches;
+let marqueeHover = false;
+let marqueeLoopable = true;
+let marqueeFilter = 'all';
+
+function renderMarquee(filterId) {
+  marqueeFilter = filterId;
+  const items = data.sceneShowcase.filter(item => {
+    if (filterId === 'all') return true;
+    if (filterId === 'other') return item.roomId === 'kitchen' || item.roomId === 'rw_study';
+    return item.roomId === filterId;
+  });
+  marqueeLoopable = items.length >= 4;
+  const rendered = marqueeLoopable ? [...items, ...items] : items;
+  marqueeTrack.innerHTML = rendered.map((sc, idx) => `<button class="scene-card" data-idx="${idx % items.length}">
+    <img loading="lazy" src="${sc.img}" alt="${sc.title} in ${sc.room}">
+    <div class="sc-scrim"></div>
+    <div class="sc-meta">
+      <span class="sc-pill ${sc.role === 'Practice' ? 'practice' : ''}">${sc.room} · ${sc.role}</span>
+      <strong>${sc.title}</strong>
+      <small>${sc.arm} · ${sc.surface}</small>
+    </div>
+  </button>`).join('');
+  [...marqueeTrack.children].forEach(btn => {
+    const sc = items[+btn.dataset.idx];
+    btn.onclick = () => showMedia(`${sc.room} · ${sc.title}`,
+      `${sc.role} workspace (${sc.surface}) — ${sc.arm}.`, sc.img);
+  });
+  marqueeStage.scrollLeft = 0;
 }
-choices('#room-strip', data.rooms.map(r =>
-  `<img loading="lazy" src="${r.img}" alt="${r.name}" title="${r.name}">`), showRoom);
-showRoom(0);
-choices('#modes', [`${cicon('home', 16)}8 Indoor Environments`, `${cicon('grid', 16)}All 30 Task Families · 539 Instances`], i => {
+
+choices('#room-filters', roomGroups.map(g => g.label), i => renderMarquee(roomGroups[i].id));
+renderMarquee('all');
+
+let marqueeVisible = false;
+new IntersectionObserver(([entry]) => { marqueeVisible = entry.isIntersecting; }).observe(marqueeStage);
+marqueeStage.onpointerenter = () => { marqueeHover = true; };
+marqueeStage.onpointerleave = () => { marqueeHover = false; };
+marqueeStage.onfocusin = () => { marqueeHover = true; };
+marqueeStage.onfocusout = () => { marqueeHover = false; };
+
+let dragging = false, dragStartX = 0, dragScroll = 0;
+marqueeStage.onpointerdown = e => {
+  if (e.button !== 0) return;
+  dragging = true;
+  dragStartX = e.clientX;
+  dragScroll = marqueeStage.scrollLeft;
+};
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - dragStartX;
+  if (Math.abs(dx) > 4) marqueeStage.scrollLeft = dragScroll - dx;
+});
+window.addEventListener('pointerup', () => { dragging = false; });
+
+function syncMarqueeToggle() {
+  marqueeToggle.setAttribute('aria-pressed', marqueePaused);
+  marqueeToggle.innerHTML = icon(marqueePaused ? 'play' : 'pause');
+  marqueeToggle.title = marqueePaused ? 'Resume auto-scroll' : 'Pause auto-scroll';
+  marqueeToggle.setAttribute('aria-label', marqueePaused ? 'Resume scene motion' : 'Pause scene motion');
+}
+marqueeToggle.onclick = () => { marqueePaused = !marqueePaused; syncMarqueeToggle(); };
+$('#marquee-prev').onclick = () => marqueeStage.scrollBy({ left: -360, behavior: 'smooth' });
+$('#marquee-next').onclick = () => marqueeStage.scrollBy({ left: 360, behavior: 'smooth' });
+syncMarqueeToggle();
+
+function tickMarquee() {
+  if (marqueeVisible && marqueeLoopable && !marqueePaused && !marqueeHover && !dragging && !$('#rooms').hidden && !document.hidden) {
+    const half = marqueeTrack.scrollWidth / 2;
+    if (half > 0) {
+      marqueeStage.scrollLeft += 0.55;
+      if (marqueeStage.scrollLeft >= half) marqueeStage.scrollLeft -= half;
+    }
+  }
+  requestAnimationFrame(tickMarquee);
+}
+requestAnimationFrame(tickMarquee);
+
+choices('#modes', [`${cicon('home', 16)}Indoor Environments & Scenes`, `${cicon('grid', 16)}All 30 Task Families · 539 Instances`], i => {
   $('#catalog').hidden = i !== 1;
   $('#rooms').hidden = i !== 0;
 });
@@ -576,10 +710,123 @@ function drawRobots() {
 }
 drawRobots();
 
-// Comparison and pending scores
+// Comparison matrix, Pareto cost-transfer analytics scaffold, and pending leaderboard
 $('#comparisons').innerHTML = data.comparisonRows.map(r => `<tr class="${r.ours ? 'ours' : ''}">
   <th scope="row"><a href="${r.url}">${r.name}${r.ours ? '' : icon('out')}</a><small>${r.venue}</small></th>
   ${r.checks.map(c => `<td class="${c ? 'yes' : 'no'}" aria-label="${c ? 'Yes' : 'No'}">${c ? '✓' : '✗'}</td>`).join('')}</tr>`).join('');
+
+// Interactive Pareto Cost vs. Transfer Scatter Scaffold (ZERO fabricated points)
+const costAxes = [
+  { id: 'usd', label: 'Cost ($)', xTitle: 'Total Practice + Eval Cost (USD / Task Family)', ticks: ['$0', '$10', '$20', '$30', '$40+'] },
+  { id: 'trials', label: 'Trials', xTitle: 'Development Practice Trials per Task Family', ticks: ['0', '10', '20', '30', '40+'] },
+  { id: 'wall', label: 'Wall-Clock', xTitle: 'End-to-End Practice + Rollout Wall-Clock (min)', ticks: ['0m', '15m', '30m', '45m', '60m+'] }
+];
+const markerSvg = (shape, color, size = 10) => {
+  const shapes = {
+    circle: `<circle cx="6" cy="6" r="4.5" fill="${color}"/>`,
+    square: `<rect x="2" y="2" width="8" height="8" rx="1.5" fill="${color}"/>`,
+    diamond: `<polygon points="6,1 11,6 6,11 1,6" fill="${color}"/>`,
+    triangle: `<polygon points="6,1.2 11,10.5 1,10.5" fill="${color}"/>`,
+    pentagon: `<polygon points="6,1 11,4.8 9.2,10.6 2.8,10.6 1,4.8" fill="${color}"/>`,
+    hex: `<polygon points="6,1 10.6,3.5 10.6,8.5 6,11 1.4,8.5 1.4,3.5" fill="${color}"/>`,
+    star: `<polygon points="6,1 7.5,4.3 11,4.7 8.3,7.1 9,10.6 6,8.8 3,10.6 3.7,7.1 1,4.7 4.5,4.3" fill="${color}"/>`
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" aria-hidden="true">${shapes[shape] || shapes.circle}</svg>`;
+};
+
+let activeCostAxis = 0;
+let activeParetoHarness = 0;
+
+function drawPareto() {
+  const ax = costAxes[activeCostAxis];
+  const h = data.harnesses[activeParetoHarness];
+  const x0 = 56, x1 = 514, y0 = 22, y1 = 216;
+  const gridY = [0, 25, 50, 75, 100].map(v => {
+    const y = y1 - (v / 100) * (y1 - y0);
+    return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#DDD5CC" stroke-dasharray="${v ? '3 4' : 'none'}"/>
+      <text x="${x0 - 8}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#7D756C" font-family="JetBrains Mono, monospace">${v}%</text>`;
+  }).join('');
+  const gridX = ax.ticks.map((t, i) => {
+    const x = x0 + (i / (ax.ticks.length - 1)) * (x1 - x0);
+    return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#E6DFD6" stroke-dasharray="2 4"/>
+      <text x="${x}" y="${y1 + 17}" text-anchor="middle" font-size="10.5" fill="#7D756C" font-family="JetBrains Mono, monospace">${t}</text>`;
+  }).join('');
+  $('#pareto-plot').innerHTML = `
+    <defs>
+      <linearGradient id="paretoZone" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1E5647" stop-opacity="0.13"/>
+        <stop offset="55%" stop-color="#1E5647" stop-opacity="0.03"/>
+        <stop offset="100%" stop-color="#1E5647" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M ${x0} ${y0} L ${x1} ${y0} L ${x1} 52 Q 178 62 ${x0} 184 Z" fill="url(#paretoZone)"/>
+    ${gridY}${gridX}
+    <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="#CFC5B9" stroke-width="1.2"/>
+    <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#CFC5B9" stroke-width="1.2"/>
+    <path d="M ${x0 + 6} 184 Q 168 62 ${x1 - 8} 46" fill="none" stroke="#1E5647" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.58"/>
+    <text x="${x0 + 12}" y="${y0 + 16}" font-size="10.5" font-weight="600" fill="#1E5647">Ideal Frontier · High Transfer, Low Cost</text>
+    <text x="${x1 - 8}" y="39" text-anchor="end" font-size="10" fill="#1E5647" opacity="0.82" font-family="JetBrains Mono, monospace">PARETO GUIDE</text>
+    <line x1="${x0 + 14}" y1="${y0 + 24}" x2="${x0 + 14}" y2="${y1}" stroke="#6B645C" stroke-width="1.1" stroke-dasharray="2 3" opacity="0.65"/>
+    <text x="${x0 + 20}" y="${y1 - 8}" font-size="9.5" fill="#7D756C" font-family="JetBrains Mono, monospace">ZERO-SHOT BASELINE (0 PRACTICE)</text>
+    <text x="15" y="${(y0 + y1) / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5C554D" transform="rotate(-90 15 ${(y0 + y1) / 2})">OOD Macro SR (%)</text>
+    <text x="${(x0 + x1) / 2}" y="253" text-anchor="middle" font-size="11" font-weight="600" fill="#5C554D">${ax.xTitle}</text>
+    <g transform="translate(136 102)">
+      <rect width="298" height="44" rx="12" fill="#FDFBF9" fill-opacity="0.94" stroke="#D8CFC4" stroke-width="1"/>
+      <circle cx="19" cy="22" r="4.5" fill="${h.color}"/>
+      <text x="32" y="19" font-size="11.5" font-weight="700" fill="#1E1711">Frontier Points Pending Release</text>
+      <text x="32" y="34" font-size="10" fill="#6B645C" font-family="JetBrains Mono, monospace">1,470 isolated episodes / backbone running</text>
+    </g>`;
+  $('#pareto-note').innerHTML = `<strong>${h.name}</strong> (${h.mech}) — ${h.costProfile}`;
+}
+
+function drawProfileChart(backboneLabel = 'Gemini 4 Neon') {
+  $('#profile-backbone').textContent = backboneLabel;
+  const labels = ['Dev', 'Scene', 'Object', 'Task', 'Instr.', 'Emb.', 'Comp.'];
+  const x0 = 54, x1 = 516, y0 = 26, y1 = 160;
+  const step = (x1 - x0) / (labels.length - 1);
+  const gridY = [0, 25, 50, 75, 100].map(v => {
+    const y = y1 - (v / 100) * (y1 - y0);
+    return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#DDD5CC" stroke-dasharray="${v ? '3 4' : 'none'}"/>
+      <text x="${x0 - 8}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#7D756C" font-family="JetBrains Mono, monospace">${v}%</text>`;
+  }).join('');
+  const cols = labels.map((lbl, i) => {
+    const x = x0 + i * step;
+    const isDev = i === 0;
+    return `<rect x="${x - 24}" y="${y0}" width="48" height="${y1 - y0}" rx="5" fill="${isDev ? '#1E5647' : '#A85122'}" fill-opacity="${isDev ? '0.07' : '0.035'}"/>
+      <line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#E5DDD3" stroke-width="1"/>
+      <text x="${x}" y="${y1 + 18}" text-anchor="middle" font-size="11" font-weight="${isDev ? '700' : '600'}" fill="${isDev ? '#1E5647' : '#4C463F'}">${lbl}</text>`;
+  }).join('');
+  const divX = x0 + step * 0.5;
+  $('#profile-plot').innerHTML = `
+    ${cols}${gridY}
+    <line x1="${divX}" y1="${y0 - 4}" x2="${divX}" y2="${y1 + 4}" stroke="#A85122" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="${x0}" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E5647" font-family="JetBrains Mono, monospace">PRACTICE</text>
+    <text x="${(divX + x1) / 2}" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#A85122" font-family="JetBrains Mono, monospace">SIX HELD-OUT OOD TRANSFER SPLITS</text>
+    <g transform="translate(132 72)">
+      <rect width="308" height="42" rx="11" fill="#FDFBF9" fill-opacity="0.95" stroke="#D8CFC4" stroke-width="1"/>
+      <text x="154" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E1711">Per-Axis Transfer Profiles Pending</text>
+      <text x="154" y="33" text-anchor="middle" font-size="10" fill="#6B645C" font-family="JetBrains Mono, monospace">${backboneLabel} · Populates automatically on release</text>
+    </g>`;
+}
+
+choices('#cost-axis', costAxes.map(a => a.label), i => {
+  activeCostAxis = i;
+  drawPareto();
+});
+$('#pareto-legend').innerHTML = data.harnesses.map((h, i) =>
+  `<button style="--chip-c:${h.color}" aria-pressed="${i === 0}">${markerSvg(h.shape, h.color, 11)}<span>${h.name}</span></button>`
+).join('');
+const paretoBtns = $$('#pareto-legend button');
+paretoBtns.forEach((btn, i) => {
+  const select = () => {
+    activeParetoHarness = i;
+    paretoBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+    drawPareto();
+  };
+  btn.onclick = btn.onpointerenter = select;
+});
+drawPareto();
+drawProfileChart();
 
 const models = Object.entries(data.leaderboard);
 const summary = {ood: 'OOD Macro', gap: 'Overfit Gap', drsi: 'Δ<sub>RSI</sub>'};
@@ -587,6 +834,7 @@ const fields = {dev: 'Dev', scene: 'Scene', object: 'Object', task: 'Task', inst
 const headers = labels => labels.map(label => `<th scope="col">${label}</th>`).join('');
 const cells = (row, keys) => keys.map(key => `<td class="score">${row[key] ?? '—'}</td>`).join('');
 const harnessById = id => data.harnesses.find(h => h.id === id);
+const hLabel = h => `<span class="h-cell">${cicon(harnessIcons[h.id], 15)}${h.name}</span>`;
 
 function showBoard(index) {
   const model = models[index]?.[1];
@@ -594,19 +842,28 @@ function showBoard(index) {
   if (model) {
     type = 'main-board';
     status = model.status;
+    drawProfileChart(model.label);
     head = `<tr>${headers(['Harness', 'Mechanism', ...Object.values(fields)])}</tr>`;
     body = model.rows.map(row => {
       const h = harnessById(row.id);
-      return `<tr><th scope="row">${h.name}</th><td>${h.mech}</td>${cells(row, Object.keys(fields))}</tr>`;
+      return `<tr><th scope="row">${hLabel(h)}</th><td>${h.mech}</td>${cells(row, Object.keys(fields))}</tr>`;
     });
   } else if (index === models.length) {
+    type = 'cost-board';
+    status = 'Practice compute, token consumption, API spend (USD), and cost-normalized transfer (SR / $) are pending.';
+    head = `<tr>${headers(['Harness', 'Practice Trials', 'Avg. Tool Calls', 'Tokens (K)', 'API Cost ($)', 'Wall-Clock (m)', 'OOD Macro', 'SR / $'])}</tr>`;
+    body = data.costRows.map(row => {
+      const h = harnessById(row.id);
+      return `<tr><th scope="row">${hLabel(h)}</th>${cells(row, ['trials', 'calls', 'tokens', 'costUsd', 'wallMin', 'ood', 'eff'])}</tr>`;
+    });
+  } else if (index === models.length + 1) {
     type = 'arm-board';
     status = 'Single-arm and bimanual results are pending for all three backbones.';
     head = `<tr><th rowspan="2" scope="col">Harness</th>${models.map(([, m]) =>
       `<th colspan="2" scope="colgroup">${m.label}</th>`).join('')}</tr>
       <tr>${headers(models.flatMap(() => ['Single-Arm', 'Bimanual']))}</tr>`;
     const keys = models.flatMap(([key]) => [key + 'S', key + 'D']);
-    body = data.armSplitRows.map(row => `<tr><th scope="row">${harnessById(row.id).name}</th>${cells(row, keys)}</tr>`);
+    body = data.armSplitRows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${cells(row, keys)}</tr>`);
   } else {
     type = 'ablations';
     status = 'Results for the standard protocol and three ablations are pending.';
@@ -617,9 +874,9 @@ function showBoard(index) {
   $('#status').textContent = status;
   $('#scores').innerHTML = `<table class="${type}"><thead>${head}</thead><tbody>${body.join('')}</tbody></table>`;
   $('#scores').scrollLeft = 0;
-  $('#legend').hidden = type === 'arm-board';
+  $('#legend').hidden = false;
 }
-choices('#boards', [...models.map(([, m]) => m.label), 'Single vs. Bimanual', 'Protocol Ablations'], showBoard);
+choices('#boards', [...models.map(([, m]) => m.label), 'Cost & Compute Budget', 'Single vs. Bimanual', 'Protocol Ablations'], showBoard);
 showBoard(0);
 
 // Citation

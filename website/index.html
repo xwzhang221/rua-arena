@@ -8,24 +8,25 @@
   <meta name="theme-color" content="#F5F0EB">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/figures/fig1_teaser.png?v=20261215f">
+  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261215g">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215g">
   <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261215f">
-  <script defer src="data/arena_data.js?v=20261215f"></script>
-  <script defer src="app.js?v=20261215f"></script>
+  <link rel="stylesheet" href="styles.css?v=20261215g">
+  <script defer src="data/arena_data.js?v=20261215g"></script>
+  <script defer src="app.js?v=20261215g"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
   <header class="mast">
     <div class="wrap mast-inner">
-      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215f" width="30" height="30" alt="">RUA-Arena</a>
+      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215g" width="30" height="30" alt="">RUA-Arena</a>
       <nav id="navigation" aria-label="Sections">
         <a href="#protocol">Protocol</a>
         <a href="#generalization">Generalization</a>
         <a href="#scenes">Tasks &amp; Scenes</a>
+        <a href="#positioning">Why RUA-Arena</a>
         <a href="#leaderboard">Leaderboard</a>
         <a href="#citation">Citation</a>
       </nav>
@@ -57,21 +58,21 @@
         <div><dt>Controlled OOD <span>Shift Axes</span></dt><dd><img class="c-icon metric-ic" src="assets/icons/sparkles.svg" width="24" height="24" alt="" aria-hidden="true">6</dd></div>
       </dl>
 
-      <div class="cinema">
+      <div class="showreel">
         <figure>
           <div id="hero-player">
-            <video muted playsinline loop preload="metadata"></video>
+            <video muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261215g"></video>
             <div id="hero-tools" class="tools"></div>
-            <div class="timeline"><span></span></div>
+            <div class="seg-bar" id="seg-bar" role="group" aria-label="Showreel chapters"></div>
           </div>
           <figcaption id="hero-info" aria-live="polite"></figcaption>
         </figure>
-        <div id="reel" role="group" aria-label="Select featured rollout"></div>
+        <div id="reel-chapters" role="group" aria-label="Jump to showreel chapter"></div>
       </div>
     </div>
 
     <section class="wrap" id="protocol">
-      <div class="eyebrow">Evaluation Protocol<span>01 / 05</span></div>
+      <div class="eyebrow">Evaluation Protocol<span>01 / 06</span></div>
       <h2>Practice, Freeze, Transfer</h2>
       <p class="lead">Select a stage and a harness to see what it can learn during practice and what it takes into evaluation.</p>
       <div class="card pipeline" role="group" aria-label="Evaluation stages" data-stage="practice">
@@ -134,15 +135,15 @@
           <h3><span data-cicon="camera"></span>RGB-Only Agent Interface</h3>
           <div class="mv-mosaic">
             <button aria-label="Enlarge front view">
-              <img loading="lazy" src="assets/studio/mv_front.jpg?v=20261215d" alt="Front view of the bimanual tray carry">
+              <img loading="lazy" src="assets/studio/mv_front.jpg?v=20261215g" alt="Front RGB view of Dual ARX X5 sliding-door cabinet task in the executive office">
               <span>Front</span>
             </button>
             <button aria-label="Enlarge left wrist view">
-              <img loading="lazy" src="assets/studio/mv_left_wrist.jpg?v=20261215d" alt="Left wrist view of the bimanual tray carry">
+              <img loading="lazy" src="assets/studio/mv_left_wrist.jpg?v=20261215g" alt="Left wrist RGB view showing red apple on blue mat">
               <span>Left wrist</span>
             </button>
             <button aria-label="Enlarge right wrist view">
-              <img loading="lazy" src="assets/studio/mv_right_wrist.jpg?v=20261215d" alt="Right wrist view of the bimanual tray carry">
+              <img loading="lazy" src="assets/studio/mv_right_wrist.jpg?v=20261215g" alt="Right wrist RGB view showing mug on green mat">
               <span>Right wrist</span>
             </button>
           </div>
@@ -173,7 +174,7 @@
     </section>
 
     <section class="wrap" id="generalization">
-      <div class="eyebrow">Transfer tests<span>02 / 05</span></div>
+      <div class="eyebrow">Transfer tests<span>02 / 06</span></div>
       <h2>Controlled Generalization</h2>
       <p class="lead">Compare a development scene with a held-out variant. Five tests change one factor at a time. The sixth changes all five together.</p>
 
@@ -205,7 +206,7 @@
     </section>
 
     <section class="wrap" id="scenes">
-      <div class="eyebrow">Benchmark suite<span>03 / 05</span></div>
+      <div class="eyebrow">Benchmark suite<span>03 / 06</span></div>
       <h2>Task Suite &amp; Indoor Scenes</h2>
       <div class="chart-grid">
         <article class="card capabilities">
@@ -228,13 +229,18 @@
       </div>
       <div class="rail" id="modes" role="group" aria-label="Explorer view"></div>
       <div id="rooms">
-        <div class="room-heading" aria-live="polite">
-          <div><h3 id="room-name"></h3><span class="tag" id="room-role"></span></div>
-          <p id="room-table"></p>
-          <p id="room-desc"></p>
+        <div class="marquee-bar">
+          <div class="choices compact" id="room-filters" role="group" aria-label="Filter indoor workspaces"></div>
+          <div class="marquee-controls">
+            <button class="btn square" id="marquee-prev" aria-label="Scroll scenes left" title="Scroll left"><span data-icon="left"></span></button>
+            <button class="btn square" id="marquee-toggle" aria-label="Pause auto-scroll" aria-pressed="false" title="Pause auto-scroll"><span data-icon="pause"></span></button>
+            <button class="btn square" id="marquee-next" aria-label="Scroll scenes right" title="Scroll right"><span data-icon="right"></span></button>
+          </div>
         </div>
-        <button class="room-preview"><img loading="lazy" id="room-photo" alt=""><span data-icon="expand"></span></button>
-        <div id="room-strip" role="group" aria-label="Select indoor environment"></div>
+        <div class="marquee-stage" id="marquee-stage" tabindex="0" aria-label="Scrollable gallery of indoor environments and manipulation setups">
+          <div class="marquee-track" id="marquee-track"></div>
+        </div>
+        <p class="marquee-note">16 populated setups across practice and held-out OOD workspaces. Hover to pause, drag or use arrows to browse, and click any scene for full resolution.</p>
       </div>
       <div id="catalog" hidden>
         <div class="filters">
@@ -247,11 +253,27 @@
       </div>
     </section>
 
-    <section class="wrap" id="comparison">
-      <div class="eyebrow">Benchmarks &amp; results<span>04 / 05</span></div>
-      <h2>Comparison &amp; Leaderboard</h2>
-      <h3>Table 1 · Benchmark Comparison</h3>
-      <div class="card table-wrap" role="region" tabindex="0" aria-label="Compare benchmarks">
+    <section class="wrap" id="positioning">
+      <div class="eyebrow">Benchmark Positioning<span>04 / 06</span></div>
+      <h2>Why RUA-Arena?</h2>
+      <p class="lead">Prior benchmarks evaluate foundation models zero-shot. RUA-Arena isolates self-improving Robot-Use Agent harnesses under fixed base models, frozen learned artifacts, and six controlled physical distribution shifts.</p>
+
+      <div class="diff-pillars">
+        <article class="card pillar">
+          <div class="pillar-head"><span data-cicon="bot"></span><h3>Harness-Centric vs. Model-Centric</h3></div>
+          <p>Holds the VLM backbone fixed across seven official RSI harnesses to attribute transfer gains directly to agent memory, code editing, and skill synthesis.</p>
+        </article>
+        <article class="card pillar">
+          <div class="pillar-head"><span data-cicon="snowflake"></span><h3>Practice → Freeze → Transfer</h3></div>
+          <p>Enforces a strict SHA-256 read-only freeze gate between writable practice and zero-shot OOD rollout—separating true generalization from dev overfitting.</p>
+        </article>
+        <article class="card pillar">
+          <div class="pillar-head"><span data-cicon="shield"></span><h3>6 Controlled Shifts · OS Isolation</h3></div>
+          <p>Factorizes scene, object, task rule, language tier, embodiment, and all-five compositional shifts inside RGB-only sandboxed Isaac Sim containers.</p>
+        </article>
+      </div>
+
+      <div class="card table-wrap" role="region" tabindex="0" aria-label="Capability matrix comparing embodied agent benchmarks">
         <table class="comparison">
           <thead>
             <tr><th scope="col" rowspan="2">Benchmark</th><th scope="colgroup" colspan="2">Environment</th><th scope="colgroup" colspan="3">Generalization</th><th scope="colgroup" colspan="4">Evaluation Protocol</th></tr>
@@ -260,20 +282,57 @@
           <tbody id="comparisons"></tbody>
         </table>
       </div>
+    </section>
 
-      <div id="leaderboard">
-        <h3>Official Leaderboard</h3>
+    <section class="wrap" id="leaderboard">
+      <div class="eyebrow">Evaluation &amp; Efficiency<span>05 / 06</span></div>
+      <h2>Leaderboard &amp; Cost Frontier</h2>
+      <p class="lead">Official rankings jointly track held-out transfer accuracy, practice-to-OOD retention, token usage, and API cost per task family.</p>
+
+      <div class="analytics-grid">
+        <article class="card frontier-card">
+          <div class="subhead">
+            <h3><span data-cicon="chart_line"></span>Transfer vs. Cost Frontier</h3>
+            <div class="choices compact" id="cost-axis" role="group" aria-label="Select cost axis"></div>
+          </div>
+          <p class="card-sub">Pareto frontier plotting held-out OOD Macro SR against practice + evaluation budget. Click any harness to inspect its compute profile.</p>
+          <div class="plot-box">
+            <svg id="pareto-plot" viewBox="0 0 540 264" role="img" aria-label="Transfer accuracy versus compute cost Pareto frontier"></svg>
+          </div>
+          <div class="harness-legend" id="pareto-legend" role="group" aria-label="Inspect harness profile"></div>
+          <p class="plot-caption" id="pareto-note" aria-live="polite"></p>
+        </article>
+
+        <article class="card profile-card">
+          <div class="subhead">
+            <h3><span data-cicon="sliders"></span>6-Axis OOD Profile &amp; Metrics</h3>
+            <span class="tag" id="profile-backbone">Gemini 4 Neon</span>
+          </div>
+          <p class="card-sub">Per-axis retention from development practice across six held-out transfer splits, alongside cost-normalized efficiency.</p>
+          <div class="plot-box">
+            <svg id="profile-plot" viewBox="0 0 540 198" role="img" aria-label="Per-axis OOD transfer retention scaffold"></svg>
+          </div>
+          <dl class="metric-defs">
+            <div><dt><span class="swatch" style="--c:var(--accent)"></span>OOD Macro SR</dt><dd>Mean zero-shot rollout success across all six held-out shift splits.</dd></div>
+            <div><dt><span class="swatch" style="--c:var(--cobalt)"></span><span>RSI Gain (Δ<sub>RSI</sub>)</span></dt><dd>Net OOD gain over the stateless VLM zero-shot control baseline.</dd></div>
+            <div><dt><span class="swatch" style="--c:var(--clay)"></span>Overfit Gap</dt><dd>Retention drop from dev practice to held-out OOD (Dev − OOD).</dd></div>
+            <div><dt><span class="swatch" style="--c:var(--plum)"></span>Cost Efficiency</dt><dd>Held-out OOD Macro SR achieved per USD spent on practice &amp; eval.</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="board-block">
         <div class="rail" id="boards" role="group" aria-label="Leaderboard view"></div>
         <div class="card">
           <div class="status"><span data-icon="clock"></span><span id="status" aria-live="polite"></span></div>
           <div class="table-wrap" id="scores" role="region" tabindex="0" aria-label="Leaderboard scores"></div>
         </div>
-        <p class="note" id="legend">OOD Macro averages success across the six transfer splits. Overfit Gap measures the drop from development to OOD performance (Dev − OOD). Δ<sub>RSI</sub> measures net OOD gain over the stateless zero-shot baseline.</p>
+        <p class="note" id="legend">All score, token, and USD cost cells remain blank pending completion of the full 1,470-episode multi-backbone sweeps.</p>
       </div>
     </section>
 
     <section class="wrap" id="citation">
-      <div class="eyebrow">Reference<span>05 / 05</span></div>
+      <div class="eyebrow">Reference<span>06 / 06</span></div>
       <h2>Citation</h2>
       <div class="citation-grid">
         <article class="card bib">
@@ -299,7 +358,7 @@
   </main>
 
   <footer class="wrap">
-    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215f" width="30" height="30" alt="">RUA-Arena</a>
+    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215g" width="30" height="30" alt="">RUA-Arena</a>
     <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
