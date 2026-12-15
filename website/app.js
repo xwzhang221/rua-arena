@@ -3,6 +3,7 @@
 const data = window.RUA_DATA;
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
+
 const paths = {
   paper: 'M6 2h8l5 5v15H5V2h1Zm7 0v6h6M8 12h8m-8 4h6',
   out: 'M6 18 18 6M7 6h11v11',
@@ -38,6 +39,7 @@ const paths = {
   check: 'm4 12 5 5L20 6',
   grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z'
 };
+
 function icon(name) {
   if (name === 'mark') return `<svg class="mark" viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true">
     <rect x="7" y="2" width="15" height="32" rx="7.5" transform="rotate(34 14.5 18)"/>
@@ -56,9 +58,9 @@ function control(name, label, action) {
   return button;
 }
 
-// Keep focus on the selected button when the adjacent panel changes.
 function choices(selector, labels, onSelect, initial = 0) {
   const group = $(selector);
+  if (!group) return () => {};
   group.innerHTML = labels.map(label => `<button>${label}</button>`).join('');
   const buttons = [...group.children];
   function mark(index) {
@@ -72,6 +74,7 @@ function choices(selector, labels, onSelect, initial = 0) {
   return mark;
 }
 
+// Navigation drawer & active section spy
 const nav = $('#navigation');
 const menu = $('#menu');
 function drawer(open) {
@@ -94,10 +97,11 @@ const links = [...nav.children];
 function trackSection() {
   let current = links[0];
   for (const link of links) {
-    if ($(link.hash).getBoundingClientRect().top <= 115) current = link;
+    const target = $(link.hash);
+    if (target && target.getBoundingClientRect().top <= 115) current = link;
   }
   if (scrollY + innerHeight >= document.documentElement.scrollHeight - 3) current = links.at(-1);
-  if (!current.hasAttribute('aria-current')) {
+  if (current && !current.hasAttribute('aria-current')) {
     links.forEach(link => link.removeAttribute('aria-current'));
     current.setAttribute('aria-current', 'location');
   }
@@ -105,22 +109,23 @@ function trackSection() {
 window.addEventListener('scroll', trackSection, {passive: true});
 window.addEventListener('load', trackSection);
 
+// Lightbox & video player lifecycle
 const modal = $('#lightbox');
 const preview = $('#preview');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const players = new Map();
 
 function syncVideo(video) {
-  const player = players.get(video);
-  if (!player) return;
-  if (!player.visible || !player.enabled || document.hidden || modal.open) video.pause();
-  else video.play().catch(() => player.update());
+  const playerState = players.get(video);
+  if (!playerState) return;
+  if (!playerState.visible || !playerState.enabled || document.hidden || modal.open) video.pause();
+  else video.play().catch(() => playerState.update());
 }
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) {
-    const player = players.get(entry.target);
-    if (player) {
-      player.visible = entry.isIntersecting;
+    const playerState = players.get(entry.target);
+    if (playerState) {
+      playerState.visible = entry.isIntersecting;
       syncVideo(entry.target);
     }
   }
@@ -198,18 +203,27 @@ function showMedia(title, desc, img, src, time = 0) {
   syncAll();
 }
 $('#close').onclick = () => modal.close();
-modal.onclick = e => {
-  if (e.target === modal) modal.close();
-};
+modal.onclick = e => { if (e.target === modal) modal.close(); };
 modal.onclose = () => {
   release(preview);
   preview.replaceChildren();
   syncAll();
 };
 
+// Render an integrated paper figure into its natural section
+function mountFigure(selector, fig) {
+  const host = $(selector);
+  if (!host || !fig) return;
+  host.innerHTML = `<button aria-label="Enlarge ${fig.label}"><img src="${fig.src}" alt="${fig.label}" loading="lazy"></button>
+    <figcaption><b>${fig.num}</b><span>${fig.caption}</span></figcaption>`;
+  const open = () => showMedia(fig.label, fig.caption, fig.src);
+  host.querySelector('button').onclick = open;
+  host.querySelector('figcaption').append(control('zoom', 'Enlarge figure', open));
+}
+
+// 1. HERO AUDITED 6-CLIP REEL
 const reel = data.heroReel;
-choices('#reel', ['Tray', 'Unstack', 'Breadbox', 'Toolbox', 'Stack', 'Pour'].map((label, i) =>
-  `<span>${String(i + 1).padStart(2,'0')}</span>${label}`), showReel);
+choices('#reel', reel.map((c, i) => `<span>${String(i + 1).padStart(2, '0')}</span>${c.short}`), showReel);
 function showReel(i) {
   const clip = reel[i];
   const video = player($('#hero-player'), $('#hero-tools'), clip.video, clip.poster, clip.title,
@@ -223,184 +237,19 @@ function showReel(i) {
 }
 showReel(0);
 
-const figures = [...data.paperFigures].sort((a, b) => a.id.localeCompare(b.id));
-function showFigure(i) {
-  const fig = figures[i];
-  const caption = fig.caption;
-  $('#figure').innerHTML = `<button aria-label="Enlarge ${fig.label}"><img src="${fig.src}" alt="${fig.label}" loading="lazy"></button>
-    <figcaption><b>Fig ${i + 1}</b><span>${caption}</span></figcaption>`;
-  const open = () => showMedia(fig.label, caption, fig.src);
-  $('#figure button').onclick = open;
-  $('#figure figcaption').append(control('zoom', 'Enlarge figure', open));
-}
-choices('#fig-tabs', ['Teaser', 'Shift Matrix', '30-Task Wheel', 'System & Robots', 'Splits & Rooms'].map((name, i) =>
-  `<span>Fig ${i + 1}</span> ${name}`), showFigure);
-showFigure(0);
+// 2. INTEGRATED PAPER FIGURES IN EXACT NEW PAPER ORDER
+mountFigure('#fig-slot-1', data.paperFigures.fig1);
+mountFigure('#fig-slot-2', data.paperFigures.fig2);
+mountFigure('#fig-slot-3', data.paperFigures.fig3);
 
-const hues = ['#2B5C82', '#1E5647', '#9A4D1E', '#6D4F85', '#2A6F6B', '#A33E3E'];
-const axes = data.shiftAxes.slice(1);
-const factors = ['scene', 'object', 'task', 'instr', 'emb'];
-const symbols = ['scene', 'object', 'task', 'instr', 'robot', 'layers'];
-let taskIndex = 0;
-let axisIndex = 0;
-
-function renderStage(isDev) {
-  const demo = data.shiftDemos[taskIndex];
-  const axis = isDev ? data.shiftAxes[0] : axes[axisIndex];
-  const name = axis.id;
-  const title = isDev ? 'Dev Baseline' : name === 'Compositional' ? 'Compositional 5-in-1' : name + ' Shift';
-  const src = demo.videos[name];
-  const img = demo.images[name];
-  const frame = $(isDev ? '#baseline' : '#shift');
-  release(frame);
-  frame.style.setProperty('--tone', isDev ? 'var(--accent)' : hues[axisIndex]);
-  frame.innerHTML = `<div class="stage-bar"><strong>${icon(isDev ? 'lock' : symbols[axisIndex])}${title}</strong> · ${axis.layouts} layouts</div>
-    <div class="stage-media"></div><figcaption><span>${isDev ? 'Fixed Reference' : 'Active OOD Shift'}</span>
-    <div class="tools"></div></figcaption>`;
-  const host = frame.querySelector('.stage-media');
-  const tools = frame.querySelector('.tools');
-  const label = demo.label + ' · ' + title;
-  function showStill(still) {
-    if (!still) {
-      player(host, tools, src, img, label, time => showMedia(label, demo.notes[name], img, src, time));
-    } else {
-      release(host);
-      const open = () => showMedia(label, demo.notes[name], img);
-      host.innerHTML = `<button aria-label="Enlarge ${label}"><img alt="${label}" src="${img}"></button>`;
-      host.firstChild.onclick = open;
-      tools.replaceChildren(control('zoom', 'Enlarge still', open));
-    }
-    if (src) {
-      const toggle = document.createElement('button');
-      toggle.className = 'btn';
-      toggle.textContent = still ? 'Video' : '1280p Still';
-      toggle.onclick = () => showStill(!still);
-      tools.prepend(toggle);
-    } else tools.insertAdjacentHTML('afterbegin', '<span>1280p Still</span>');
-  }
-  showStill(!src);
-}
-function updateShift() {
-  renderStage(false);
-  const axis = axes[axisIndex];
-  $('.diff').style.setProperty('--tone', hues[axisIndex]);
-  $('#factors').innerHTML = factors.map((key,i) => {
-    const shifted = axis.changed.includes(key);
-    return `<div class="${shifted ? 'shifted' : ''}"><strong>${icon(symbols[i])}${i === 2 ? 'Task Rule' : axes[i].id}</strong>
-      <span>${icon(shifted ? 'sliders' : 'lock')}${shifted ? 'SHIFTED' : 'LOCKED'}</span></div>`;
-  }).join('');
-  $('#change').textContent = data.shiftDemos[taskIndex].notes[axis.id];
-}
-choices('#bench-tasks', data.shiftDemos.map(task => task.label), i => {
-  taskIndex = i;
-  renderStage(true);
-  updateShift();
+// Section 04 toggles between Fig 4 (30-Family × 539-Instance Wheel) & Fig 5 (Splits & 8 Rooms)
+const scaleFigKeys = ['fig4', 'fig5'];
+choices('#scale-figs', ['<span>Fig 4</span> 30-Family × 539 Wheel', '<span>Fig 5</span> Splits &amp; 8 Indoor Rooms'], i => {
+  mountFigure('#fig-slot-scale', data.paperFigures[scaleFigKeys[i]]);
 });
-choices('#axes', axes.map((axis,i) => `<i style="--tone:${hues[i]}">${icon(symbols[i])}</i>${axis.id}`), i => {
-  axisIndex = i;
-  updateShift();
-});
-renderStage(true);
-updateShift();
+mountFigure('#fig-slot-scale', data.paperFigures.fig4);
 
-
-// Gallery views retain their filters when switching between modes.
-const demos = data.showcaseDemos;
-const roomNames = [...new Set(demos.map(d => d.room))];
-const groups = [null, 'single', 'dual'];
-let arm = 0;
-let room = 0;
-let filtered = demos;
-let active = 0;
-let page = 0;
-const pageSize = 6;
-
-function tag(dev) {
-  return `<span class="tag ${dev ? '' : 'ood'}">${dev ? 'Dev' : 'OOD'}</span>`;
-}
-function thumbnails(selector, list, body, open) {
-  const container = $(selector);
-  container.innerHTML = list.map(item => `<button class="card">
-    <img loading="lazy" src="${item.img || item.poster}" alt="">
-    <span class="details">${body(item)}</span></button>`).join('');
-  [...container.children].forEach((button,i) => button.onclick = () => open(list[i]));
-}
-function showPages() {
-  const count = filtered.length;
-  $('#demo-count').textContent = `${count} ${count === 1 ? 'rollout' : 'rollouts'}`;
-  const start = page * pageSize;
-  const items = filtered.slice(start, start + pageSize);
-  const pages = $('#pages');
-  pages.hidden = count <= pageSize;
-  const turn = step => {
-    page += step;
-    showPages();
-  };
-  const prev = control('prev', 'Previous page', () => turn(-1));
-  const next = control('next', 'Next page', () => turn(1));
-  prev.disabled = !page;
-  next.disabled = start + pageSize >= count;
-  pages.replaceChildren(prev, `${start+1}–${start+items.length} / ${count}`, next);
-  thumbnails('#demos', items, d =>
-    `<strong><b>${d.code}</b>${d.title}</strong><span>${d.arm} · ${d.room}</span>`, d => {
-      spotlight(filtered.indexOf(d));
-      if ($('#spotlight').getBoundingClientRect().top < 65) $('#spotlight').scrollIntoView({block:'start'});
-    });
-  [...$('#demos').children].forEach((button,i) => button.setAttribute('aria-pressed', start+i === active));
-}
-function spotlight(index) {
-  const panel = $('#spotlight');
-  release(panel);
-  active = (index + filtered.length) % filtered.length;
-  page = Math.floor(active / pageSize);
-  const d = filtered[active];
-  panel.innerHTML = `<div id="spot-player"></div><div class="spot-info">
-    <b>${d.code} · ${d.armGroup === 'dual' ? 'Bimanual' : 'Single-Arm'}</b><h3>${d.title}</h3>
-    <dl><dt>Arm</dt><dd>${d.arm}</dd><dt>Room</dt><dd>${d.room}</dd><dt>Domain</dt><dd>${d.domain}</dd></dl>
-    <p>${d.desc}</p><div class="tools"></div></div>`;
-  const tools = panel.querySelector('.tools');
-  player($('#spot-player'), tools, d.video, d.poster, d.title, time => showMedia(d.title, d.desc, d.poster, d.video, time));
-  if (filtered.length > 1) {
-    tools.prepend(control('prev', 'Previous rollout', () => spotlight(active-1)),
-      `${active+1} / ${filtered.length}`, control('next', 'Next rollout', () => spotlight(active+1)));
-  }
-  showPages();
-}
-function matchArm(d) {
-  return !arm || d.armGroup === groups[arm];
-}
-function filterDemos() {
-  const allowed = name => demos.some(d => matchArm(d) && d.room === name);
-  if (room && !allowed(roomNames[room-1])) {
-    room = 0;
-    markRoom(0);
-  }
-  [...$('#demo-rooms').children].forEach((button,i) => button.disabled = !!i && !allowed(roomNames[i-1]));
-  filtered = demos.filter(d => matchArm(d) && (!room || d.room === roomNames[room-1]));
-  spotlight(0);
-}
-choices('#demo-arms', ['All 18','Single-Arm','Bimanual'], i => { arm = i; filterDemos(); });
-const markRoom = choices('#demo-rooms', ['All Rooms', ...roomNames], i => { room = i; filterDemos(); });
-filterDemos();
-
-function showRooms() {
-  thumbnails('#rooms', data.rooms, r =>
-    `<strong>${r.name}${tag(r.role.startsWith('Development'))}</strong><span>${r.table}</span><span>${r.desc}</span>`,
-    r => showMedia(r.name, r.desc, r.img));
-}
-function showTasks(i) {
-  const items = data.tasks.filter(t => !i || t.arm === groups[i]);
-  thumbnails('#tasks', items, t => `<strong><b>${t.code}</b>${t.name}</strong>
-    <span>${t.layouts} layouts ${t.video ? `<span class="tag">${icon('play')}Video</span>` : ''}</span>`,
-    t => showMedia(`${t.code} · ${t.name}`, `${t.domain} · ${t.layouts} layouts. ${t.desc}`, t.img, t.video));
-}
-choices('#task-arms', ['All 30','Single-Arm 15','Bimanual 15'], showTasks);
-choices('#modes', [`${icon('camera')}Curated Rollouts (18)`, `${icon('scene')}Indoor Rooms (8)`, `${icon('grid')}All 30 Tasks (539 Layouts)`], i => {
-  ['#rollouts','#rooms','#catalog'].forEach((id,j) => $(id).hidden = i !== j);
-  if (i === 1 && !$('#rooms').children.length) showRooms();
-  if (i === 2 && !$('#tasks').children.length) showTasks(0);
-});
-
+// 3. PROTOCOL INSPECTOR & MULTI-VIEW RGB LIGHTBOX
 let harnessIndex = 0;
 let transfer = false;
 function inspect() {
@@ -409,9 +258,9 @@ function inspect() {
   $('#transfer').setAttribute('aria-pressed', transfer);
   const stage = $('#active-stage');
   stage.classList.toggle('ood', transfer);
-  stage.textContent = transfer ? 'Stage 2 · Transfer' : 'Stage 1 · Practice';
-  $('#behavior').innerHTML = `<div><dt>Mechanism</dt><dd>${h.mech}</dd></div>
-    <div><dt>Artifact</dt><dd>${h.artifact}</dd></div>
+  stage.textContent = transfer ? 'Stage 2 · Frozen OOD Transfer' : 'Stage 1 · Development Practice';
+  $('#behavior').innerHTML = `<div><dt>RSI mechanism</dt><dd>${h.mech}</dd></div>
+    <div><dt>Frozen artifact</dt><dd>${h.artifact} <small>(${h.perc})</small></dd></div>
     <div><dt>${transfer ? 'Transfer' : 'Practice'} behavior</dt><dd>${transfer ? h.transferBehavior : h.practiceBehavior}</dd></div>`;
 }
 $('#practice').onclick = () => { transfer = false; inspect(); };
@@ -419,94 +268,206 @@ $('#transfer').onclick = () => { transfer = true; inspect(); };
 choices('#harnesses', data.harnesses.map(h => h.name), i => { harnessIndex = i; inspect(); });
 inspect();
 
-const multi = data.multiviewVideo;
-player($('#multi'), $('#multi-tools'), multi.src, multi.poster, multi.title,
-  time => showMedia(multi.title, multi.caption, multi.poster, multi.src, time));
-$('#multi-desc').textContent = multi.caption;
-$('#arms').innerHTML = data.embodiments.map(robot => `<article class="card">
+// Real 3-camera RGB lightbox clicks (D25 walnut dining room frames — zero rusty drawer!)
+$('#mv-btn-front').onclick = () => showMedia('Front Overview RGB · 640×480', 'Third-person calibrated RGB camera frame seen by every evaluated harness during D05 Bimanual Tray Carry.', 'assets/studio/mv_front.jpg');
+$('#mv-btn-lw').onclick = () => showMedia('Left Wrist RGB · 640×480', 'Left dorsal wrist RGB camera frame aligned directly with the left gripper jaws.', 'assets/studio/mv_left_wrist.jpg');
+$('#mv-btn-rw').onclick = () => showMedia('Right Wrist RGB · 640×480', 'Right dorsal wrist RGB camera frame providing close-range grasp feedback.', 'assets/studio/mv_right_wrist.jpg');
+
+function tag(dev, label) {
+  return `<span class="tag ${dev ? '' : 'ood'}">${label || (dev ? 'Dev' : 'OOD')}</span>`;
+}
+$('#arms').innerHTML = data.embodiments.map(robot => `<article class="arm-item">
   <img loading="lazy" src="${robot.img}" alt="${robot.name}">
   <div><strong>${robot.name}</strong><span>${robot.dof}</span>
-  <div>${tag(robot.role.startsWith('Dev'))} ${robot.layouts} layouts</div></div></article>`).join('');
+  <div class="arm-meta">${tag(robot.role.startsWith('Dev'), robot.role)} <b>${robot.layouts} layouts</b></div></div></article>`).join('');
 
-function chart(w, h, title, body) {
-  return `<svg class="plot" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}">${body}</svg>`;
+// 4. SIDE-BY-SIDE CONTROLLED GENERALIZATION BENCH (100% CAMERA-LOCKED 1280p STILLS + REAL INSTRUCTION TIERS!)
+const hues = ['#2B5C82', '#2A6F6B', '#A85122', '#6D4F85', '#8C4A1C', '#A63838'];
+const axes = data.shiftAxes.slice(1);
+const factors = ['scene', 'object', 'task', 'instr', 'emb'];
+const symbols = ['scene', 'object', 'task', 'instr', 'robot', 'layers'];
+let taskIndex = 0;
+let axisIndex = 0;
+let tierIndex = 1; // Default to Tier 2 (Intent / Goal-Oriented) so paraphrase diff is immediately vivid!
+
+function renderStage(isDev) {
+  const demo = data.shiftDemos[taskIndex];
+  const axis = isDev ? data.shiftAxes[0] : axes[axisIndex];
+  const name = axis.id;
+  const title = isDev ? 'Dev Baseline' : name === 'Compositional' ? 'Compositional 5-in-1' : name + ' Shift';
+  const img = demo.images[name];
+  const frame = $(isDev ? '#baseline' : '#shift');
+  frame.style.setProperty('--tone', isDev ? 'var(--accent)' : hues[axisIndex]);
+  const label = `${demo.code} · ${demo.label} — ${title}`;
+  frame.innerHTML = `<div class="stage-bar"><strong>${icon(isDev ? 'lock' : symbols[axisIndex])}${title}</strong> · ${axis.layouts} instances</div>
+    <div class="stage-media"><button aria-label="Enlarge ${label}"><img alt="${label}" src="${img}"></button></div>
+    <figcaption><span>${isDev ? 'Fixed Camera-Locked Reference' : 'Camera-Locked OOD Counterpart'}</span>
+    <div class="tools"><span>1280p Still</span></div></figcaption>`;
+  const open = () => showMedia(label, demo.notes[name], img);
+  frame.querySelector('.stage-media button').onclick = open;
+  frame.querySelector('.tools').append(control('zoom', 'Enlarge still', open));
 }
-const {splits,domains} = data.stats;
-const splitLabel = splits.map(s => `${s.label} ${s.single} single-arm and ${s.dual} bimanual`).join(', ');
-$('#splits').innerHTML = `<div class="key"><span>Single-Arm</span><span>Bimanual</span></div>` +
-  chart(420,245,splitLabel, [0,20,40,60,80].map(n =>
-    `<path d="M0 ${215-2.2*n}h420" stroke="var(--line)" stroke-dasharray="${n ? '4 4' : 'none'}"/>`).join('') +
-    splits.map((s,i) => {
-      const total = s.single + s.dual;
-      const top = 215 - 2.2 * total;
-      return `<g transform="translate(${i*60+30},0)" text-anchor="middle">
-        <title>${s.label} · ${s.single} single-arm, ${s.dual} bimanual</title>
-        <rect x="-17" width="34" y="${top}" height="${total*2.2}" fill="var(--accent)" rx="3"/>
-        <rect x="-17" width="34" y="${top}" height="${s.dual*2.2}" fill="var(--cobalt)" rx="2"/>
-        <text y="${top-10}">${total}</text><text y="238">${s.label}</text></g>`;
-    }).join(''));
-$('#domains').innerHTML = chart(300,260,domains.map(d => `${d.name} ${d.count}`).join(', '),
-  domains.map((d,i) => `<g transform="translate(0,${i*44})">
-    <text y="15" class="domain">${d.name}</text><text x="299" y="15" text-anchor="end">${d.count}</text>
-    <rect y="24" width="300" height="8" rx="3" fill="var(--surface-alt)"/>
-    <rect y="24" width="${d.count*50}" height="8" rx="3" fill="${hues[(i+1)%6]}"/></g>`).join(''));
-const hardware = [0,2,1,3].map(i => data.embodiments[i]);
-const totalLayouts = hardware.reduce((n,r) => n+r.layouts,0);
-const episodes = data.tasks.length * splits.length * data.harnesses.length;
-let offset = 0;
-$('#contract').innerHTML = chart(totalLayouts,22,'Layouts by robot platform',hardware.map((r,i) => {
-  const bar = `<rect x="${offset}" width="${r.layouts}" height="22" fill="${hues[i]}"><title>${r.name} · ${r.layouts}</title></rect>`;
-  offset += r.layouts;
-  return bar;
-}).join('')) + `<dl>${hardware.map((r,i) =>
-  `<div><dt><i style="background:${hues[i]}"></i>${r.name}</dt><dd>${r.layouts}</dd></div>`).join('')}
-  <div><dt>Indoor rooms</dt><dd>${data.rooms.length}</dd></div><div><dt>RGB views</dt><dd>2–3</dd></div>
-  <div><dt>Episodes / backbone</dt><dd>${episodes.toLocaleString('en-US')}</dd></div></dl>`;
 
+function renderPrompts() {
+  const demo = data.shiftDemos[taskIndex];
+  const axis = axes[axisIndex];
+  const host = $('#prompt-compare');
+  const devPrompt = demo.prompts.Dev;
+  let rightPrompt = devPrompt;
+  let rightBadge = 'Prompt Locked · Identical to Dev';
+  let shifted = false;
+
+  if (axis.id === 'Instruction') {
+    const tier = demo.prompts.tiers[tierIndex] || demo.prompts.tiers[0];
+    rightPrompt = tier.text;
+    rightBadge = `${tier.label}`;
+    shifted = true;
+  } else if (axis.id === 'Task') {
+    rightPrompt = demo.prompts.Task;
+    rightBadge = 'Task Rule Shifted';
+    shifted = true;
+  } else if (axis.id === 'Compositional') {
+    rightPrompt = demo.prompts.Compositional;
+    rightBadge = '5-in-1 Shifted Rule + Tier 3 Indirect Prompt';
+    shifted = true;
+  }
+
+  const tierBar = axis.id === 'Instruction'
+    ? `<div class="tier-pills" id="tier-pills" role="group" aria-label="Instruction paraphrase tier"></div>`
+    : '';
+
+  host.innerHTML = `
+    <div class="prompt-col">
+      <div class="prompt-head"><span>${icon('instr')}Dev Reference Prompt</span><small>Canonical</small></div>
+      <blockquote>“${devPrompt}”</blockquote>
+    </div>
+    <div class="prompt-col ${shifted ? 'prompt-shifted' : ''}">
+      <div class="prompt-head"><span>${icon('instr')}${axis.id} Prompt</span><small>${rightBadge}</small></div>
+      ${tierBar}
+      <blockquote>“${rightPrompt}”</blockquote>
+    </div>`;
+
+  if (axis.id === 'Instruction') {
+    choices('#tier-pills', ['I1 · Direct', 'I2 · Intent / Goal', 'I3 · Indirect'], i => {
+      tierIndex = i;
+      renderPrompts();
+    }, tierIndex);
+  }
+}
+
+function updateShift() {
+  renderStage(false);
+  const axis = axes[axisIndex];
+  $('.diff').style.setProperty('--tone', hues[axisIndex]);
+  $('#factors').innerHTML = factors.map((key, i) => {
+    const shifted = axis.changed.includes(key);
+    return `<div class="${shifted ? 'shifted' : ''}"><strong>${icon(symbols[i])}${i === 2 ? 'Task Rule' : axes[i].id}</strong>
+      <span>${icon(shifted ? 'sliders' : 'lock')}${shifted ? 'SHIFTED' : 'LOCKED'}</span></div>`;
+  }).join('');
+  renderPrompts();
+  $('#change').textContent = data.shiftDemos[taskIndex].notes[axis.id];
+}
+
+choices('#bench-tasks', data.shiftDemos.map(task => `<b>${task.code}</b> ${task.label}`), i => {
+  taskIndex = i;
+  renderStage(true);
+  updateShift();
+});
+choices('#axes', axes.map((axis, i) => `<i style="--tone:${hues[i]}">${icon(symbols[i])}</i>${axis.id}`), i => {
+  axisIndex = i;
+  updateShift();
+});
+renderStage(true);
+updateShift();
+
+// 5. TASKS & SCENES EXPLORER (PURE 1280p STILLS — ZERO BUGGY VIDEOS!)
+const domainNames = [...new Set(data.tasks.map(t => t.domain))];
+const groups = [null, 'single', 'dual'];
+let taskArm = 0;
+let taskDomain = 0;
+
+function thumbnails(selector, list, body, open) {
+  const container = $(selector);
+  container.innerHTML = list.map(item => `<button class="card">
+    <img loading="lazy" src="${item.img}" alt="">
+    <span class="details">${body(item)}</span></button>`).join('');
+  [...container.children].forEach((button, i) => button.onclick = () => open(list[i]));
+}
+
+function renderTasks() {
+  const items = data.tasks.filter(t =>
+    (!taskArm || t.arm === groups[taskArm]) &&
+    (!taskDomain || t.domain === domainNames[taskDomain - 1])
+  );
+  thumbnails('#tasks', items, t => `<strong><b>${t.code}</b>${t.name}</strong>
+    <span class="task-meta"><span>${t.domain}</span><span class="tag ${t.arm === 'dual' ? 'ood' : ''}">${t.layouts} inst.</span></span>`,
+    t => showMedia(`${t.code} · ${t.name}`, `${t.domain} · ${t.arm === 'dual' ? 'Bimanual (ARX X5 → I2RT YAM)' : 'Single-Arm (Franka → UR5e)'} · ${t.layouts} verified physical instances across 7 splits. ${t.desc}`, t.img));
+}
+
+function showRooms() {
+  thumbnails('#rooms', data.rooms, r =>
+    `<strong>${r.name}${tag(r.role.startsWith('Practice'), r.role.startsWith('Practice') ? 'Practice' : 'OOD')}</strong>
+    <span class="room-table">${r.table}</span><span>${r.desc}</span>`,
+    r => showMedia(r.name, `${r.role} · ${r.table}. ${r.desc}`, r.img));
+}
+
+choices('#task-arms', ['All 30 Families', 'Single-Arm (15)', 'Bimanual (15)'], i => { taskArm = i; renderTasks(); });
+choices('#task-domains', ['All 6 Domains', ...domainNames], i => { taskDomain = i; renderTasks(); });
+renderTasks();
+
+choices('#modes', [`${icon('grid')}All 30 Task Families (539 Instances)`, `${icon('scene')}8 Indoor Environments`], i => {
+  $('#catalog').hidden = i !== 0;
+  $('#rooms').hidden = i !== 1;
+  if (i === 1 && !$('#rooms').children.length) showRooms();
+});
+
+// 6. COMPARISON TABLE & BLANK OFFICIAL LEADERBOARD
 $('#comparisons').innerHTML = data.comparisonRows.map(r => `<tr class="${r.ours ? 'ours' : ''}">
   <th scope="row"><a href="${r.url}">${r.name}${r.ours ? '' : icon('out')}</a><small>${r.venue}</small></th>
   ${r.checks.map(c => `<td class="${c ? 'yes' : 'no'}" aria-label="${c ? 'Yes' : 'No'}">${c ? '✓' : '✗'}</td>`).join('')}</tr>`).join('');
 
 const models = Object.entries(data.leaderboard);
-const summary = {ood:'OOD Macro', gap:'Overfit Gap', drsi:'Δ<sub>RSI</sub>'};
-const fields = {dev:'Dev', scene:'Scene', object:'Object', task:'Task', instr:'Instr.', emb:'Emb.', comp:'Comp.', ...summary};
+const summary = {ood: 'OOD Macro', gap: 'Overfit Gap', drsi: 'Δ<sub>RSI</sub>'};
+const fields = {dev: 'Dev', scene: 'Scene', object: 'Object', task: 'Task', instr: 'Instr.', emb: 'Emb.', comp: 'Comp.', ...summary};
 const headers = labels => labels.map(label => `<th scope="col">${label}</th>`).join('');
 const cells = (row, keys) => keys.map(key => `<td class="score">${row[key] ?? '—'}</td>`).join('');
-const harness = id => data.harnesses.find(h => h.id === id);
+const harnessById = id => data.harnesses.find(h => h.id === id);
+
 function showBoard(index) {
   const model = models[index]?.[1];
   let head, body, status, type;
   if (model) {
     type = 'main-board';
     status = model.status;
-    head = `<tr>${headers(['Harness','Mechanism',...Object.values(fields)])}</tr>`;
+    head = `<tr>${headers(['Harness', 'Mechanism', ...Object.values(fields)])}</tr>`;
     body = model.rows.map(row => {
-      const h = harness(row.id);
-      return `<tr><th scope="row">${h.name}</th><td>${h.mech}</td>${cells(row,Object.keys(fields))}</tr>`;
+      const h = harnessById(row.id);
+      return `<tr><th scope="row">${h.name}</th><td>${h.mech}</td>${cells(row, Object.keys(fields))}</tr>`;
     });
   } else if (index === models.length) {
     type = 'arm-board';
     status = 'Single-arm and bimanual results are pending for all three backbones.';
-    head = `<tr><th rowspan="2" scope="col">Harness</th>${models.map(([,m]) =>
+    head = `<tr><th rowspan="2" scope="col">Harness</th>${models.map(([, m]) =>
       `<th colspan="2" scope="colgroup">${m.label}</th>`).join('')}</tr>
-      <tr>${headers(models.flatMap(() => ['Single-Arm','Bimanual']))}</tr>`;
-    const keys = models.flatMap(([key]) => [key+'S',key+'D']);
-    body = data.armSplitRows.map(row => `<tr><th scope="row">${harness(row.id).name}</th>${cells(row,keys)}</tr>`);
+      <tr>${headers(models.flatMap(() => ['Single-Arm', 'Bimanual']))}</tr>`;
+    const keys = models.flatMap(([key]) => [key + 'S', key + 'D']);
+    body = data.armSplitRows.map(row => `<tr><th scope="row">${harnessById(row.id).name}</th>${cells(row, keys)}</tr>`);
   } else {
     type = 'ablations';
     status = 'Results for the standard protocol and three ablations are pending.';
-    head = `<tr>${headers(['Evaluation setting','Dev',...Object.values(summary)])}</tr>`;
+    head = `<tr>${headers(['Evaluation setting', 'Dev', ...Object.values(summary)])}</tr>`;
     body = data.ablationRows.map(row =>
-      `<tr><th scope="row">${row.setting}</th>${cells(row,['dev',...Object.keys(summary)])}</tr>`);
+      `<tr><th scope="row">${row.setting}</th>${cells(row, ['dev', ...Object.keys(summary)])}</tr>`);
   }
   $('#status').textContent = status;
   $('#scores').innerHTML = `<table class="${type}"><thead>${head}</thead><tbody>${body.join('')}</tbody></table>`;
   $('#scores').scrollLeft = 0;
   $('#legend').hidden = type === 'arm-board';
 }
-choices('#boards', [...models.map(([,m]) => m.label),'Single vs. Bimanual','Protocol Ablations'], showBoard);
+choices('#boards', [...models.map(([, m]) => m.label), 'Single vs. Bimanual', 'Protocol Ablations'], showBoard);
 showBoard(0);
 
+// 7. COPY BIBTEX
 let revertCopy;
 $('#copy').onclick = async () => {
   const button = $('#copy');
