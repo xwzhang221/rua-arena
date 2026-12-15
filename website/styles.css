@@ -150,7 +150,7 @@ video { aspect-ratio: 16/9; background: #1E1711; width: 100%; display: block }
 #hero-tools button:hover, .stage button:hover > .icon { background: var(--accent) }
 .seg-bar {
   position: absolute; z-index: 2; inset: auto 20px 14px;
-  display: grid; grid-template-columns: 6.5fr 7fr 9fr 6fr; gap: 7px;
+  display: grid; grid-template-columns: 6.2fr 12.4fr 4.2fr 4.2fr 8.6fr 4.0fr; gap: 6px;
 }
 .seg-bar button {
   position: relative; height: 14px; padding: 5px 0; cursor: pointer;
@@ -174,10 +174,10 @@ video { aspect-ratio: 16/9; background: #1E1711; width: 100%; display: block }
   font: 500 11px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
 }
 #hero-info p { margin-top: 5px; font-size: 14px; color: var(--ink-2) }
-#reel-chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+#reel-chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px }
 #reel-chapters button {
-  display: flex; align-items: center; gap: 10px; text-align: left;
-  padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 9px; text-align: left;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
   background: var(--surface); transition: border-color .2s, background .2s, transform .2s;
 }
 #reel-chapters button:hover { border-color: var(--accent); transform: translateY(-1px) }
@@ -674,7 +674,7 @@ footer { margin-top: 60px }
   .metrics dt { font-size: 12px }
   .metrics div { gap: 8px; padding-inline: 8px }
   .metrics small { font-size: 11px }
-  #reel-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #reel-chapters { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   #hero-info div { flex-wrap: wrap; gap: 4px 16px }
   #hero-info p { font-size: 13px }
   .chart-grid, .diff-pillars, .analytics-grid { grid-template-columns: 1fr }

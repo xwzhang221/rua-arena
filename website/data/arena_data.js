@@ -3,55 +3,77 @@
 // NOTE: All performance & cost cells are intentionally `null` ("—") pending full multi-backbone sweeps.
 
 window.RUA_DATA = {
-  // Full-width RoboWild-style 28.5s Cinematic Showreel with 4 clickable chapters
+  // Full-width RoboWild-style 39.6s Cinematic Film with 6 clickable chapters
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261215g",
-    poster: "assets/posters/hero_showreel.jpg?v=20261215g",
-    duration: 28.5,
+    video: "assets/videos/hero_showreel.mp4?v=20261215h",
+    poster: "assets/posters/hero_showreel.jpg?v=20261215h",
+    duration: 39.6,
     chapters: [
       {
-        id: "mosaic",
+        id: "cover",
         num: "01",
         icon: "grid",
-        short: "Embodied Mosaic",
-        title: "Nine-Scene Mosaic → Bimanual Tray Carry",
-        meta: "4 Robot Arms · 8 Workspaces · Dual ARX X5",
+        short: "Cover & Wall",
+        title: "RUA-Arena · 28-Scene Living Pull-Out Wall",
+        meta: "539 Instances · 30 Families · 7 Harnesses · ×4 Arms",
         start: 0.0,
-        end: 6.5,
-        caption: "Live multi-scene mosaic zooming into Dual ARX X5 lifting a loaded wooden tray level over the divider onto the green mat."
+        end: 6.2,
+        caption: "Editorial title cover dissolving into a dramatic camera pull-out across 28 populated manipulation workspaces."
       },
       {
-        id: "bimanual",
+        id: "tasks",
         num: "02",
-        icon: "robot_arm",
-        short: "Bimanual Control",
-        title: "Coordinated Dual-Arm Manipulation",
-        meta: "Coaster Swap & Mid-Air Handover · Dual ARX X5",
-        start: 6.5,
-        end: 13.5,
-        caption: "Dual arms swap a mug and pitcher across coasters in the walnut dining room, then execute a mid-air marker handover."
-      },
-      {
-        id: "single",
-        num: "03",
         icon: "target",
-        short: "Single-Arm Precision",
-        title: "Fine-Grained Single-Arm Execution",
-        meta: "Franka Panda & UR5e + 2F-85 · 3 Indoor Rooms",
-        start: 13.5,
-        end: 22.5,
-        caption: "Color-ordered pencil sorting in the modern kitchen, reference-photo restoration with UR5e, and cutlery alignment in the office."
+        short: "Tasks & Focus",
+        title: "Macro Scene Focus → Autonomous Task Execution",
+        meta: "Walnut Dining · Modern Kitchen · Dual & Single Arm",
+        start: 6.2,
+        end: 18.6,
+        caption: "Macro establishing focus on tabletop challenges before pulling back into smooth tray transport, pencil sorting, and coaster swapping."
       },
       {
-        id: "shifts",
+        id: "mechanisms",
+        num: "03",
+        icon: "gear",
+        short: "Mechanisms",
+        title: "Objects That Obey Real Contact Physics",
+        meta: "Spring Drawers · Articulated Doors · Occluded Stacks",
+        start: 18.6,
+        end: 22.8,
+        caption: "Six close-up physical mechanisms spanning hinged doors, spring-loaded drawers, child-safety cartons, and collapsible baskets."
+      },
+      {
+        id: "robots",
         num: "04",
-        icon: "sparkles",
-        short: "6-Axis OOD Transfer",
-        title: "Controlled Distribution Shift Reveals",
-        meta: "Scene · Embodiment · All-Five Compositional Shifts",
-        start: 22.5,
-        end: 28.5,
-        caption: "Camera-locked curtain wipes across held-out rooms, unseen robot arms, and simultaneous five-axis compositional shifts."
+        icon: "robot_arm",
+        short: "Four Robots",
+        title: "Four Robots, One Frozen Harness",
+        meta: "Franka Panda · UR5e + 2F-85 · Dual ARX X5 · Dual I2RT YAM",
+        start: 22.8,
+        end: 27.0,
+        caption: "Simultaneous quad-view showcase across two single-arm and two bimanual morphologies evaluated zero-shot."
+      },
+      {
+        id: "agent",
+        num: "05",
+        icon: "terminal",
+        short: "Live Agent",
+        title: "RGB-Only Agent Trace & 6-Axis OOD Wipes",
+        meta: "Frozen Memory · Wrist Segmentation · 6-DoF JSON-RPC",
+        start: 27.0,
+        end: 35.6,
+        caption: "Real Stage-2 frozen-artifact replay with front + wrist cameras, JSON-RPC tool calls, and camera-locked OOD shift curtain wipes."
+      },
+      {
+        id: "overview",
+        num: "06",
+        icon: "layers",
+        short: "Overview",
+        title: "Complete Benchmark Architecture",
+        meta: "8 Workspaces · 30 Families · 7 RSI Harnesses · Cost Frontier",
+        start: 35.6,
+        end: 39.6,
+        caption: "End-to-end summary of RUA-Arena's indoor workspaces, core task suite, Practice→Freeze→Transfer protocol, and efficiency frontier."
       }
     ]
   },
