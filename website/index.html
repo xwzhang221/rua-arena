@@ -8,302 +8,200 @@
   <meta name="theme-color" content="#F5F0EB">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/figures/fig1_teaser.png">
+  <meta property="og:image" content="assets/figures/fig1_teaser.png?v=20261215c">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="data/arena_data.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215c">
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261215c">
+  <script defer src="data/arena_data.js?v=20261215c"></script>
+  <script defer src="app.js?v=20261215c"></script>
 </head>
 <body>
-  <a href="#overview" class="skip">Skip to overview</a>
+  <a href="#top" class="skip">Skip to content</a>
   <header class="mast">
     <div class="wrap mast-inner">
-      <a href="#top" class="brand"><span data-icon="mark"></span>RUA-Arena</a>
+      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215c" width="30" height="30" alt="">RUA-Arena</a>
       <nav id="navigation" aria-label="Sections">
-        <a href="#overview" aria-current="location">Overview</a>
         <a href="#protocol">Protocol</a>
         <a href="#generalization">Generalization</a>
-        <a href="#scenes">Tasks &amp; Scale</a>
-        <a href="#comparison">Comparison</a>
+        <a href="#scenes">Tasks &amp; Scenes</a>
         <a href="#leaderboard">Leaderboard</a>
         <a href="#citation">Citation</a>
       </nav>
       <div class="resources">
-        <a class="btn primary" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf"><span data-icon="paper"></span>Paper PDF</a>
-        <a class="btn" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
+        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf"><span data-icon="paper"></span>Paper PDF</a>
+        <a class="repo-link" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
         <button class="btn square" id="menu" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" data-icon="menu"></button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- HERO -->
-    <div id="top">
-      <div class="wrap">
-        <div class="masthead">
-          <h1>RUA-Arena</h1>
-          <p class="subtitle">Benchmarking <em>Recursive Self-Improvement</em> for Robot-Use Agents</p>
-          <svg class="schematic" viewBox="0 0 360 156" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
-            <defs>
-              <g id="manipulator">
-                <g stroke-width=".7" opacity=".52">
-                  <path d="M18 140H116M26 146H97M62 34v114M14 114a49 49 0 0 1 91-25M36 65a47 47 0 0 1 77-37" stroke-dasharray="3 3"/>
-                  <path d="M9 33H152M31 9v134M103 11v131M20 30l6 6m71-6 6 6M15 132h105M119 11v54M34 17h82"/>
-                </g>
-                <g fill="var(--bg)" stroke-width="1.4">
-                  <path d="M32 139v-5l6-3 5-15h38l5 15 6 3v5zm6-8h48m-53 4h58"/>
-                  <path d="M43 116v-8l6-7h26l6 7v8zm0-7h38"/>
-                  <path d="M51 99 29 44Q25 28 42 23L96 12q14-2 17 11l9 34-15 5-14-29-40 10 22 48q4 13-11 16z"/>
-                  <path d="m48 52 9-4 18 38-10 5zM54 25l32-7 2 11-32 7zM106 38l9-3 7 17-10 4z"/>
-                  <circle cx="62" cy="94" r="13"/><circle cx="62" cy="94" r="8"/>
-                  <circle cx="41" cy="36" r="14"/><circle cx="41" cy="36" r="9"/>
-                  <circle cx="100" cy="24" r="12"/><circle cx="100" cy="24" r="7"/>
-                  <path d="m115 54 22 11-5 13-21-10zM133 62l7 3-6 16-7-3z"/>
-                  <circle cx="114" cy="61" r="9"/><circle cx="114" cy="61" r="5"/>
-                  <path d="m139 67 7 2 7 9h8v3h-10l-8-7-6-2zm-4 10 8 3 9 12h9v3h-11l-10-11-7-3z"/>
-                </g>
-                <path d="M41 30v12m-6-6h12m44-12h18m-9-9v18M62 84v20m-10-10h20m-31-58 59-12 14 37 32 14M41 36l21 58" stroke-width=".7" stroke-dasharray="3 2"/>
-                <path d="M22 140h80m-58-25h36m-37 3h38m-41 11h44" stroke-width="2"/>
-              </g>
-            </defs>
-            <g opacity=".5" stroke-width=".8">
-              <path d="M180 6v142M8 87h344M180 27a60 60 0 0 1 0 120 60 60 0 0 1 0-120" stroke-dasharray="4 4"/>
-              <path d="M154 64h52v46h-52zM148 120h64m-58-6v12m52-12v12M8 10h10m-5-5v10m330-5h10m-5-5v10"/>
-            </g>
-            <use href="#manipulator"/><use href="#manipulator" transform="translate(360) scale(-1 1)"/>
-            <path d="m180 69 16 9v18l-16 9-16-9V78z" fill="#DFECE6" stroke-width="1.5"/>
-            <path d="m180 87 16-9v18l-16 9z" fill="currentColor" opacity=".22"/>
-            <path d="m164 78 16 9 16-9m-16 9v18" stroke-width="1.5"/>
-          </svg>
-        </div>
-
-        <div class="hero-body">
-          <div class="thesis">
-            <p>RUA-Arena holds the base model fixed to compare how seven robot-use agent harnesses improve through physical practice. We freeze every learned artifact, then test zero-shot transfer across six controlled distribution shifts.</p>
-            <div class="metrics">
-              <div class="card"><strong>30 <small>→ 539</small></strong> Core Families · Physical Instances<span data-icon="blocks"></span></div>
-              <div class="card"><strong>7 <small>×</small> 6</strong> Harnesses × OOD Shift Axes<span data-icon="axis"></span></div>
-              <div class="card"><strong>4</strong> Physical Robot Morphologies<span data-icon="robot"></span></div>
-              <div class="card"><strong>8</strong> Photorealistic Indoor Rooms<span data-icon="scene"></span></div>
-            </div>
-            <div class="actions">
-              <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener" class="btn primary"><span data-icon="paper"></span>Read Paper PDF<span data-icon="out"></span></a>
-              <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener" class="btn"><span data-icon="github"></span>GitHub Repository<span data-icon="out"></span></a>
-              <a href="#generalization"><span data-icon="sliders"></span>6-Axis Bench<span data-icon="down"></span></a>
-              <a href="#leaderboard"><span data-icon="chart"></span>Leaderboard<span data-icon="down"></span></a>
-            </div>
-          </div>
-
-          <figure class="card cinema">
-            <div id="hero-player"></div>
-            <figcaption class="caption">
-              <div id="hero-info"></div>
-              <div class="tools" id="hero-tools"></div>
-            </figcaption>
-            <div id="reel" role="group" aria-label="Select featured rollout"></div>
-          </figure>
+    <div class="wrap" id="top">
+      <div class="intro">
+        <h1>RUA-Arena</h1>
+        <p class="subtitle">Benchmarking <em>Recursive Self-Improvement</em> for Robot-Use Agents</p>
+        <p class="thesis"><strong>RUA-Arena holds the foundation model fixed to benchmark seven self-improving Robot-Use Agent harnesses head-to-head.</strong> Each harness practices freely on development tasks, freezes its learned code, skills, and memory read-only, and deploys zero-shot across six controlled physical distribution shifts.</p>
+        <div class="actions">
+          <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener" class="btn primary"><span data-icon="paper"></span>Read Paper PDF</a>
+          <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener" class="btn"><span data-icon="github"></span>GitHub Repository</a>
+          <a href="#bench">6-Axis Bench <span data-icon="down"></span></a>
+          <a href="#leaderboard">Leaderboard <span data-icon="down"></span></a>
         </div>
       </div>
+      <dl class="metrics">
+        <div><dt>Verified Physical Instances <small>30 core families</small></dt><dd>539</dd></div>
+        <div><dt>Isolated Episodes <span>/ Backbone</span></dt><dd>1,470</dd></div>
+        <div><dt>Official RSI <span>Harnesses</span></dt><dd>7</dd></div>
+        <div><dt>Controlled OOD <span>Shift Axes</span></dt><dd>6</dd></div>
+      </dl>
+
+      <div class="cinema">
+        <figure>
+          <div id="hero-player">
+            <video muted playsinline loop preload="metadata"></video>
+            <div id="hero-tools" class="tools"></div>
+            <div class="timeline"><span></span></div>
+          </div>
+          <figcaption id="hero-info" aria-live="polite"></figcaption>
+        </figure>
+        <div id="reel" role="group" aria-label="Select featured rollout"></div>
+      </div>
+      <figure class="inline-fig" id="fig-slot-1"></figure>
     </div>
 
-    <!-- 01 / OVERVIEW + INTEGRATED FIG 1 TEASER -->
-    <section class="wrap" id="overview">
-      <div class="index">01 / Overview</div>
-      <h2>Paradigm &amp; <em>Benchmark Overview</em></h2>
-      <div class="overview-grid">
-        <article>
-          <h3>Abstract</h3>
-          <p>A bimanual robot-use agent practices carrying a loaded serving tray over a wooden divider inside a study. How much of that learned code, skill library, or episodic memory transfers when the scene moves to a dining room, the tray becomes a lidded stockpot, and the robot hardware swaps zero-shot?</p>
-          <p>Prior robotics benchmarks fix a single static wrapper to rank foundation models. <strong>RUA-Arena</strong> inverts the axis: holding the base model and RGB-only sensor contract strictly fixed, we benchmark seven self-improving agent harnesses head-to-head across 30 core manipulation families expanding into <strong>539 oracle-verified physical instances</strong> in NVIDIA Isaac Sim.</p>
-          <p>Each harness evolves freely during development practice, freezes its learned artifacts read-only, and deploys autonomously across five isolated single-factor shifts and a sixth 5-in-1 compositional stress test.</p>
-        </article>
-        <aside>
-          <h3>Key contributions</h3>
-          <div class="contributions">
-            <article class="card"><span data-icon="chip"></span><h4>Harness-centric arena</h4><p>Seven official harnesses share one pinned backbone, reasoning budget, and sensor interface per sweep.</p></article>
-            <article class="card"><span data-icon="robot"></span><h4>Multi-embodiment suite</h4><p>15 single-arm and 15 bimanual families across Franka Panda, UR5e + 2F-85, Dual ARX X5, and Dual I2RT YAM.</p></article>
-            <article class="card"><span data-icon="axis"></span><h4>6-axis controlled shifts</h4><p>Paired layouts isolate Scene, Object, Task Rule, Instruction (I1–I3), Embodiment, and 5-in-1 Compositional transfer.</p></article>
-            <article class="card"><span data-icon="shield"></span><h4>Zero-shortcut isolation</h4><p>Agents observe calibrated RGB views only—no simulator depth, 3D object poses, or test-time reward feedback.</p></article>
-          </div>
-        </aside>
-      </div>
-      <figure class="card inline-fig" id="fig-slot-1"></figure>
-    </section>
-
-    <!-- 02 / EVALUATION PROTOCOL & ISOLATED ARCHITECTURE + INTEGRATED FIG 2 -->
     <section class="wrap" id="protocol">
-      <div class="index">02 / Evaluation Protocol</div>
-      <h2>Practice → Freeze → Transfer &amp; <em>System Architecture</em></h2>
-      <p class="lead">Every harness undergoes unfrozen development practice on 81 Dev instances, seals its learned artifacts behind a read-only freeze gate, and executes one autonomous closed-loop rollout per held-out OOD instance.</p>
+      <div class="eyebrow">Evaluation Protocol<span>01 / 05</span></div>
+      <h2>Practice, Freeze, Transfer</h2>
+      <p class="lead">Select a stage and a harness to see what it can learn during practice and what it takes into evaluation.</p>
+      <figure class="inline-fig" id="fig-slot-2"></figure>
 
-      <figure class="card inline-fig" id="fig-slot-2"></figure>
-
-      <div class="pipeline">
-        <button class="card" id="practice" aria-pressed="true">
-          <span class="kicker"><span data-icon="unlock"></span>Stage 1 · Unfrozen Lab Practice</span>
-          <strong>Development Practice</strong>
-          <span>Across 81 canonical Dev instances (30 families), each harness may run multiple trials, inspect oracle completion signals, patch Python control code, verify modular skills, and log failure lessons.</span>
-          <div class="contract-pills">
-            <span class="pill ok">Workspace writable</span>
-            <span class="pill ok">Oracle reward on</span>
-            <span class="pill ok">Multi-trial refine</span>
-          </div>
+      <div class="pipeline" role="group" aria-label="Select a stage to inspect each harness">
+        <button class="card" id="practice" aria-pressed="true" aria-controls="behavior">
+          <strong><span data-icon="unlock"></span>Stage 1 · Development Practice</strong>
+          <span>Harnesses can retry 81 development instances and use rewards to revise code, skills and memory.</span>
+          <span class="contracts"><span>Writable</span><span>Rewards on</span><span>Retries</span></span>
         </button>
-
-        <article class="card">
-          <span class="kicker"><span data-icon="lock"></span>Checkpoint · Artifact Seal</span>
-          <strong>Read-Only Freeze Gate</strong>
-          <span>Before any test split runs, all learned artifacts (code scripts, skill libraries, episodic memory) are hashed and bind-mounted strictly read-only into a fresh isolated sandbox per test episode.</span>
-          <div class="contract-pills">
-            <span class="pill warn">SHA-256 snapshot</span>
-            <span class="pill warn">Read-only mount</span>
-            <span class="pill warn">Fresh sandbox</span>
-          </div>
-        </article>
-
-        <button class="card" id="transfer" aria-pressed="false">
-          <span class="kicker"><span data-icon="camera"></span>Stage 2 · Zero-Shot Deployment</span>
-          <strong>Frozen OOD Transfer</strong>
-          <span>Evaluated across 458 held-out physical instances spanning six controlled shifts. Test-time grading, retries, web access, and cross-task memories are disabled; success is scored offline post-rollout.</span>
-          <div class="contract-pills">
-            <span class="pill ood">1 autonomous rollout</span>
-            <span class="pill ood">RGB-only sensing</span>
-            <span class="pill err">No test rewards</span>
-          </div>
+        <button class="card" id="freeze" aria-pressed="false" aria-controls="behavior">
+          <strong><span data-icon="lock"></span>Read-Only Freeze Gate</strong>
+          <span>The evaluator hashes the learned files and mounts the snapshot read-only in a fresh workspace.</span>
+          <span class="contracts"><span>SHA-256</span><span>Read-only</span><span>Isolated</span></span>
+        </button>
+        <button class="card" id="transfer" aria-pressed="false" aria-controls="behavior">
+          <strong><span data-icon="robot"></span>Stage 2 · Zero-Shot OOD Transfer</strong>
+          <span>Each harness gets one rollout on each of 458 held-out instances. Scoring happens after the rollout.</span>
+          <span class="contracts"><span>One rollout</span><span>RGB only</span><span>No rewards</span></span>
         </button>
       </div>
 
       <div class="card inspector">
         <div class="subhead">
-          <h3>Benchmarked harness inspector</h3>
+          <h3>7-Harness Inspector</h3>
           <span class="tag" id="active-stage"></span>
         </div>
         <div class="rail" id="harnesses" role="group" aria-label="Inspect harness"></div>
         <dl id="behavior" aria-live="polite"></dl>
       </div>
 
-      <!-- STRICTLY FLUSH-ALIGNED 2-COLUMN HARDWARE & SENSOR INTERFACE -->
       <div class="hardware-grid">
         <article class="card sensor-panel">
-          <div class="panel-head">
-            <h3><span data-icon="camera"></span>RGB-Only Observation &amp; Tool API</h3>
-            <span class="tag">Shared across all 7 harnesses</span>
-          </div>
+          <h3><span data-icon="camera"></span>RGB-Only Agent Interface</h3>
           <div class="mv-mosaic">
-            <button class="mv-main" id="mv-btn-front" aria-label="Enlarge Front Overview RGB">
-              <img src="assets/studio/mv_front.jpg" alt="Front Overview RGB 640x480">
-              <span>Front Overview RGB · 640×480</span>
+            <button aria-label="Enlarge front view">
+              <img loading="lazy" src="assets/studio/mv_front.jpg?v=20261215c" alt="Front view of the bimanual tray carry">
+              <span>Front</span>
             </button>
-            <div class="mv-wrists">
-              <button class="mv-sub" id="mv-btn-lw" aria-label="Enlarge Left Wrist RGB">
-                <img src="assets/studio/mv_left_wrist.jpg" alt="Left Wrist RGB">
-                <span>Left Wrist RGB</span>
-              </button>
-              <button class="mv-sub" id="mv-btn-rw" aria-label="Enlarge Right Wrist RGB">
-                <img src="assets/studio/mv_right_wrist.jpg" alt="Right Wrist RGB">
-                <span>Right Wrist RGB</span>
-              </button>
-            </div>
+            <button aria-label="Enlarge left wrist view">
+              <img loading="lazy" src="assets/studio/mv_left_wrist.jpg?v=20261215c" alt="Left wrist view of the bimanual tray carry">
+              <span>Left wrist</span>
+            </button>
+            <button aria-label="Enlarge right wrist view">
+              <img loading="lazy" src="assets/studio/mv_right_wrist.jpg?v=20261215c" alt="Right wrist view of the bimanual tray carry">
+              <span>Right wrist</span>
+            </button>
           </div>
           <div class="api-strip">
-            <div class="api-head"><span>6-DoF Actuation API</span><small>JSON-RPC over isolated socket</small></div>
-            <code>look()  ·  move(arm, pose6d)  ·  gripper(arm, w)  ·  set_compliance(k)  ·  park()</code>
+            <h4>6-DoF Tool API</h4>
+            <div><code>look()</code> <code>move(arm, pose6d)</code> <code>gripper(arm, w)</code> <code>set_compliance(k)</code> <code>park()</code></div>
           </div>
-          <div class="sensor-rules">
-            <div><span class="dot ok"></span><strong>Provided:</strong> Calibrated RGB frames, camera intrinsics/extrinsics, joint proprioception, shared RGB perception server (SAM 3.1 + Depth-Anything-3).</div>
-            <div><span class="dot err"></span><strong>Blocked:</strong> Simulator depth maps, 3D ground-truth object poses or USD inspection, test-time rewards, and multi-attempt retries.</div>
-          </div>
+          <dl class="sensor-rules">
+            <div><dt>Provided</dt><dd>Calibrated RGB views, camera parameters, joint states and shared perception tools.</dd></div>
+            <div><dt>Blocked</dt><dd>Simulator depth, ground-truth object poses, scene files, test rewards and retries.</dd></div>
+          </dl>
         </article>
-
         <div class="hardware-right">
           <article class="card robots-panel">
-            <div class="panel-head">
-              <h3><span data-icon="robot"></span>Four Physical Robot Morphologies</h3>
-              <span class="tag">539 verified layouts</span>
-            </div>
+            <h3><span data-icon="robot"></span>Four Physical Robot Morphologies</h3>
             <div id="arms"></div>
           </article>
           <article class="card isolation-panel">
-            <div class="panel-head">
-              <h3><span data-icon="shield"></span>OS-Level Anti-Cheat Isolation</h3>
-              <span class="tag ood">Zero leakage</span>
-            </div>
-            <ul class="iso-list">
-              <li><strong>Process separation:</strong> Unprivileged agent sandbox communicates solely through JSON-RPC with the privileged Isaac Sim physics &amp; RTX server.</li>
-              <li><strong>Unified morphology API:</strong> All four robot arms expose identical end-effector pose, gripper, and compliance calls for zero-shot cross-embodiment transfer.</li>
-              <li><strong>Offline post-rollout grading:</strong> Task completion predicates execute strictly after episode termination inside the sealed simulator process.</li>
-              <li><strong>Cryptographic snapshot audit:</strong> Frozen artifacts are SHA-256 hashed prior to Stage 2 and bind-mounted read-only inside fresh episode workspaces.</li>
+            <h3><span data-icon="shield"></span>OS-Level Anti-Cheat Isolation</h3>
+            <ul>
+              <li><strong>Process separation.</strong> The agent can reach Isaac Sim only through the JSON-RPC tool interface.</li>
+              <li><strong>Frozen workspace.</strong> Each rollout starts in a fresh sandbox with read-only access to the snapshot.</li>
+              <li><strong>Offline grading.</strong> The simulator scores the rollout privately after it ends.</li>
             </ul>
-            <div class="contract-pills">
-              <span class="pill ok">JSON-RPC only</span>
-              <span class="pill warn">Read-only bind</span>
-              <span class="pill err">Zero simulator leakage</span>
-            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 03 / CONTROLLED GENERALIZATION BENCH + INTEGRATED FIG 3 -->
     <section class="wrap" id="generalization">
-      <div class="index">03 / Controlled Generalization</div>
-      <h2>Side-by-Side Controlled <em>Generalization Bench</em></h2>
-      <p class="lead">Compare fixed development references against camera-locked held-out counterparts across all six shift axes—including real natural-language paraphrase tiers (I1–I3) and structural task-rule inversions.</p>
+      <div class="eyebrow">Transfer tests<span>02 / 05</span></div>
+      <h2>Controlled Generalization</h2>
+      <p class="lead">Compare a development scene with a held-out variant. Five tests change one factor at a time. The sixth changes all five together.</p>
+      <figure class="inline-fig" id="fig-slot-3"></figure>
 
-      <figure class="card inline-fig" id="fig-slot-3"></figure>
-
-      <div class="bench-controls">
-        <div class="choices" id="bench-tasks" role="group" aria-label="Reference task"></div>
-        <div class="rail" id="axes" role="group" aria-label="Distribution shift"></div>
-      </div>
-
-      <div class="stage">
-        <figure class="card" id="baseline"></figure>
-        <figure class="card" id="shift"></figure>
-      </div>
-
-      <div class="card diff">
-        <div id="factors"></div>
-        <div class="prompt-compare" id="prompt-compare"></div>
-        <p id="change" aria-live="polite"></p>
+      <div class="bench" id="bench">
+        <h3>6-Axis Generalization Bench</h3>
+        <div id="bench-tasks" class="choices" role="group" aria-label="Reference task"></div>
+        <div id="axes" class="rail" role="group" aria-label="Distribution shift"></div>
+        <div class="stage">
+          <figure id="baseline"></figure>
+          <figure id="shift"></figure>
+        </div>
+        <div class="card diff">
+          <div id="factors"></div>
+          <div id="tier-pills" class="choices" role="group" aria-label="Instruction tier" hidden></div>
+          <div class="prompt-compare">
+            <div><h4>Dev Reference Prompt</h4><blockquote id="dev-prompt"></blockquote></div>
+            <div><h4>Active Shift Prompt</h4><blockquote id="active-prompt" aria-live="polite"></blockquote></div>
+          </div>
+          <p id="change" aria-live="polite"></p>
+        </div>
       </div>
     </section>
 
-    <!-- 04 / TASKS, SCENES & SCALE + INTEGRATED FIG 4 & FIG 5 (NO DUPLICATE STATISTICS SECTION!) -->
     <section class="wrap" id="scenes">
-      <div class="index">04 / Tasks, Scenes &amp; Scale</div>
-      <div class="subhead">
-        <h2>30 Core Families → <em>539 Physical Instances</em></h2>
-        <div class="rail" id="scale-figs" role="group" aria-label="Benchmark panorama view"></div>
+      <div class="eyebrow">Benchmark suite<span>03 / 05</span></div>
+      <h2>Task Suite &amp; Indoor Scenes</h2>
+      <div class="rail" id="scale-figs" role="group" aria-label="Paper figure"></div>
+      <figure class="inline-fig" id="fig-slot-scale"></figure>
+      <div class="rail" id="modes" role="group" aria-label="Explorer view"></div>
+      <div id="rooms">
+        <div class="room-heading" aria-live="polite">
+          <div><h3 id="room-name"></h3><span class="tag" id="room-role"></span></div>
+          <p id="room-table"></p>
+          <p id="room-desc"></p>
+        </div>
+        <button class="room-preview"><img loading="lazy" id="room-photo" alt=""><span data-icon="expand"></span></button>
+        <div id="room-strip" role="group" aria-label="Select indoor environment"></div>
       </div>
-      <p class="lead">Each core manipulation family expands across seven controlled shift regimes, four physical robot arms, and eight photorealistic indoor rooms—yielding 539 verified evaluation instances and 1,470 isolated episodes per backbone.</p>
-
-      <figure class="card inline-fig" id="fig-slot-scale"></figure>
-
-      <div class="subhead explorer-head">
-        <h3>Interactive benchmark explorer</h3>
-        <div class="rail" id="modes" role="group" aria-label="Explorer view"></div>
-      </div>
-
-      <div id="catalog">
+      <div id="catalog" hidden>
         <div class="filters">
           <div class="choices" id="task-arms" role="group" aria-label="Filter tasks by arm"></div>
-          <div class="choices" id="task-domains" role="group" aria-label="Filter tasks by domain"></div>
+          <label><span data-icon="sliders"></span><select id="task-domains" aria-label="Filter by manipulation domain"></select></label>
         </div>
-        <div id="tasks" class="gallery"></div>
+        <div id="tasks" class="gallery" aria-live="polite"></div>
+        <p id="no-tasks" hidden>No families match these filters. <button>Show all 30</button></p>
       </div>
-
-      <div id="rooms" class="gallery" hidden></div>
     </section>
 
-    <!-- 05 / COMPARISON & LEADERBOARD -->
     <section class="wrap" id="comparison">
-      <div class="index">05 / Comparison &amp; Leaderboard</div>
-      <h2>Benchmark Comparison &amp; <em>Official Leaderboard</em></h2>
+      <div class="eyebrow">Benchmarks &amp; results<span>04 / 05</span></div>
+      <h2>Comparison &amp; Leaderboard</h2>
+      <h3>Table 1 · Benchmark Comparison</h3>
       <div class="card table-wrap" role="region" tabindex="0" aria-label="Compare benchmarks">
         <table class="comparison">
           <thead>
@@ -315,7 +213,8 @@
       </div>
 
       <div id="leaderboard">
-        <div class="subhead"><h3>Official leaderboard</h3><div class="rail" id="boards" role="group" aria-label="Leaderboard view"></div></div>
+        <h3>Official Leaderboard</h3>
+        <div class="rail" id="boards" role="group" aria-label="Leaderboard view"></div>
         <div class="card">
           <div class="status"><span data-icon="clock"></span><span id="status" aria-live="polite"></span></div>
           <div class="table-wrap" id="scores" role="region" tabindex="0" aria-label="Leaderboard scores"></div>
@@ -324,29 +223,26 @@
       </div>
     </section>
 
-    <!-- 06 / CITATION & ARTIFACT SUMMARY (SYMMETRIC MATCHED-HEIGHT CARDS) -->
     <section class="wrap" id="citation">
-      <div class="index">06 / Citation</div>
-      <h2>Citation &amp; <em>Release Artifacts</em></h2>
+      <div class="eyebrow">Reference<span>05 / 05</span></div>
+      <h2>Citation</h2>
       <div class="citation-grid">
         <article class="card bib">
           <div class="subhead"><h3>BibTeX</h3><button class="btn" id="copy" aria-live="polite"><span data-icon="copy"></span>Copy BibTeX</button></div>
-<pre id="bibtex">@inproceedings{ruaarena2027,
-  title     = {{RUA-Arena}: Benchmarking Recursive
-               Self-Improvement for Robot-Use Agents},
-  author    = {Anonymous Authors},
-  booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2027}
+<pre id="bibtex">@misc{ruaarena,
+  title = {{RUA-Arena}: Benchmarking Recursive
+           Self-Improvement for Robot-Use Agents},
+  url   = {https://xwzhang221.github.io/rua-arena/}
 }</pre>
         </article>
         <article class="card release-card">
-          <div class="subhead"><h3>Benchmark release checklist</h3><span class="tag">OpenUSD · Isaac Sim</span></div>
+          <h3>Release Artifacts</h3>
           <dl class="release-list">
-            <div><dt>Paper preprint</dt><dd><a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">ICML 2027 PDF <span data-icon="out"></span></a></dd></div>
-            <div><dt>Verified manifest</dt><dd>30 core families · 539 physical instances</dd></div>
-            <div><dt>Integrated harnesses</dt><dd>7 official RUA / RSI baselines</dd></div>
-            <div><dt>Evaluation protocol</dt><dd>Pinned VLM · RGB-only · Read-only freeze gate</dd></div>
-            <div><dt>Code &amp; assets</dt><dd><a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">github.com/xwzhang221/rua-arena <span data-icon="out"></span></a></dd></div>
+            <div><dt>Paper</dt><dd><a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Read Paper PDF <span data-icon="out"></span></a></dd></div>
+            <div><dt>Task suite</dt><dd>30 families · 539 instances</dd></div>
+            <div><dt>Harnesses</dt><dd>6 RSI harnesses · 1 baseline</dd></div>
+            <div><dt>Simulation</dt><dd>OpenUSD · Isaac Sim</dd></div>
+            <div><dt>Code &amp; assets</dt><dd><a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub Repository <span data-icon="out"></span></a></dd></div>
           </dl>
         </article>
       </div>
@@ -354,7 +250,7 @@
   </main>
 
   <footer class="wrap">
-    <a class="brand" href="#top"><span data-icon="mark"></span>RUA-Arena</a>
+    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215c" width="30" height="30" alt="">RUA-Arena</a>
     <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
