@@ -4,8 +4,8 @@
 window.RUA_DATA = {
   // Full-width 1920x1080 @ 30fps Cinematic Film (40.4s) with 6 clickable chapters
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261215j",
-    poster: "assets/posters/hero_showreel.jpg?v=20261215j",
+    video: "assets/videos/hero_showreel.mp4?v=20261215k",
+    poster: "assets/posters/hero_showreel.jpg?v=20261215k",
     duration: 40.4,
     chapters: [
       {
@@ -14,7 +14,7 @@ window.RUA_DATA = {
         icon: "grid",
         short: "Cover & Wall",
         title: "RUA-Arena · 25 Workspaces",
-        meta: "539 Instances · 1,470 Isolated Episodes · 7 Harnesses · ×4 Arms",
+        meta: "539 Instances · 1,470 Evaluation Episodes · 7 Harnesses · ×4 Arms",
         start: 0.0,
         end: 6.2,
         caption: "The camera pulls back to reveal 25 furnished workspaces and the manipulation tasks staged in each one."
@@ -275,7 +275,7 @@ window.RUA_DATA = {
       label: "Gemini 4 Neon",
       provider: "google",
       org: "Google",
-      status: "Evaluation in progress across 1,470 isolated episodes. Transfer & cost metrics pending.",
+      status: "Evaluation in progress across 1,470 evaluation episodes. Transfer & cost metrics pending.",
       rows: [
         { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
         { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
@@ -290,7 +290,7 @@ window.RUA_DATA = {
       label: "GPT-6.3 Astra",
       provider: "openai",
       org: "OpenAI",
-      status: "Evaluation queued for 1,470 isolated episodes. Transfer & cost metrics pending.",
+      status: "Evaluation queued for 1,470 evaluation episodes. Transfer & cost metrics pending.",
       rows: [
         { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
         { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },

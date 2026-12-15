@@ -8,19 +8,19 @@
   <meta name="theme-color" content="#F6F2EC">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261215j">
+  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261215k">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215j">
-  <link rel="stylesheet" href="styles.css?v=20261215j">
-  <script defer src="data/arena_data.js?v=20261215j"></script>
-  <script defer src="app.js?v=20261215j"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215k">
+  <link rel="stylesheet" href="styles.css?v=20261215k">
+  <script defer src="data/arena_data.js?v=20261215k"></script>
+  <script defer src="app.js?v=20261215k"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
   <header class="mast">
     <div id="reading-progress" aria-hidden="true"></div>
     <div class="wrap mast-inner">
-      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215j" width="30" height="30" alt="">RUA-Arena</a>
+      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215k" width="30" height="30" alt="">RUA-Arena</a>
       <nav id="navigation" aria-label="Sections">
         <a href="#protocol">Protocol</a>
         <a href="#generalization">Generalization</a>
@@ -30,7 +30,7 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="resources">
-        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf"><span data-icon="paper"></span>Paper PDF</a>
+        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215k"><span data-icon="paper"></span>Paper PDF</a>
         <a class="repo-link" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
         <button class="btn square" id="menu" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" data-icon="menu"></button>
       </div>
@@ -48,14 +48,14 @@
           <p class="thesis">Seven harnesses share the same foundation model. Once practice ends and the code, skills, and memory are frozen, what transfers to a new setting?</p>
           <dl class="metrics">
             <div><dt>Verified Physical Instances <small>30 core families</small></dt><dd><span data-cicon="layers"></span>539</dd></div>
-            <div><dt>Isolated Episodes</dt><dd><span data-cicon="trophy"></span>1,470</dd></div>
+            <div><dt>Evaluation Episodes</dt><dd><span data-cicon="trophy"></span>1,470</dd></div>
             <div><dt>Official RSI Harnesses</dt><dd><span data-cicon="bot"></span>7</dd></div>
             <div><dt>Controlled OOD Shift Axes</dt><dd><span data-cicon="sparkles"></span>6</dd></div>
           </dl>
         </div>
       </div>
       <div class="actions">
-        <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
+        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215k" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
         <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub Repository</a>
         <a href="#bench"><span data-icon="sliders"></span>6-Axis Bench <span data-icon="down"></span></a>
         <a href="#leaderboard"><span data-icon="chart"></span>Leaderboard <span data-icon="down"></span></a>
@@ -64,7 +64,7 @@
       <div class="showreel">
         <figure>
           <div id="hero-player">
-            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261215j"></video>
+            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261215k"></video>
             <div class="film-time" aria-hidden="true"><span id="elapsed">0:00</span> / <span id="runtime"></span></div>
             <div id="hero-tools" class="tools"></div>
             <div class="seg-bar" id="seg-bar" role="group" aria-label="Showreel chapters"></div>
@@ -308,7 +308,7 @@
           <p class="swipe-note">Scroll horizontally for all metrics <span data-icon="right"></span></p>
           <div class="table-wrap" id="scores" role="region" tabindex="0" aria-label="Leaderboard scores"></div>
         </div>
-        <p class="note" id="legend">An em dash (—) marks a pending result. Each evaluation covers 1,470 isolated episodes.</p>
+        <p class="note" id="legend">An em dash (—) marks a pending result. Each evaluation sweep covers 1,470 evaluation episodes.</p>
       </div>
 
       <div class="analysis-block" id="analysis">
@@ -347,16 +347,17 @@
       <div class="citation-grid">
         <article class="card bib">
           <div class="subhead"><h3>BibTeX</h3><button class="btn" id="copy" aria-live="polite"><span data-icon="copy"></span>Copy BibTeX</button></div>
-<pre id="bibtex">@misc{ruaarena,
-  title = {{RUA-Arena}: Benchmarking Recursive
-           Self-Improvement for Robot-Use Agents},
-  url   = {https://xwzhang221.github.io/rua-arena/}
+<pre id="bibtex">@misc{zhang2026ruaarena,
+  title  = {{RUA-Arena}: Benchmarking Recursive Self-Improvement for Robot-Use Agents},
+  author = {Xingwu Zhang and Yuxi Wei and Changxu Wei and Zhiyu Zheng and Jiaxing Huang},
+  year   = {2026},
+  url    = {https://xwzhang221.github.io/rua-arena/}
 }</pre>
         </article>
         <article class="card release-card">
           <h3>Release Artifacts</h3>
           <dl class="release-list">
-            <div><dt>Paper</dt><dd><a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Read Paper PDF <span data-icon="out"></span></a></dd></div>
+            <div><dt>Paper</dt><dd><a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215k" target="_blank" rel="noopener">Read Paper PDF <span data-icon="out"></span></a></dd></div>
             <div><dt>Task suite</dt><dd>30 families · 539 instances</dd></div>
             <div><dt>Harnesses</dt><dd>6 RSI harnesses · 1 baseline</dd></div>
             <div><dt>Simulation</dt><dd>OpenUSD · Isaac Sim</dd></div>
@@ -368,8 +369,8 @@
   </main>
 
   <footer class="wrap">
-    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215j" width="30" height="30" alt="">RUA-Arena</a>
-    <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
+    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215k" width="30" height="30" alt="">RUA-Arena</a>
+    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215k" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
   </footer>
