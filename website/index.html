@@ -8,20 +8,20 @@
   <meta name="theme-color" content="#F5F0EB">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/figures/fig1_teaser.png?v=20261215c">
+  <meta property="og:image" content="assets/figures/fig1_teaser.png?v=20261215f">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215c">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215f">
   <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261215c">
-  <script defer src="data/arena_data.js?v=20261215c"></script>
-  <script defer src="app.js?v=20261215c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261215f">
+  <script defer src="data/arena_data.js?v=20261215f"></script>
+  <script defer src="app.js?v=20261215f"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
   <header class="mast">
     <div class="wrap mast-inner">
-      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215c" width="30" height="30" alt="">RUA-Arena</a>
+      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215f" width="30" height="30" alt="">RUA-Arena</a>
       <nav id="navigation" aria-label="Sections">
         <a href="#protocol">Protocol</a>
         <a href="#generalization">Generalization</a>
@@ -51,10 +51,10 @@
         </div>
       </div>
       <dl class="metrics">
-        <div><dt>Verified Physical Instances <small>30 core families</small></dt><dd>539</dd></div>
-        <div><dt>Isolated Episodes <span>/ Backbone</span></dt><dd>1,470</dd></div>
-        <div><dt>Official RSI <span>Harnesses</span></dt><dd>7</dd></div>
-        <div><dt>Controlled OOD <span>Shift Axes</span></dt><dd>6</dd></div>
+        <div><dt>Verified Physical Instances <small>30 core families</small></dt><dd><img class="c-icon metric-ic" src="assets/icons/layers.svg" width="24" height="24" alt="" aria-hidden="true">539</dd></div>
+        <div><dt>Isolated Episodes <span>/ Backbone</span></dt><dd><img class="c-icon metric-ic" src="assets/icons/trophy.svg" width="24" height="24" alt="" aria-hidden="true">1,470</dd></div>
+        <div><dt>Official RSI <span>Harnesses</span></dt><dd><img class="c-icon metric-ic" src="assets/icons/bot.svg" width="24" height="24" alt="" aria-hidden="true">7</dd></div>
+        <div><dt>Controlled OOD <span>Shift Axes</span></dt><dd><img class="c-icon metric-ic" src="assets/icons/sparkles.svg" width="24" height="24" alt="" aria-hidden="true">6</dd></div>
       </dl>
 
       <div class="cinema">
@@ -68,31 +68,56 @@
         </figure>
         <div id="reel" role="group" aria-label="Select featured rollout"></div>
       </div>
-      <figure class="inline-fig" id="fig-slot-1"></figure>
     </div>
 
     <section class="wrap" id="protocol">
       <div class="eyebrow">Evaluation Protocol<span>01 / 05</span></div>
       <h2>Practice, Freeze, Transfer</h2>
       <p class="lead">Select a stage and a harness to see what it can learn during practice and what it takes into evaluation.</p>
-      <figure class="inline-fig" id="fig-slot-2"></figure>
-
-      <div class="pipeline" role="group" aria-label="Select a stage to inspect each harness">
-        <button class="card" id="practice" aria-pressed="true" aria-controls="behavior">
-          <strong><span data-icon="unlock"></span>Stage 1 · Development Practice</strong>
-          <span>Harnesses can retry 81 development instances and use rewards to revise code, skills and memory.</span>
-          <span class="contracts"><span>Writable</span><span>Rewards on</span><span>Retries</span></span>
+      <div class="card pipeline" role="group" aria-label="Evaluation stages" data-stage="practice">
+        <button id="practice" aria-pressed="true" aria-controls="practice-flow behavior">
+          <strong>Stage 1 · Development Practice</strong><span>Practice</span>
         </button>
-        <button class="card" id="freeze" aria-pressed="false" aria-controls="behavior">
-          <strong><span data-icon="lock"></span>Read-Only Freeze Gate</strong>
-          <span>The evaluator hashes the learned files and mounts the snapshot read-only in a fresh workspace.</span>
-          <span class="contracts"><span>SHA-256</span><span>Read-only</span><span>Isolated</span></span>
+        <div id="practice-flow" class="flow">
+          <div class="route">
+            <div><span data-cicon="camera"></span>Dev RGB<small>81 instances</small></div>
+            <div><span data-cicon="python"></span>Edit code,<br>skills &amp; memory</div>
+            <div><span data-cicon="robot_arm"></span>Execute</div>
+            <div><span data-cicon="checkmark"></span>Oracle<br>reward</div>
+            <svg class="feedback" viewBox="-2 0 104 18" preserveAspectRatio="none" aria-hidden="true"><path class="stream" d="M100 0 V10 Q100 16 94 16 H6 Q0 16 0 10 V1" vector-effect="non-scaling-stroke"/></svg>
+          </div>
+          <dl class="contracts">
+            <div><dt>Workspace</dt><dd>Writable</dd></div>
+            <div><dt>Trials</dt><dd>Unlimited</dd></div>
+            <div><dt>Rewards</dt><dd>Enabled</dd></div>
+          </dl>
+        </div>
+        <button id="freeze" aria-pressed="false" aria-controls="freeze-flow behavior">
+          <strong>Freeze Gate</strong><span>Freeze</span>
         </button>
-        <button class="card" id="transfer" aria-pressed="false" aria-controls="behavior">
-          <strong><span data-icon="robot"></span>Stage 2 · Zero-Shot OOD Transfer</strong>
-          <span>Each harness gets one rollout on each of 458 held-out instances. Scoring happens after the rollout.</span>
-          <span class="contracts"><span>One rollout</span><span>RGB only</span><span>No rewards</span></span>
+        <div id="freeze-flow" class="flow">
+          <div class="seal">
+            <span class="seal-icons"><span data-cicon="snowflake"></span><span data-cicon="lock"></span></span>
+            <strong>SHA-256 artifact seal</strong>
+            <small>Read-only bind mount</small>
+          </div>
+          <div class="artifact"><b id="seal-name"></b><span id="seal-artifact"></span></div>
+        </div>
+        <button id="transfer" aria-pressed="false" aria-controls="transfer-flow behavior">
+          <strong>Stage 2 · Zero-Shot OOD Transfer</strong><span>Transfer</span>
         </button>
+        <div id="transfer-flow" class="flow">
+          <div class="route">
+            <div><span data-cicon="folder_color"></span>Frozen artifact<small id="transfer-access"></small></div>
+            <div><span data-cicon="transfer"></span>One autonomous<br>closed-loop rollout<small>458 held-out instances</small></div>
+            <div><span data-cicon="chart_bar"></span>Offline grading<small>After each rollout</small></div>
+          </div>
+          <div class="firewall">
+            <strong><span data-cicon="shield"></span>Anti-Cheat Firewall</strong>
+            Blocks simulator depth, 3D poses, USD files, test rewards and retries.
+          </div>
+        </div>
+        <p class="flow-note" aria-live="polite" id="flow-note"></p>
       </div>
 
       <div class="card inspector">
@@ -106,18 +131,18 @@
 
       <div class="hardware-grid">
         <article class="card sensor-panel">
-          <h3><span data-icon="camera"></span>RGB-Only Agent Interface</h3>
+          <h3><span data-cicon="camera"></span>RGB-Only Agent Interface</h3>
           <div class="mv-mosaic">
             <button aria-label="Enlarge front view">
-              <img loading="lazy" src="assets/studio/mv_front.jpg?v=20261215c" alt="Front view of the bimanual tray carry">
+              <img loading="lazy" src="assets/studio/mv_front.jpg?v=20261215d" alt="Front view of the bimanual tray carry">
               <span>Front</span>
             </button>
             <button aria-label="Enlarge left wrist view">
-              <img loading="lazy" src="assets/studio/mv_left_wrist.jpg?v=20261215c" alt="Left wrist view of the bimanual tray carry">
+              <img loading="lazy" src="assets/studio/mv_left_wrist.jpg?v=20261215d" alt="Left wrist view of the bimanual tray carry">
               <span>Left wrist</span>
             </button>
             <button aria-label="Enlarge right wrist view">
-              <img loading="lazy" src="assets/studio/mv_right_wrist.jpg?v=20261215c" alt="Right wrist view of the bimanual tray carry">
+              <img loading="lazy" src="assets/studio/mv_right_wrist.jpg?v=20261215d" alt="Right wrist view of the bimanual tray carry">
               <span>Right wrist</span>
             </button>
           </div>
@@ -132,11 +157,11 @@
         </article>
         <div class="hardware-right">
           <article class="card robots-panel">
-            <h3><span data-icon="robot"></span>Four Physical Robot Morphologies</h3>
+            <h3><span data-cicon="robot_arm"></span>Four Physical Robot Morphologies</h3>
             <div id="arms"></div>
           </article>
           <article class="card isolation-panel">
-            <h3><span data-icon="shield"></span>OS-Level Anti-Cheat Isolation</h3>
+            <h3><span data-cicon="shield"></span>OS-Level Anti-Cheat Isolation</h3>
             <ul>
               <li><strong>Process separation.</strong> The agent can reach Isaac Sim only through the JSON-RPC tool interface.</li>
               <li><strong>Frozen workspace.</strong> Each rollout starts in a fresh sandbox with read-only access to the snapshot.</li>
@@ -151,22 +176,28 @@
       <div class="eyebrow">Transfer tests<span>02 / 05</span></div>
       <h2>Controlled Generalization</h2>
       <p class="lead">Compare a development scene with a held-out variant. Five tests change one factor at a time. The sixth changes all five together.</p>
-      <figure class="inline-fig" id="fig-slot-3"></figure>
 
       <div class="bench" id="bench">
-        <h3>6-Axis Generalization Bench</h3>
+        <div class="subhead">
+          <h3>6-Axis Generalization Bench</h3>
+          <div id="view-mode" role="group" aria-label="Comparison view"></div>
+        </div>
         <div id="bench-tasks" class="choices" role="group" aria-label="Reference task"></div>
         <div id="axes" class="rail" role="group" aria-label="Distribution shift"></div>
         <div class="stage">
           <figure id="baseline"></figure>
           <figure id="shift"></figure>
+          <div class="wipe" hidden>
+            <span class="divider" aria-hidden="true"><span data-icon="drag"></span></span>
+            <input id="curtain" type="range" min="0" max="100" step="0.1" value="50" aria-label="Reveal development baseline">
+          </div>
         </div>
         <div class="card diff">
           <div id="factors"></div>
           <div id="tier-pills" class="choices" role="group" aria-label="Instruction tier" hidden></div>
           <div class="prompt-compare">
-            <div><h4>Dev Reference Prompt</h4><blockquote id="dev-prompt"></blockquote></div>
-            <div><h4>Active Shift Prompt</h4><blockquote id="active-prompt" aria-live="polite"></blockquote></div>
+            <div><h4><span data-cicon="chat"></span>Dev Reference Prompt</h4><blockquote id="dev-prompt"></blockquote></div>
+            <div><h4><span data-cicon="chat"></span>Active Shift Prompt</h4><blockquote id="active-prompt" aria-live="polite"></blockquote></div>
           </div>
           <p id="change" aria-live="polite"></p>
         </div>
@@ -176,8 +207,25 @@
     <section class="wrap" id="scenes">
       <div class="eyebrow">Benchmark suite<span>03 / 05</span></div>
       <h2>Task Suite &amp; Indoor Scenes</h2>
-      <div class="rail" id="scale-figs" role="group" aria-label="Paper figure"></div>
-      <figure class="inline-fig" id="fig-slot-scale"></figure>
+      <div class="chart-grid">
+        <article class="card capabilities">
+          <h3><span data-cicon="target"></span>Manipulation Capability Wheel</h3>
+          <p>Select a domain or arm to filter the photos. Select the center to see all 30 families.</p>
+          <svg id="wheel" viewBox="-205 -205 410 410" role="group" aria-label="Filter task families by arm or domain"></svg>
+          <div id="arm-key"></div>
+        </article>
+        <article class="card distribution">
+          <h3><span data-cicon="chart_bar"></span>Splits &amp; Embodiments</h3>
+          <p>81 practice and 458 OOD instances. Select a held-out split to compare it with practice.</p>
+          <svg id="splits" viewBox="0 0 476 206" role="group" aria-label="Instance counts by split"></svg>
+          <div id="breakdown" aria-live="polite"></div>
+          <div class="morphology">
+            <h4>Robot morphology <b id="robot-share"></b></h4>
+            <svg id="robot-bar" viewBox="0 0 539 24" preserveAspectRatio="none" aria-label="Instances by robot" role="img"></svg>
+            <div id="robot-key"></div>
+          </div>
+        </article>
+      </div>
       <div class="rail" id="modes" role="group" aria-label="Explorer view"></div>
       <div id="rooms">
         <div class="room-heading" aria-live="polite">
@@ -193,6 +241,7 @@
           <div class="choices" id="task-arms" role="group" aria-label="Filter tasks by arm"></div>
           <label><span data-icon="sliders"></span><select id="task-domains" aria-label="Filter by manipulation domain"></select></label>
         </div>
+        <div id="filter-summary" hidden><span aria-live="polite"></span><button>Clear filters <span data-icon="close"></span></button></div>
         <div id="tasks" class="gallery" aria-live="polite"></div>
         <p id="no-tasks" hidden>No families match these filters. <button>Show all 30</button></p>
       </div>
@@ -250,7 +299,7 @@
   </main>
 
   <footer class="wrap">
-    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215c" width="30" height="30" alt="">RUA-Arena</a>
+    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215f" width="30" height="30" alt="">RUA-Arena</a>
     <a href="static/paper/RUA-Arena_ICML2027.pdf" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>

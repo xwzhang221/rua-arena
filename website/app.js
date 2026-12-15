@@ -5,6 +5,11 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
 const paths = {
+  edit: 'm8 7-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+  chart: 'M3 3v18h18M8 16v-4m5 4V5m5 11V9',
+  split: 'M3 4h7v16H3zM14 4h7v16h-7z',
+  wipe: 'M8 5H3v14h5M16 5h5v14h-5M12 2v20',
+  drag: 'm8 8-4 4 4 4m8-8 4 4-4 4',
   paper: 'M6 2h8l5 5v15H5V2h1Zm7 0v6h6M8 12h8m-8 4h6',
   out: 'M6 18 18 6M7 6h11v11',
   down: 'M12 4v16m-6-6 6 6 6-6',
@@ -37,7 +42,11 @@ const paths = {
 function icon(name) {
   return `<svg class="icon i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 }
+function cicon(name, size = 18) {
+  return `<img class="c-icon" src="assets/icons/${name}.svg" width="${size}" height="${size}" alt="" aria-hidden="true">`;
+}
 $$('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
+$$('[data-cicon]').forEach(el => el.innerHTML = cicon(el.dataset.cicon, 20));
 
 function control(name, label, action) {
   const button = document.createElement('button');
@@ -186,20 +195,7 @@ modal.onclose = () => {
   syncVideo();
 };
 
-// Render an integrated paper figure into its natural section
-const figures = Object.values(data.paperFigures);
-const figureSizes = [[3000,1356], [3000,1125], [3000,1303], [3376,1781], [3000,1022]];
-function mountFigure(selector, fig) {
-  const [width, height] = figureSizes[figures.indexOf(fig)];
-  const host = $(selector);
-  host.innerHTML = `<button aria-label="Enlarge ${fig.label}"><img width="${width}" height="${height}" src="${fig.src}" alt="${fig.label}" loading="lazy"></button>
-    <figcaption><b>${fig.num}</b><span>${fig.caption}</span></figcaption>`;
-  const open = () => showMedia(fig.label, fig.caption, fig.src);
-  host.querySelector('button').onclick = open;
-  host.querySelector('figcaption').append(control('zoom', 'Enlarge figure', open));
-}
-
-// Rollout selector and paper figures
+// Rollout selector
 $('#hero-tools').append(toggle, control('expand', 'Expand video', () => showMedia(clip.title, clip.caption)));
 function showReel(i) {
   clip = data.heroReel[i];
@@ -219,22 +215,33 @@ choices('#reel', data.heroReel.map((c, i) =>
 });
 showReel(0);
 
-figures.slice(0, 3).forEach((fig, i) => mountFigure('#fig-slot-' + (i + 1), fig));
-choices('#scale-figs', ['Fig 4 · Task Diversity &amp; Taxonomy', 'Fig 5 · Split Balance &amp; 8 Rooms'],
-  i => mountFigure('#fig-slot-scale', figures[i + 3]));
-mountFigure('#fig-slot-scale', data.paperFigures.fig4);
-
 // The selected stage and harness jointly determine the inspector readout.
+const connector = `<svg class="connector" aria-hidden="true" viewBox="0 0 48 12" preserveAspectRatio="none">
+  <path class="stream" d="M0 6H47"/><path d="m41 1 6 5-6 5"/></svg>`;
+$$('.route div + div, .seal').forEach(node => node.insertAdjacentHTML('afterbegin', connector));
+$('.seal').insertAdjacentHTML('beforeend', connector);
 const stages = $$('.pipeline button');
 let activeStage = stages[0];
 let harness = data.harnesses[0];
 function inspect() {
   stages.forEach(button => button.setAttribute('aria-pressed', button === activeStage));
   const stage = activeStage.id;
+  $('.pipeline').dataset.stage = stage;
+  $('#seal-name').textContent = harness.name;
+  $('#seal-artifact').textContent = harness.artifact;
+  const baseline = harness.id === 'zero_shot';
+  $('#transfer-access').textContent = baseline ? harness.artifact : 'Read-only';
+  $('#flow-note').innerHTML = {
+    practice: baseline ? 'The zero-shot baseline skips practice. Select an RSI harness to inspect its feedback loop.'
+      : `${harness.name} can use multiple trials on each development instance to refine its ${harness.artifact.toLowerCase()}.`,
+    freeze: baseline ? 'The zero-shot baseline has no artifact to seal or mount.'
+      : `The evaluator seals the ${harness.artifact.toLowerCase()} and mounts it read-only in a fresh workspace.`,
+    transfer: '<strong>Offline post-rollout grading</strong><span>OOD Macro SR</span><span>Overfit Gap</span><span>Retention</span><span>Δ<sub>RSI</sub></span>'
+  }[stage];
   const status = $('#active-stage');
   status.dataset.stage = stage;
   status.textContent = activeStage.querySelector('strong').textContent;
-  const freeze = harness.id === 'zero_shot'
+  const freeze = baseline
     ? 'The stateless control carries no artifacts into evaluation.'
     : 'The evaluator hashes this artifact and mounts it read-only for every held-out rollout.';
   const [label, behavior] = {
@@ -246,8 +253,12 @@ function inspect() {
     <div><dt>Frozen artifact</dt><dd>${harness.artifact}</dd></div>
     <div><dt>${label}</dt><dd>${behavior}</dd></div>`;
 }
+const harnessIcons = {
+  zero_shot: 'bot', rpent: 'notebook', enpire: 'python', aspire: 'puzzle',
+  embodiedevo: 'code', roborsi: 'route', seek: 'database'
+};
 stages.forEach(button => button.onclick = () => { activeStage = button; inspect(); });
-choices('#harnesses', data.harnesses.map(h => h.name), i => { harness = data.harnesses[i]; inspect(); });
+choices('#harnesses', data.harnesses.map(h => `${cicon(harnessIcons[h.id] || 'bot', 16)}${h.name}`), i => { harness = data.harnesses[i]; inspect(); });
 inspect();
 
 $$('.mv-mosaic button').forEach(button => {
@@ -262,19 +273,41 @@ $('#arms').innerHTML = data.embodiments.map(robot => `<div class="arm-item">
 // Compare the two camera-locked frames and the exact instructions independently.
 const axes = data.shiftAxes.slice(1);
 const factors = ['scene', 'object', 'task', 'instr', 'emb'];
-const symbols = ['scene', 'object', 'task', 'instr', 'robot', 'layers'];
+const shiftIcons = ['home', 'cube', 'sliders', 'chat', 'robot_arm', 'sparkles'];
 let demo = data.shiftDemos[0];
 let axis = axes[0];
 let tier = 1;
 
+const stageView = $('.stage');
+const curtain = $('#curtain');
+function moveCurtain() {
+  stageView.style.setProperty('--reveal', curtain.value + '%');
+  const shifted = Number((100 - curtain.valueAsNumber).toFixed(1));
+  curtain.setAttribute('aria-valuetext', `${curtain.value}% Dev Baseline, ${shifted}% ${axis.id}`);
+}
+curtain.oninput = moveCurtain;
+// Give the pointer near-pixel precision and the arrow keys a visible 1% step.
+curtain.onkeydown = event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  curtain.stepUp(event.key === 'ArrowRight' ? 10 : -10);
+  moveCurtain();
+};
+choices('#view-mode', [icon('split') + 'Split View', icon('wipe') + 'Curtain Wipe'], i => {
+  stageView.classList.toggle('wiping', i === 1);
+  $('.wipe').hidden = i === 0;
+  $$('.stage button').forEach(button => button.disabled = i === 1);
+});
+
 function renderStage(isDev) {
   const split = isDev ? data.shiftAxes[0] : axis;
-  const title = isDev ? 'Dev Reference' : split.id === 'Compositional' ? 'Compositional · 5-in-1' : split.id + ' Shift';
+  const title = isDev ? 'Dev Baseline' : split.id === 'Compositional' ? 'Compositional · 5-in-1' : split.id + ' Shift';
   const img = demo.images[split.id];
   const frame = $(isDev ? '#baseline' : '#shift');
   const label = `${demo.label} — ${title}`;
   frame.innerHTML = `<figcaption><strong>${title}</strong><span>${split.layouts} instances</span></figcaption>
     <button aria-label="Enlarge ${label}"><img alt="${label}" src="${img}">${icon('expand')}</button>`;
+  frame.querySelector('button').disabled = !$('.wipe').hidden;
   frame.querySelector('button').onclick = () => showMedia(label, demo.notes[split.id], img);
 }
 
@@ -289,9 +322,10 @@ function renderPrompts() {
 function updateShift() {
   $('.bench').style.setProperty('--tone', axis.color);
   renderStage(false);
+  moveCurtain();
   $('#factors').innerHTML = factors.map((key, i) => {
     const changed = axis.changed.includes(key);
-    return `<div class="${changed ? 'shifted' : ''}"><strong>${axes[i].id}</strong>
+    return `<div class="${changed ? 'shifted' : ''}"><strong>${cicon(shiftIcons[i], 15)}${axes[i].id}</strong>
       <span>${changed ? 'SHIFTED' : 'LOCKED'}</span></div>`;
   }).join('');
   renderPrompts();
@@ -306,7 +340,7 @@ choices('#bench-tasks', data.shiftDemos.map(task => task.label), i => {
   renderStage(true);
   updateShift();
 });
-choices('#axes', axes.map((a, i) => `${icon(symbols[i])}${a.id}`), i => {
+choices('#axes', axes.map((a, i) => `${cicon(shiftIcons[i], 16)}${a.id}`), i => {
   axis = axes[i];
   updateShift();
 });
@@ -330,7 +364,7 @@ function showRoom(index) {
 choices('#room-strip', data.rooms.map(r =>
   `<img loading="lazy" src="${r.img}" alt="${r.name}" title="${r.name}">`), showRoom);
 showRoom(0);
-choices('#modes', [`${icon('scene')}8 Indoor Environments`, `${icon('grid')}All 30 Task Families · 539 Instances`], i => {
+choices('#modes', [`${cicon('home', 16)}8 Indoor Environments`, `${cicon('grid', 16)}All 30 Task Families · 539 Instances`], i => {
   $('#catalog').hidden = i !== 1;
   $('#rooms').hidden = i !== 0;
 });
@@ -339,12 +373,17 @@ const domains = $('#task-domains');
 domains.add(new Option('All 6 Domains', ''));
 new Set(data.tasks.map(t => t.domain)).forEach(name => domains.add(new Option(name)));
 const groups = [null, 'single', 'dual'];
+const armNames = ['Single-Arm', 'Bimanual'];
 let taskArm = 0;
 
 function renderTasks() {
   const items = data.tasks.filter(t =>
     (!taskArm || t.arm === groups[taskArm]) && (!domains.value || t.domain === domains.value)
   );
+  const filters = [domains.value, armNames[taskArm - 1]].filter(Boolean);
+  $('#filter-summary').hidden = !filters.length;
+  const count = items.length === 1 ? '1 family' : items.length + ' families';
+  $('#filter-summary > span').textContent = `${filters.join(' · ')} — ${count} · ${total(items)} instances`;
   $('#no-tasks').hidden = items.length !== 0;
   const gallery = $('#tasks');
   gallery.innerHTML = items.map(t => `<button>
@@ -363,14 +402,179 @@ const markArm = choices('#task-arms', ['All 30', 'Single-Arm 15', 'Bimanual 15']
   renderTasks();
 });
 domains.onchange = renderTasks;
-$('#no-tasks button').onclick = () => {
-  domains.value = '';
-  taskArm = 0;
-  markArm(0);
+function filterGallery(domain = '', arm = 0) {
+  domains.value = domain;
+  taskArm = arm;
+  markArm(arm);
   renderTasks();
-  $('#task-arms button').focus();
-};
+  $('#modes button:last-child').click();
+  $('#modes button:last-child').focus({preventScroll: true});
+  $('#modes').scrollIntoView();
+}
+$('#filter-summary button').onclick = $('#no-tasks button').onclick = () => filterGallery();
 renderTasks();
+
+function total(items) {
+  return items.reduce((sum, item) => sum + item.layouts, 0);
+}
+
+// The two rings group the same families independently, by arm and by domain.
+const domainLabels = [
+  ['Articulated Mechanisms', 'Articulated'],
+  ['Compliant & Force Control', 'Compliant'],
+  ['Bimanual Transport', 'Transport'],
+  ['Semantic Sorting', 'Sorting'],
+  ['Spatial & Photo Align', 'Spatial Align'],
+  ['Detour & Occlusion', 'Detour & Occl.']
+];
+const arms = armNames.map((name, i) => ({
+  name, arm: i + 1, tasks: data.tasks.filter(t => t.arm === groups[i + 1])
+}));
+const capabilities = domainLabels.map(([domain, name]) => ({
+  name, domain, tasks: data.tasks.filter(t => t.domain === domain)
+}));
+const allTasks = {name: 'All domains', tasks: data.tasks};
+
+function interactiveMark(node, preview, activate, reset) {
+  node.onpointerenter = node.onfocus = preview;
+  node.onpointerleave = node.onblur = reset;
+  node.onclick = activate;
+  node.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      activate();
+    }
+  };
+}
+
+function polar(radius, angle) {
+  return [radius * Math.sin(angle), -radius * Math.cos(angle)];
+}
+function sector(inner, outer, start, end) {
+  return `M${polar(outer, start)} A${outer} ${outer} 0 0 1 ${polar(outer, end)}
+    L${polar(inner, end)} A${inner} ${inner} 0 0 0 ${polar(inner, start)} Z`;
+}
+
+const domainIcons = ['gear', 'wrench', 'box', 'grid', 'ruler', 'route'];
+function drawWheel() {
+  let angle = 0;
+  const outer = capabilities.map(({name, tasks}, i) => {
+    const start = angle;
+    angle += 2 * Math.PI * tasks.length / data.tasks.length;
+    const mid = (start + angle) / 2;
+    const [x, y] = polar(156, mid);
+    const isSpatial = name === 'Spatial Align';
+    const label = isSpatial
+      ? `<tspan x="${x}" dy="-3">Spatial</tspan><tspan x="${x}" dy="13">Align</tspan>`
+      : name;
+    const iconY = isSpatial ? y - 32 : y - 26;
+    const textY = isSpatial ? y + 1 : y + 4;
+    const countY = isSpatial ? y + 30 : y + 20;
+    return `<g class="slice domain" tabindex="0" role="button" style="--color:var(--domain-${i})">
+      <path d="${sector(116, 197, start, angle)}"/>
+      <image href="assets/icons/${domainIcons[i]}.svg" x="${x - 9}" y="${iconY}" width="18" height="18" style="pointer-events:none"/>
+      <text x="${x}" y="${textY}">${label}</text><text class="count" x="${x}" y="${countY}">${tasks.length}</text>
+    </g>`;
+  });
+  const inner = arms.map(({name, tasks}, i) => {
+    const start = (i - .5) * Math.PI;
+    const r = i ? 91 : 102;
+    return `<g class="slice arm" tabindex="0" role="button" style="--color:${i ? 'var(--clay)' : 'var(--accent)'}">
+      <path d="${sector(77, 116, start, start + Math.PI)}"/>
+      <defs><path id="arc-${i}" d="M-${r} 0 A${r} ${r} 0 0 ${1-i} ${r} 0"/></defs>
+      <text><textPath href="#arc-${i}" startOffset="50%">${name} · ${tasks.length} families</textPath></text>
+    </g>`;
+  });
+  $('#wheel').innerHTML = outer.join('') + inner.join('') + `
+    <g class="disk" role="button" tabindex="0"><circle r="76"/>
+      <image href="assets/icons/robot_arm.svg" x="-11" y="-61" width="22" height="22" style="pointer-events:none"/>
+      <text id="wheel-value"></text></g>`;
+  function read({name, tasks}) {
+    const single = tasks.filter(t => t.arm === 'single').length;
+    $('#wheel-value').innerHTML = `<tspan x="0" y="-26">${name}</tspan>
+      <tspan x="0" y="9" class="wheel-total">${total(tasks)}</tspan>
+      <tspan x="0" y="26">instances</tspan>
+      <tspan x="0" y="42">${tasks.length} families</tspan>
+      <tspan x="0" y="55" class="composition">${single} single · ${tasks.length - single} dual</tspan>`;
+  }
+  [...capabilities, ...arms, allTasks].forEach((item, i) => {
+    const node = $('#wheel').children[i];
+    node.setAttribute('aria-label', `Show ${item.domain || item.name}, ${item.tasks.length} families, ${total(item.tasks)} instances`);
+    node.setAttribute('aria-controls', 'catalog');
+    interactiveMark(node, () => read(item), () => filterGallery(item.domain, item.arm), () => read(allTasks));
+  });
+  read(allTasks);
+  $('#arm-key').innerHTML = arms.map(({name, tasks}) =>
+    `<span>${name} <b>${total(tasks)}</b></span>`).join('');
+}
+drawWheel();
+
+function showSplit(split) {
+  $('#breakdown').innerHTML = `<span>Single-Arm <b>${split.single}</b></span>
+    <span>Bimanual <b>${split.layouts - split.single}</b></span>
+    <strong>${split.id} · ${split.title}</strong>`;
+}
+function drawSplits() {
+  const labels = ['Dev', 'Scene', 'Object', 'Task', 'Instr.', 'Emb.', 'Comp.'];
+  const splitIcons = ['home', 'eye', 'cube', 'sliders', 'chat', 'robot_arm', 'sparkles'];
+  $('#splits').innerHTML = data.shiftAxes.map((split, i) => {
+    const top = 154 - split.layouts * 1.55;
+    const seam = 154 - split.single * 1.55;
+    return `<g transform="translate(${34 + i * 68} 0)" tabindex="0" role="button"
+        aria-label="${i ? 'Compare' : 'Inspect'} ${split.id}, ${split.single} single-arm, ${split.layouts - split.single} bimanual">
+      <rect class="hit" x="-32" width="64" height="206" rx="6"/>
+      <rect fill="var(--clay)" x="-19" y="${top}" width="38" height="${seam - top - 1}" rx="3"/>
+      <rect fill="var(--accent)" x="-19" y="${seam}" width="38" height="${154 - seam}" rx="2"/>
+      <text y="${top - 8}" class="count">${split.layouts}</text>
+      <text y="175">${labels[i]}</text>
+      <image href="assets/icons/${splitIcons[i]}.svg" x="-8" y="184" width="16" height="16" style="pointer-events:none"/>
+    </g>`;
+  }).join('');
+  $$('#splits g').forEach((node, i) => {
+    const preview = () => showSplit(data.shiftAxes[i]);
+    interactiveMark(node, preview, () => {
+      preview();
+      if (!i) return;
+      const button = $('#axes').children[i - 1];
+      button.click();
+      button.focus({preventScroll: true});
+      $('#generalization').scrollIntoView();
+    }, () => showSplit(data.shiftAxes[0]));
+  });
+  showSplit(data.shiftAxes[0]);
+}
+drawSplits();
+
+function drawRobots() {
+  const robots = data.embodiments;
+  const names = ['Franka', 'UR5e', 'Dual ARX X5', 'Dual I2RT YAM'];
+  const colors = ['var(--accent)', 'var(--cobalt)', 'var(--clay)', 'var(--plum)'];
+  let x = 0;
+  $('#robot-bar').innerHTML = robots.map(({layouts}, i) => {
+    const segment = `<rect x="${x}" width="${layouts}" height="24" fill="${colors[i]}"/>`;
+    x += layouts;
+    return segment;
+  }).join('');
+  $('#robot-key').innerHTML = robots.map(({layouts}, i) =>
+    `<button style="--color:${colors[i]}">${names[i]} <b>${layouts}</b></button>`).join('');
+  const bars = $$('#robot-bar rect');
+  const keys = $$('#robot-key button');
+  function highlight(index) {
+    const robot = robots[index];
+    $('#robot-share').textContent = robot ? `${names[index]} · ${(100 * robot.layouts / x).toFixed(1)}%` : '';
+    bars.forEach((bar, i) => {
+      bar.classList.toggle('muted', !!robot && index !== i);
+      keys[i].classList.toggle('highlight', index === i);
+    });
+  }
+  keys.forEach((key, i) => {
+    for (const item of [key, bars[i]]) {
+      item.onfocus = item.onpointerenter = item.onclick = () => highlight(i);
+      item.onblur = item.onpointerleave = () => highlight(-1);
+    }
+  });
+}
+drawRobots();
 
 // Comparison and pending scores
 $('#comparisons').innerHTML = data.comparisonRows.map(r => `<tr class="${r.ours ? 'ours' : ''}">

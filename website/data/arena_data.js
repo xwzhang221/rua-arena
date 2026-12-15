@@ -160,40 +160,6 @@ window.RUA_DATA = {
     }
   ],
 
-  // 5 Publication Figures — integrated directly into their corresponding sections in exact paper order
-  paperFigures: {
-    fig1: {
-      num: "Fig 1",
-      label: "Fig 1 · Practice, Freeze, Transfer",
-      src: "assets/figures/fig1_teaser.png?v=20261215c",
-      caption: "The tray task shows how a frozen harness faces new objects, settings, instructions, goals and robot arms."
-    },
-    fig2: {
-      num: "Fig 2",
-      label: "Fig 2 · Evaluation Protocol",
-      src: "assets/figures/fig2_protocol.png?v=20261215c",
-      caption: "The evaluator freezes each harness after practice on 81 instances and tests it on 458 held-out instances with the same RGB interface."
-    },
-    fig3: {
-      num: "Fig 3",
-      label: "Fig 3 · Controlled Shifts",
-      src: "assets/figures/fig3_shifts_gallery.png?v=20261215c",
-      caption: "Fixed camera views reveal what changes across three tasks, while the prompts show three ways to express the same goal."
-    },
-    fig4: {
-      num: "Fig 4",
-      label: "Fig 4 · Task Diversity & Taxonomy",
-      src: "assets/figures/fig4_taxonomy.png?v=20261215c",
-      caption: "Six domains span 15 single-arm and 15 bimanual task families, from sorting objects to carrying a loaded tray."
-    },
-    fig5: {
-      num: "Fig 5",
-      label: "Fig 5 · Split Balance & 8 Rooms",
-      src: "assets/figures/fig5_stats_rooms.png?v=20261215c",
-      caption: "The suite pairs 268 single-arm and 271 bimanual instances across one practice room and seven held-out rooms."
-    }
-  },
-
   // Side-by-Side Controlled Generalization Bench — 100% pure camera-locked 1280 × 720 stills + verbatim prompts.
   shiftDemos: [
     {
@@ -369,19 +335,19 @@ window.RUA_DATA = {
   ],
 
   shiftAxes: [
-    { id: "Dev", index: "00", badge: "Dev", title: "In-Distribution Baseline", layouts: 81, color: "#1E5647",
+    { id: "Dev", index: "00", badge: "Dev", title: "In-Distribution Baseline", layouts: 81, single: 40, color: "#1E5647",
       vars: { scene: "Parquet Study", object: "Dev Assets", task: "Dev Rule", instr: "Canonical", emb: "Dev Arm" }, changed: [] },
-    { id: "Scene", index: "01", badge: "Scene", title: "Held-Out Indoor Rooms", layouts: 74, color: "#2B5C82",
+    { id: "Scene", index: "01", badge: "Scene", title: "Held-Out Indoor Rooms", layouts: 74, single: 37, color: "#2B5C82",
       vars: { scene: "OOD Rooms", object: "Dev Assets", task: "Dev Rule", instr: "Canonical", emb: "Dev Arm" }, changed: ["scene"] },
-    { id: "Object", index: "02", badge: "Object", title: "Unseen 3D Geometry & Materials", layouts: 74, color: "#1E5647",
+    { id: "Object", index: "02", badge: "Object", title: "Unseen 3D Geometry & Materials", layouts: 74, single: 37, color: "#1E5647",
       vars: { scene: "Parquet Study", object: "Unseen 3D", task: "Dev Rule", instr: "Canonical", emb: "Dev Arm" }, changed: ["object"] },
-    { id: "Task", index: "03", badge: "Task", title: "Structural Goal & Rule Shift", layouts: 74, color: "#A85122",
+    { id: "Task", index: "03", badge: "Task", title: "Structural Goal & Rule Shift", layouts: 74, single: 37, color: "#A85122",
       vars: { scene: "Parquet Study", object: "Dev Assets", task: "Rule Shift", instr: "Shifted", emb: "Dev Arm" }, changed: ["task"] },
-    { id: "Instruction", index: "04", badge: "Instruction", title: "Held-Out Language Paraphrases", layouts: 81, color: "#6D4F85",
+    { id: "Instruction", index: "04", badge: "Instruction", title: "Held-Out Language Paraphrases", layouts: 81, single: 40, color: "#6D4F85",
       vars: { scene: "Parquet Study", object: "Dev Assets", task: "Dev Rule", instr: "Tiers I1–I3", emb: "Dev Arm" }, changed: ["instr"] },
-    { id: "Embodiment", index: "05", badge: "Embodiment", title: "Zero-Shot Cross-Embodiment Swap", layouts: 81, color: "#2B5C82",
+    { id: "Embodiment", index: "05", badge: "Embodiment", title: "Zero-Shot Cross-Embodiment Swap", layouts: 81, single: 40, color: "#2B5C82",
       vars: { scene: "Parquet Study", object: "Dev Assets", task: "Dev Rule", instr: "Canonical", emb: "UR5e / YAM" }, changed: ["emb"] },
-    { id: "Compositional", index: "06", badge: "Compositional", title: "All Five Shifts Simultaneously", layouts: 74, color: "#A63838",
+    { id: "Compositional", index: "06", badge: "Compositional", title: "All Five Shifts Simultaneously", layouts: 74, single: 37, color: "#A63838",
       vars: { scene: "SHIFTED", object: "SHIFTED", task: "SHIFTED", instr: "SHIFTED", emb: "SHIFTED" }, changed: ["scene", "object", "task", "instr", "emb"] }
   ],
 
