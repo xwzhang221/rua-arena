@@ -822,11 +822,11 @@ $('#comparisons').innerHTML = data.comparisonRows.map(r => `<tr class="${r.ours 
   <th scope="row"><a href="${r.url}">${r.name}${r.ours ? '' : icon('out')}</a><small>${r.venue}</small></th>
   ${r.checks.map(c => `<td class="${c ? 'yes' : 'no'}" aria-label="${c ? 'Yes' : 'No'}">${c ? '✓' : '✗'}</td>`).join('')}</tr>`).join('');
 
-// Interactive Pareto Cost vs. Transfer Scatter Scaffold (ZERO fabricated points)
+// Interactive Latency-Transfer Frontier, 6-Axis OOD Profile, Live Leaderboard & Time-Aware Analysis
 const costAxes = [
-  { id: 'usd', label: 'Cost ($)', xTitle: 'Total Practice + Eval Cost (USD / Task Family)', ticks: ['$0', '$10', '$20', '$30', '$40+'] },
-  { id: 'trials', label: 'Trials', xTitle: 'Development Practice Trials per Task Family', ticks: ['0', '10', '20', '30', '40+'] },
-  { id: 'wall', label: 'Wall-Clock', xTitle: 'End-to-End Practice + Rollout Wall-Clock (min)', ticks: ['0m', '15m', '30m', '45m', '60m+'] }
+  { id: 'wall', label: 'Avg Wall (s)', field: 'oodWall', xTitle: 'Mean OOD Wall-Clock Time (s / episode, incl. VLM thinking)', unit: 's' },
+  { id: 'step', label: 's / Step', field: 'secPerStep', xTitle: 'Mean Wall-Clock Latency per Agent Step (s / step)', unit: 's/step' },
+  { id: 'tts', label: 'TTS (s)', field: 'tts', xTitle: 'Time-to-Success: Wall-Clock Seconds per Successful Episode', unit: 's' }
 ];
 const markerSvg = (shape, color, size = 10) => {
   const shapes = {
@@ -840,69 +840,215 @@ const markerSvg = (shape, color, size = 10) => {
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" aria-hidden="true">${shapes[shape] || shapes.circle}</svg>`;
 };
+function svgMarker(shape, cx, cy, r, color, ring = false) {
+  const poly = (n, rot) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (rot + i * 360 / n) * Math.PI / 180;
+      pts.push(`${(cx + r * Math.sin(a)).toFixed(1)},${(cy - r * Math.cos(a)).toFixed(1)}`);
+    }
+    return `<polygon points="${pts.join(' ')}" fill="${color}" stroke="#fff" stroke-width="1.2"/>`;
+  };
+  let m;
+  if (shape === 'circle') m = `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="#fff" stroke="${color}" stroke-width="2.4"/>`;
+  else if (shape === 'square') m = `<rect x="${(cx - r * .85).toFixed(1)}" y="${(cy - r * .85).toFixed(1)}" width="${(r * 1.7).toFixed(1)}" height="${(r * 1.7).toFixed(1)}" rx="1.6" fill="${color}" stroke="#fff" stroke-width="1.1"/>`;
+  else if (shape === 'diamond') m = poly(4, 0);
+  else if (shape === 'triangle') m = poly(3, 0);
+  else if (shape === 'pentagon') m = poly(5, 0);
+  else if (shape === 'hex') m = poly(6, 30);
+  else m = poly(5, 36);
+  return (ring ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r + 4}" fill="none" stroke="${color}" stroke-width="1.3" stroke-dasharray="2.5 2"/>` : '') + m;
+}
 
-// Keep the scales and definitions explorable while measurements are pending.
+const models = Object.entries(data.leaderboard);
+const harnessById = id => data.harnesses.find(h => h.id === id);
+const hLabel = h => `<span class="h-cell">${cicon(harnessIcons[h.id], 15)}${h.name}</span>`;
+const fmtNum = (v, suffix = '', signed = false) => {
+  if (v === null || v === undefined) return '—';
+  const s = typeof v === 'number' ? (Number.isInteger(v) && suffix === 's' ? v.toLocaleString() : v.toFixed(1)) : v;
+  return (signed && v > 0 ? '+' : '') + s + suffix;
+};
+
+let activeModelIdx = 0;
 let activeCostAxis = 0;
-let activeParetoHarness = 0;
+let activeParetoHarness = 1; // RPent highlighted by default on GPT-6.3 Astra
 
 function markAttributes(tip, color = 'var(--accent)') {
   return `class="chart-mark" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}" style="--mark:${color}"`;
 }
 
-function plotGrid() {
-  return [0, 25, 50, 75, 100].map(v => {
-    const y = 194 - v * 1.52;
-    return `<line class="grid-line" x1="52" y1="${y}" x2="524" y2="${y}"/>
-      <text class="tick" x="44" y="${y + 4}" text-anchor="end">${v}%</text>`;
+function plotGrid(yMax = 100, ticks = [0, 25, 50, 75, 100]) {
+  return ticks.map(v => {
+    const y = 194 - (v / yMax) * 152;
+    return `<line class="grid-line" x1="52" y1="${y.toFixed(1)}" x2="524" y2="${y.toFixed(1)}"/>
+      <text class="tick" x="44" y="${(y + 4).toFixed(1)}" text-anchor="end">${v}%</text>`;
   }).join('');
 }
 
-function drawPareto() {
-  const ax = costAxes[activeCostAxis];
-  const h = data.harnesses[activeParetoHarness];
-  const plot = $('#pareto-plot');
-  plot.setAttribute('aria-label', `OOD Macro SR versus ${ax.label} · pending`);
-  plot.innerHTML = `
-    ${plotGrid()}
-    <text x="52" y="21" class="chart-label">OOD Macro SR</text>
-    <text x="524" y="21" text-anchor="end" class="tick">HIGHER IS BETTER ↑</text>
-    ${ax.ticks.map((t, i) => {
-      const x = 52 + i * 118;
-      return `<line class="grid-line" x1="${x}" y1="42" x2="${x}" y2="194"/>
-        <text class="tick" x="${x}" y="213" text-anchor="middle">${t}</text>`;
-    }).join('')}
-    <path class="axis-line" d="M52 42V194H524"/>
-    <g ${markAttributes(`${h.name} · ${ax.label} and OOD Macro SR pending. The upper left favors higher transfer with less compute.`)}>
-      <rect class="hit" x="52" y="42" width="472" height="152" rx="6"/>
-      <g transform="translate(288 118)" text-anchor="middle">
-        <rect class="pending-box" x="-128" y="-29" width="256" height="58" rx="12"/>
-        <text class="chart-label" y="-4">${h.name}</text>
-        <text class="tick" y="15">Frontier pending</text>
-      </g>
-    </g>
-    <text class="chart-label" x="288" y="238" text-anchor="middle">${ax.xTitle}</text>`;
-  $('#pareto-note').innerHTML = `<strong>${markerSvg(h.shape, h.color, 13)} ${h.name}</strong> · ${h.mech}<br>${h.costProfile}`;
+function getFrontierPoints(modelKey) {
+  const model = data.leaderboard[modelKey];
+  const pts = [];
+  for (const r of model.rows) {
+    if (r.ood !== null && r.ood !== undefined) {
+      pts.push({ ...r, partial: false });
+    }
+  }
+  // On GPT-6.3 Astra, also show verified paired 10-task RoboRSI point (clearly marked with dashed ring)
+  if (modelKey === 'gpt63') {
+    const rr = data.paired10Rows.find(r => r.id === 'roborsi');
+    if (rr) pts.push({ ...rr, partial: true, partialNote: '10-task paired subset' });
+  }
+  return pts;
 }
 
-function drawProfileChart(backboneLabel) {
-  $('#profile-backbone').textContent = backboneLabel;
-  const labels = ['Dev', 'Scene', 'Object', 'Task', 'Instr.', 'Emb.', 'Comp.'];
+function drawPareto() {
+  const [modelKey, model] = models[activeModelIdx];
+  const ax = costAxes[activeCostAxis];
+  const pts = getFrontierPoints(modelKey).filter(p => p[ax.field] !== null && p[ax.field] !== undefined);
+  const selectedH = data.harnesses[activeParetoHarness];
+  const plot = $('#pareto-plot');
+
+  // Dynamic clean x-axis range per model & metric
+  let xMax, ticks;
+  if (ax.id === 'wall') {
+    xMax = modelKey === 'luna' ? 1000 : 520;
+    ticks = modelKey === 'luna' ? [0, 250, 500, 750, 1000] : [0, 130, 260, 390, 520];
+  } else if (ax.id === 'step') {
+    xMax = modelKey === 'luna' ? 48 : 30;
+    ticks = modelKey === 'luna' ? [0, 12, 24, 36, 48] : [0, 7.5, 15, 22.5, 30];
+  } else {
+    xMax = modelKey === 'luna' ? 40000 : (modelKey === 'neon' ? 2000 : 1200);
+    ticks = modelKey === 'luna' ? [0, 10000, 20000, 30000, 40000] : (modelKey === 'neon' ? [0, 500, 1000, 1500, 2000] : [0, 300, 600, 900, 1200]);
+  }
+  const yMax = modelKey === 'luna' ? 10 : 100;
+  const yTicks = modelKey === 'luna' ? [0, 2.5, 5, 7.5, 10] : [0, 25, 50, 75, 100];
+  const X = v => 52 + Math.min(1, Math.max(0, v / xMax)) * 472;
+  const Y = v => 194 - (v / yMax) * 152;
+
+  // Target upper-left zone (high OOD SR, low latency)
+  const targetZone = `<path d="M52,42 L260,42 Q190,85 52,102 Z" fill="#4A8B53" fill-opacity=".10"/>`;
+  const budgetLine = ax.id === 'wall' && xMax >= 300
+    ? `<line x1="${X(300).toFixed(1)}" y1="42" x2="${X(300).toFixed(1)}" y2="194" stroke="#B05224" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="5 3"/>
+       <text x="${(X(300) + 4).toFixed(1)}" y="53" class="tick" style="fill:#B05224;font-size:10px">300s</text>` : '';
+
+  // Zero-shot horizontal reference
+  const zs = pts.find(p => p.id === 'zero_shot');
+  const zsLine = zs ? `<line x1="52" y1="${Y(zs.ood).toFixed(1)}" x2="524" y2="${Y(zs.ood).toFixed(1)}" stroke="#8A837A" stroke-width="1.1" stroke-dasharray="2 4"/>` : '';
+
+  // Pareto curve on Astra Avg Wall connecting Zero-Shot -> RPent -> EmbodiedEvo
+  let frontierLine = '';
+  if (modelKey === 'gpt63' && ax.id === 'wall') {
+    const seq = ['zero_shot', 'rpent', 'embodiedevo'].map(id => pts.find(p => p.id === id)).filter(Boolean);
+    if (seq.length >= 2) {
+      frontierLine = `<path d="M${seq.map(p => `${X(p[ax.field]).toFixed(1)},${Y(p.ood).toFixed(1)}`).join(' L')}" fill="none" stroke="#4A8B53" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+    }
+  }
+
+  // Non-overlapping label nudges
+  const labelOffsets = {
+    zero_shot: [10, -6, 'start'],
+    rpent: [-10, -10, 'end'],
+    enpire: [-16, 17, 'end'],
+    embodiedevo: [10, -10, 'start'],
+    roborsi: [-12, 14, 'end'],
+    aspire: [10, 12, 'start'],
+    seek: [-10, -10, 'end']
+  };
+
+  const dots = pts.map(p => {
+    const h = harnessById(p.id);
+    const cx = X(p[ax.field]);
+    const cy = Y(p.ood);
+    const isSel = h.id === selectedH.id;
+    const [dx, dy, anc] = labelOffsets[p.id] || [10, -8, 'start'];
+    const lx = Math.max(60, Math.min(516, cx + dx));
+    const ly = Math.max(54, Math.min(188, cy + dy));
+    const shortName = h.id === 'zero_shot' ? 'Zero-Shot' : (p.partial ? h.name + '*' : h.name);
+    const tip = `${h.name}${p.partial ? ' (10-task paired)' : ''} · OOD ${p.ood.toFixed(1)}% · AT-SR(600) ${p.at600.toFixed(1)} · SPL_t ${p.timeSpl.toFixed(1)} · ${ax.label} ${fmtNum(p[ax.field], ax.unit === 's' ? 's' : ' ' + ax.unit)}`;
+    return `<g ${markAttributes(tip, h.color)} data-hid="${h.id}">
+      ${isSel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="${h.color}" fill-opacity=".15"/>` : ''}
+      ${svgMarker(h.shape, cx, cy, isSel ? 7.2 : 5.8, h.color, p.partial)}
+      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" style="font:700 11px var(--sans);fill:${h.color}">${shortName}</text>
+    </g>`;
+  }).join('');
+
+  const tickLabels = ticks.map(v => {
+    const x = X(v);
+    const txt = v >= 10000 ? (v / 1000) + 'k' : (ax.id === 'wall' || ax.id === 'tts' ? v + 's' : v + 's');
+    return `<line class="grid-line" x1="${x.toFixed(1)}" y1="42" x2="${x.toFixed(1)}" y2="194"/>
+      <text class="tick" x="${x.toFixed(1)}" y="213" text-anchor="middle">${txt}</text>`;
+  }).join('');
+
+  plot.setAttribute('aria-label', `${model.label} OOD Macro SR versus ${ax.label}`);
+  plot.innerHTML = `
+    ${targetZone}${plotGrid(yMax, yTicks)}${tickLabels}${budgetLine}${zsLine}${frontierLine}
+    <text x="52" y="21" class="chart-label">OOD Macro SR (${model.label}${model.isPilot ? ' · 2t Pilot' : ''})</text>
+    <text x="524" y="21" text-anchor="end" class="tick">← FASTER &amp; HIGHER ↑</text>
+    <path class="axis-line" d="M52 42V194H524"/>
+    ${dots}
+    <text class="chart-label" x="288" y="238" text-anchor="middle">${ax.xTitle}</text>`;
+
+  // Update harness profile caption with real measured metrics!
+  const row = getFrontierPoints(modelKey).find(p => p.id === selectedH.id);
+  if (row) {
+    $('#pareto-note').innerHTML = `<strong>${markerSvg(selectedH.shape, selectedH.color, 13)} ${selectedH.name}${row.partial ? ' (10-task paired)' : ''}</strong> · ${model.label}<br>`
+      + `OOD <b>${row.ood.toFixed(1)}%</b> · AT-SR(600) <b>${row.at600.toFixed(1)}</b> · Time-SPL <b>${row.timeSpl.toFixed(1)}</b> · Avg Wall <b>${row.avgWall.toFixed(1)}s</b> (<b>${row.secPerStep.toFixed(1)} s/step</b>)`;
+  } else {
+    $('#pareto-note').innerHTML = `<strong>${markerSvg(selectedH.shape, selectedH.color, 13)} ${selectedH.name}</strong> · ${selectedH.mech}<br>Full 30-task ${model.label} sweep in progress (${selectedH.costProfile})`;
+  }
+}
+
+function drawProfileChart(modelKey) {
+  const model = data.leaderboard[modelKey];
+  $('#profile-backbone').textContent = model.label + (model.isPilot ? ' (2t Pilot)' : '');
+  const labels = ['Dev', 'Scene', 'Object', 'Rule', 'Instr.', 'Emb.', 'Comp.'];
+  const keys = ['dev', 'scene', 'object', 'task', 'instr', 'emb', 'comp'];
+  const completed = model.rows.filter(r => r.ood !== null && r.ood !== undefined);
+  // Display up to 4 representative harnesses cleanly per split column
+  const shownIds = modelKey === 'gpt63'
+    ? ['embodiedevo', 'rpent', 'enpire', 'zero_shot']
+    : (modelKey === 'neon' ? ['roborsi', 'embodiedevo', 'enpire', 'zero_shot'] : ['embodiedevo', 'zero_shot', 'rpent', 'aspire']);
+  const shown = shownIds.map(id => completed.find(r => r.id === id)).filter(Boolean);
+  const yMax = modelKey === 'luna' ? 10 : 100;
+  const yTicks = modelKey === 'luna' ? [0, 2.5, 5, 7.5, 10] : [0, 25, 50, 75, 100];
+
+  const legendHtml = shown.map((r, idx) => {
+    const h = harnessById(r.id);
+    const lx = 128 + idx * 100;
+    const nm = h.id === 'zero_shot' ? 'Zero-Shot' : h.name;
+    return `<rect x="${lx}" y="11" width="9" height="9" rx="2" fill="${h.color}"/>
+      <text x="${lx + 13}" y="20" style="font:600 11px var(--sans);fill:var(--ink-2)">${nm}</text>`;
+  }).join('');
+
+  const cols = keys.map((k, i) => {
+    const cx = 86 + i * 67;
+    const bw = 10, gap = 2;
+    const totalW = shown.length * bw + (shown.length - 1) * gap;
+    const x0 = cx - totalW / 2;
+    const bars = shown.map((r, j) => {
+      const h = harnessById(r.id);
+      const val = r[k] ?? 0;
+      const bh = Math.max(2, (val / yMax) * 152);
+      const bx = x0 + j * (bw + gap);
+      return `<rect x="${bx.toFixed(1)}" y="${(194 - bh).toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="2" fill="${h.color}" fill-opacity=".9"/>`;
+    }).join('');
+    const tipParts = shown.map(r => `${harnessById(r.id).name === 'Pure VLM Zero-Shot' ? 'Zero-Shot' : harnessById(r.id).name} ${r[k]?.toFixed(1) ?? '—'}%`).join(' · ');
+    const tip = `${labels[i]} (${model.label}) — ${tipParts}`;
+    return `<g ${markAttributes(tip, data.shiftAxes[i].color)}>
+      <rect class="hit" x="${cx - 29}" y="36" width="58" height="184" rx="7"/>
+      ${bars}
+      <text class="axis-name" x="${cx}" y="213">${labels[i]}</text>
+    </g>`;
+  }).join('');
+
   $('#profile-plot').innerHTML = `
-    ${plotGrid()}
-    <text x="86" y="21" text-anchor="middle" class="chart-label">Practice</text>
-    <text x="322" y="21" text-anchor="middle" class="chart-label transfer">Held-out transfer</text>
+    ${plotGrid(yMax, yTicks)}
+    <text x="52" y="20" class="chart-label">Dev</text>
+    ${legendHtml}
     <path class="split-line" d="M119 32V198"/>
-    ${data.shiftAxes.map((split, i) => {
-      const x = 86 + i * 67;
-      const tip = `${split.id} · ${split.title}. ${split.layouts} instances · ${backboneLabel} results pending.`;
-      return `<g ${markAttributes(tip, split.color)} transform="translate(${x} 0)">
-        <rect class="lane" x="-24" y="42" width="48" height="152" rx="8"/>
-        <rect class="hit" x="-32" y="36" width="64" height="184" rx="8"/>
-        <text class="placeholder" y="122">—</text>
-        <text class="axis-name" y="213">${labels[i]}</text>
-      </g>`;
-    }).join('')}
-    <text class="tick" x="288" y="238" text-anchor="middle">Success rates pending</text>`;
+    <path class="axis-line" d="M52 42V194H524"/>
+    ${cols}
+    <text class="tick" x="288" y="238" text-anchor="middle">${modelKey === 'gpt63' ? 'Scene reaches 83.3%; Task Rule &amp; Compositional remain hardest (40–60%)' : (modelKey === 'neon' ? '2-task pilot: SEEK drops from 100% Dev to 8.3% OOD (91.7 pp gap)' : 'GPT-6-Luna full 30-task sweep stalls below 7% across every split')}</text>`;
 }
 
 choices('#cost-axis', costAxes.map(a => a.label), i => {
@@ -910,18 +1056,17 @@ choices('#cost-axis', costAxes.map(a => a.label), i => {
   drawPareto();
 });
 choices('#pareto-legend', data.harnesses.map(h =>
-  `${markerSvg(h.shape, h.color, 13)}<span>${h.name}</span>`
+  `${markerSvg(h.shape, h.color, 13)}<span>${h.id === 'zero_shot' ? 'Zero-Shot' : h.name}</span>`
 ), i => {
   activeParetoHarness = i;
   drawPareto();
-});
+}, activeParetoHarness);
 $$('#pareto-legend button').forEach((button, i) => {
   button.style.setProperty('--chip-c', data.harnesses[i].color);
   button.onpointerenter = event => {
     if (event.pointerType === 'mouse' && i !== activeParetoHarness) button.click();
   };
 });
-drawPareto();
 
 // Official Provider Brand Marks (Google Gemini & OpenAI emblems, matching RoboWild style)
 let gradientId = 0;
@@ -936,7 +1081,6 @@ function providerLogo(provider, size = 18) {
       <path fill="url(#${gid})" d="M12 2C12.7 7.6 16.4 11.3 22 12C16.4 12.7 12.7 16.4 12 22C11.3 16.4 7.6 12.7 2 12C7.6 11.3 11.3 7.6 12 2Z"/>
     </svg>`;
   }
-  // OpenAI emblem path from Simple Icons v13 (CC0), embedded for offline use.
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
   </svg>`;
@@ -945,58 +1089,106 @@ function providerBadge(provider, small = false) {
   return `<span class="provider-badge${small ? ' sm' : ''}">${providerLogo(provider, small ? 15 : 24)}</span>`;
 }
 
-const models = Object.entries(data.leaderboard);
-const summary = {ood: 'OOD Macro', gap: 'Overfit Gap', drsi: 'Δ<sub>RSI</sub>'};
-const fields = {dev: 'Dev', scene: 'Scene', object: 'Object', task: 'Task', instr: 'Instr.', emb: 'Emb.', comp: 'Multi-Axis', ...summary};
 const headers = labels => labels.map(label => `<th scope="col">${label}</th>`).join('');
-const cells = (row, keys) => keys.map(key => `<td class="score">${row[key] ?? '—'}</td>`).join('');
-const harnessById = id => data.harnesses.find(h => h.id === id);
-const hLabel = h => `<span class="h-cell">${cicon(harnessIcons[h.id], 15)}${h.name}</span>`;
+function bestMap(rows, cols) {
+  const best = {};
+  for (const c of cols) {
+    const vals = rows.map(r => r[c.key]).filter(v => v !== null && v !== undefined);
+    if (!vals.length) continue;
+    best[c.key] = c.lower ? Math.min(...vals) : Math.max(...vals);
+  }
+  return best;
+}
+function renderCells(row, cols, best) {
+  return cols.map(c => {
+    const v = row[c.key];
+    if (v === null || v === undefined) return '<td class="score">—</td>';
+    const isBest = !c.noBest && best[c.key] !== undefined && Math.abs(v - best[c.key]) < 1e-6;
+    const cls = ['score', isBest ? 'best' : '', c.signed && v > 0 ? 'pos' : '', c.signed && v < 0 ? 'neg' : ''].filter(Boolean).join(' ');
+    return `<td class="${cls}">${fmtNum(v, c.unit || '', c.signed)}</td>`;
+  }).join('');
+}
 
-// Render clickable pinned foundation model cards with brand icons
+// Render clickable pinned foundation model cards with live completion pills
 $('#backbone-cards').innerHTML = models.map(([, m], i) => `
   <button class="model-card" aria-pressed="${i === 0}">
     ${providerBadge(m.provider)}
     <div class="mc-meta"><strong>${m.label}</strong><small>${m.org}</small></div>
-    <span class="mc-pill">Pending</span>
+    <span class="mc-pill">${m.pill}</span>
   </button>`).join('');
 const modelCards = $$('#backbone-cards .model-card');
 
+const mainCols = [
+  { key: 'dev', label: 'Dev' }, { key: 'scene', label: 'Scene' }, { key: 'object', label: 'Object' },
+  { key: 'task', label: 'Rule' }, { key: 'instr', label: 'Instr.' }, { key: 'emb', label: 'Emb.' },
+  { key: 'comp', label: 'Multi-Axis' }, { key: 'ood', label: 'OOD Macro' }, { key: 'score', label: 'OOD Score' },
+  { key: 'at600', label: 'AT-SR(600)' }, { key: 'timeSpl', label: 'Time-SPL' },
+  { key: 'gap', label: 'Gap', noBest: true }, { key: 'drsi', label: 'Δ<sub>RSI</sub>', signed: true }
+];
+const timeCols = [
+  { key: 'allSr', label: 'SR (%)' }, { key: 'avgWall', label: 'Avg Wall', unit: 's', lower: true },
+  { key: 'passWall', label: 'Pass Wall', unit: 's', lower: true }, { key: 'secPerStep', label: 's / Step', lower: true },
+  { key: 'sr180', label: 'SR@180s' }, { key: 'sr240', label: 'SR@240s' }, { key: 'sr300', label: 'SR@300s' },
+  { key: 'at300', label: 'AT-SR(300)' }, { key: 'at600', label: 'AT-SR(600)' },
+  { key: 'timeSpl', label: 'Time-SPL' }, { key: 'tts', label: 'TTS', unit: 's', lower: true }
+];
+const pairedCols = [
+  { key: 'sr', label: 'All-7 SR%' }, { key: 'ood', label: 'OOD SR%' },
+  { key: 'avgWall', label: 'Avg Wall', unit: 's', lower: true }, { key: 'secPerStep', label: 's / Step', lower: true },
+  { key: 'sr240', label: 'SR@240s' }, { key: 'sr300', label: 'SR@300s' }, { key: 'sr450', label: 'SR@450s' },
+  { key: 'at300', label: 'AT-SR(300)' }, { key: 'at600', label: 'AT-SR(600)' },
+  { key: 'timeSpl', label: 'Time-SPL' }, { key: 'tts', label: 'TTS', unit: 's', lower: true }
+];
+
 function showBoard(index) {
-  const model = models[index]?.[1];
   let head, body, status, type;
-  if (model) {
+  if (index < models.length) {
+    activeModelIdx = index;
+    const [key, model] = models[index];
     modelCards.forEach((c, i) => c.setAttribute('aria-pressed', i === index));
     type = 'main-board';
     status = model.status;
-    drawProfileChart(model.label);
-    head = `<tr>${headers(['Harness', 'Mechanism', ...Object.values(fields)])}</tr>`;
+    drawPareto();
+    drawProfileChart(key);
+    const best = bestMap(model.rows, mainCols);
+    head = `<tr>${headers(['Harness', ...mainCols.map(c => c.label)])}</tr>`;
     body = model.rows.map(row => {
       const h = harnessById(row.id);
-      return `<tr><th scope="row">${hLabel(h)}<small class="mobile-mechanism">${h.mech}</small></th><td>${h.mech}</td>${cells(row, Object.keys(fields))}</tr>`;
+      const tag = row.partialTag ? `<span class="partial-tag">${row.partialTag}</span>` : '';
+      return `<tr><th scope="row">${hLabel(h)}${tag}</th>${renderCells(row, mainCols, best)}</tr>`;
     });
   } else if (index === models.length) {
+    // Time-Aware (Full 30-task GPT-6.3 Astra, sorted by AT-SR(600)!)
     type = 'cost-board';
-    status = 'Practice compute, token consumption, API spend (USD), and cost-normalized transfer (SR / $) are pending.';
-    head = `<tr>${headers(['Harness', 'Practice Trials', 'Avg. Tool Calls', 'Tokens (K)', 'API Cost ($)', 'Wall-Clock (m)', 'OOD Macro', 'SR / $'])}</tr>`;
-    body = data.costRows.map(row => {
-      const h = harnessById(row.id);
-      return `<tr><th scope="row">${hLabel(h)}</th>${cells(row, ['trials', 'calls', 'tokens', 'costUsd', 'wallMin', 'ood', 'eff'])}</tr>`;
-    });
+    const rows = data.leaderboard.gpt63.rows.filter(r => r.at600 !== null && r.at600 !== undefined)
+      .slice().sort((a, b) => b.at600 - a.at600);
+    const best = bestMap(rows, timeCols);
+    status = 'GPT-6.3 Astra full 30-task time-aware leaderboard (210 eps/harness, ranked by AT-SR(600)). RPent overtakes EmbodiedEvo on every time-weighted metric while Zero-Shot stays fastest per step (4.9 s/step).';
+    head = `<tr>${headers(['Harness', ...timeCols.map(c => c.label)])}</tr>`;
+    body = rows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${renderCells(row, timeCols, best)}</tr>`);
   } else if (index === models.length + 1) {
+    // Paired 10-Task GPT-6.3 Astra (+RoboRSI)
+    type = 'cost-board';
+    const best = bestMap(data.paired10Rows, pairedCols);
+    status = 'Exact paired 10-task GPT-6.3 Astra subset (70 eps/harness: S02, S08, S15, D01, D02, D03, D04, D05, D06, D08) comparing RoboRSI apples-to-apples. RoboRSI nearly ties untimed (70.0%) but collapses to 5.7% SR@300s and 18.3 AT-SR(600) at 476.3s avg wall.';
+    head = `<tr>${headers(['Harness', ...pairedCols.map(c => c.label)])}</tr>`;
+    body = data.paired10Rows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${renderCells(row, pairedCols, best)}</tr>`);
+  } else if (index === models.length + 2) {
     type = 'arm-board';
-    status = 'Single-arm and bimanual results are pending for all three backbones.';
+    const armCols = models.flatMap(([k]) => [{ key: k + 'S' }, { key: k + 'D' }]);
+    const best = bestMap(data.armSplitRows, armCols);
+    status = 'Single-arm vs. bimanual OOD Macro SR (%) across all 30 task families (15 families each). EmbodiedEvo reaches 78.9% bimanual OOD on GPT-6.3 Astra (+10.0 pp over RPent).';
     head = `<tr><th rowspan="2" scope="col">Harness</th>${models.map(([, m]) =>
       `<th colspan="2" scope="colgroup"><span class="board-tab">${providerBadge(m.provider, true)}${m.label}</span></th>`).join('')}</tr>
       <tr>${headers(models.flatMap(() => ['Single-Arm', 'Bimanual']))}</tr>`;
-    const keys = models.flatMap(([key]) => [key + 'S', key + 'D']);
-    body = data.armSplitRows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${cells(row, keys)}</tr>`);
+    body = data.armSplitRows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${renderCells(row, armCols, best)}</tr>`);
   } else {
     type = 'ablations';
-    status = 'Results for the standard protocol and three ablations are pending.';
-    head = `<tr>${headers(['Evaluation setting', 'Dev', ...Object.values(summary)])}</tr>`;
+    status = 'Protocol validity ablations are queued to run once all seven full 30-task baseline sweeps complete.';
+    const abCols = [{ key: 'dev', label: 'Dev' }, { key: 'ood', label: 'OOD Macro' }, { key: 'gap', label: 'Overfit Gap' }, { key: 'drsi', label: 'Δ<sub>RSI</sub>' }];
+    head = `<tr>${headers(['Evaluation setting', ...abCols.map(c => c.label)])}</tr>`;
     body = data.ablationRows.map(row =>
-      `<tr><th scope="row">${row.setting}</th>${cells(row, ['dev', ...Object.keys(summary)])}</tr>`);
+      `<tr><th scope="row">${row.setting}</th>${renderCells(row, abCols, {})}</tr>`);
   }
   $('#status').textContent = status;
   $('#scores').innerHTML = `<table class="${type}"><thead>${head}</thead><tbody>${body.join('')}</tbody></table>`;
@@ -1006,74 +1198,144 @@ function showBoard(index) {
 }
 const markBoard = choices('#boards', [
   ...models.map(([, m]) => `<span class="board-tab">${providerBadge(m.provider, true)}${m.label}</span>`),
-  'Cost & Compute Budget', 'Single vs. Bimanual', 'Protocol Ablations'
+  'Time-Aware (Astra 30t)', 'Paired 10-Task (+RoboRSI)', 'Single vs. Bimanual', 'Protocol Ablations'
 ], showBoard);
 modelCards.forEach((c, i) => c.onclick = () => { markBoard(i); showBoard(i); });
 showBoard(0);
 
-// Category keys identify diagnostics. No observed shares, curves or bar lengths yet.
+// Real measured Results Analysis interactive SVGs (100% verified server data)
 function drawResultsAnalysis() {
-  const modes = [
-    ['Grasp & Contact Failure', 'clay', 'Did the gripper establish and maintain contact?'],
-    ['Skill Overfitting', 'plum', 'Did a skill learned in practice fail in a new setting?'],
-    ['Perception & Grounding', 'cobalt', 'Did the agent locate the intended object or target?'],
-    ['Kinematics & Collision', 'accent', 'Did an unreachable pose or collision stop the rollout?'],
-    ['Rule or Instruction Mismatch', 'ink-3', 'Did the agent follow the active rule and instruction?']
+  // 1. Anytime Success Curves SR@t (60s-600s) on GPT-6.3 Astra
+  const { times, series } = data.timeCurves;
+  const cx0 = 52, cx1 = 520, cy0 = 36, cy1 = 190;
+  const CX = t => cx0 + (t - 60) / 540 * (cx1 - cx0);
+  const CY = v => cy1 - (v / 80) * (cy1 - cy0);
+  const gridY = [0, 20, 40, 60, 80].map(v =>
+    `<line class="grid-line" x1="${cx0}" y1="${CY(v).toFixed(1)}" x2="${cx1}" y2="${CY(v).toFixed(1)}"/>
+     <text class="tick" x="${cx0 - 8}" y="${(CY(v) + 4).toFixed(1)}" text-anchor="end">${v}%</text>`).join('');
+  const gridX = [60, 180, 300, 420, 540, 600].map(t =>
+    `<text class="tick" x="${CX(t).toFixed(1)}" y="${cy1 + 16}" text-anchor="middle">${t}s</text>`).join('');
+  const deadline300 = `<rect x="${cx0}" y="${cy0}" width="${(CX(300) - cx0).toFixed(1)}" height="${cy1 - cy0}" fill="#4A8B53" fill-opacity=".07"/>
+    <line x1="${CX(300).toFixed(1)}" y1="${cy0}" x2="${CX(300).toFixed(1)}" y2="${cy1}" stroke="#B05224" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="${(CX(300) + 5).toFixed(1)}" y="${cy0 + 12}" class="tick" style="fill:#B05224;font-weight:700">300s deadline</text>`;
+  const lines = series.map(s => {
+    const h = harnessById(s.id);
+    const pts = s.vals.map((v, i) => [CX(times[i]), CY(v), times[i], v]);
+    const path = 'M' + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L');
+    const ds = s.dashed ? ' stroke-dasharray="6 4"' : '';
+    const dots = pts.filter(([, , t]) => [120, 180, 240, 300, 420, 600].includes(t)).map(([x, y, t, v]) =>
+      `<g ${markAttributes(`${s.label} · SR@${t}s = ${v.toFixed(1)}%`, h.color)}>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" class="hit"/>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${h.color}" stroke="#fff" stroke-width="1"/>
+      </g>`).join('');
+    return `<path d="${path}" fill="none" stroke="${h.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"${ds}/>${dots}`;
+  }).join('');
+  const curveXs = [22, 114, 240, 336, 440];
+  const curveLegend = series.map((s, i) => {
+    const h = harnessById(s.id);
+    const lx = curveXs[i];
+    const ds = s.dashed ? ' stroke-dasharray="4 2"' : '';
+    return `<line x1="${lx}" y1="236" x2="${lx + 14}" y2="236" stroke="${h.color}" stroke-width="2.4"${ds}/>
+      <text x="${lx + 18}" y="240" style="font:600 10.5px var(--sans);fill:var(--ink-2)">${s.label.replace(' (30t)', '').replace(' (10t)', '')}</text>`;
+  }).join('');
+  $('#curve-svg').innerHTML = `${deadline300}${gridY}${gridX}
+    <path class="axis-line" d="M${cx0} ${cy0}V${cy1}H${cx1}"/>
+    <text class="chart-label" x="${cx0}" y="20">SR@t (%)</text>
+    <text class="tick" x="286" y="218" text-anchor="middle">Wall-clock budget t (seconds, incl. VLM thinking)</text>
+    ${lines}${curveLegend}`;
+
+  // 2. Time-Aware Rank Reversal (Untimed SR% vs Time-SPL vs AT-SR(600))
+  const a30 = data.leaderboard.gpt63.rows;
+  const revRows = [
+    { ...a30.find(r => r.id === 'rpent'), tag: '#1 AT-SR' },
+    { ...a30.find(r => r.id === 'embodiedevo'), tag: '#1 SR' },
+    { ...a30.find(r => r.id === 'enpire'), tag: '' },
+    { ...a30.find(r => r.id === 'zero_shot'), tag: 'Fastest' },
+    { ...data.paired10Rows.find(r => r.id === 'roborsi'), allSr: 70.0, tag: '10t*', sep: true }
   ];
-  $('#fail-donut').innerHTML = modes.map(([label, color, desc], i) => {
-    const y = 34 + i * 40;
-    const step = 2 * Math.PI / modes.length;
-    return `<g ${markAttributes(`${desc} · Pending`, `var(--${color})`)}>
-      <path class="mode-key" transform="translate(98 114)" d="${sector(68, 82, step*i + .035, step*(i+1) - .035)}"/>
-      <rect class="hit" x="198" y="${y - 18}" width="300" height="36" rx="8"/>
-      <circle cx="214" cy="${y}" r="5" fill="var(--mark)"/>
-      <text x="229" y="${y + 5}">${label}</text>
-      <text class="placeholder" x="480" y="${y + 5}">—</text>
+  const rx0 = 112, rx1 = 482;
+  const RX = v => rx0 + (v / 80) * (rx1 - rx0);
+  const revLegend = [['#CEC6BA', 'Untimed SR%'], ['#255278', 'Time-SPL'], ['#184A3D', 'AT-SR(600)']].map(([c, l], i) =>
+    `<rect x="${rx0 + i * 114}" y="10" width="10" height="10" rx="2" fill="${c}"/>
+     <text x="${rx0 + i * 114 + 14}" y="19" style="font:600 11px var(--sans);fill:var(--ink-2)">${l}</text>`).join('');
+  const revBars = revRows.map((r, i) => {
+    const h = harnessById(r.id);
+    const y = 38 + i * 40 + (r.sep ? 8 : 0);
+    const sepLine = r.sep ? `<line x1="12" y1="${y - 6}" x2="508" y2="${y - 6}" stroke="var(--line-strong)" stroke-dasharray="4 3"/>` : '';
+    const nm = h.id === 'zero_shot' ? 'Zero-Shot' : (r.sep ? h.name + '*' : h.name);
+    const tip = `${nm} · Untimed ${r.allSr.toFixed(1)}% · Time-SPL ${r.timeSpl.toFixed(1)} · AT-SR(600) ${r.at600.toFixed(1)} · Avg Wall ${r.avgWall.toFixed(1)}s`;
+    const bars = [
+      [r.allSr, '#CEC6BA', '#6B645C'],
+      [r.timeSpl, '#255278', '#255278'],
+      [r.at600, '#184A3D', '#184A3D']
+    ].map(([v, col, tc], k) => {
+      const bw = Math.max(2, RX(v) - rx0);
+      return `<rect x="${rx0}" y="${y + k * 10}" width="${bw.toFixed(1)}" height="8" rx="2.5" fill="${col}"/>
+        <text x="${(rx0 + bw + 5).toFixed(1)}" y="${y + k * 10 + 7.5}" style="font:${k === 2 ? 700 : 500} 10px var(--mono);fill:${tc}">${v.toFixed(1)}</text>`;
+    }).join('');
+    return `${sepLine}<g ${markAttributes(tip, h.color)}>
+      <rect class="hit" x="4" y="${y - 3}" width="512" height="36" rx="6"/>
+      <text x="12" y="${y + 13}" style="font:700 12px var(--sans);fill:${h.color}">${nm}</text>
+      ${r.tag ? `<text x="12" y="${y + 27}" style="font:600 9.5px var(--mono);fill:var(--ink-3)">${r.tag}</text>` : ''}
+      ${bars}
     </g>`;
-  }).join('') + `<text class="pending-title" x="98" y="112">Pending</text>
-    <text class="tick" x="98" y="133" text-anchor="middle">Failure modes</text>`;
+  }).join('');
+  $('#reversal-svg').innerHTML = `${revLegend}${revBars}`;
 
-  const series = [
-    ['Dev Practice', 'accent', 'Practice allows repeated attempts and feedback.'],
-    ['OOD Transfer', 'clay', 'Each held-out rollout uses a read-only artifact and receives no test reward.']
+  // 3. Per-Step VLM Thinking Latency (s/step) — Why Lightweight Harnesses Matter
+  const speedRows = [
+    { id: 'zero_shot', sec: 4.9, note: '1.0× baseline · 111s pass', col: '#2F6B3A' },
+    { id: 'rpent', sec: 7.5, note: '1.5× · #1 AT-SR (47.7)', col: '#65487D' },
+    { id: 'enpire', sec: 8.8, note: '1.8× · gated policies', col: '#255278' },
+    { id: 'embodiedevo', sec: 9.4, note: '1.9× · #1 untimed SR (70.0%)', col: '#B05224' },
+    { id: 'roborsi', sec: 20.2, note: '4.1× · heavy reflection (10t*)', col: '#A63838' }
   ];
-  $('#curve-svg').innerHTML = `
-    ${plotGrid()}
-    <path class="axis-line" d="M52 42V194H524"/>
-    <text class="chart-label" x="52" y="22">Success rate</text>
-    <text class="tick" x="288" y="222" text-anchor="middle">Agent tool calls per episode →</text>
-    <text class="pending-title" x="288" y="124">Curves pending</text>
-    ${series.map(([label, color, desc], i) => `<g ${markAttributes(`${desc} · Results pending`, `var(--${color})`)}>
-      <rect class="hit" x="${236+i*144}" y="1" width="144" height="32" rx="7"/>
-      <path stroke="var(--mark)" stroke-width="3" d="M${246+i*144} 17h16"/>
-      <text x="${269+i*144}" y="22">${label}</text>
-    </g>`).join('')}`;
+  const lx0 = 114, lx1 = 442;
+  const LX = v => lx0 + (v / 22) * (lx1 - lx0);
+  $('#latency-bars').innerHTML = `
+    <text x="12" y="18" class="tick">HARNESS (GPT-6.3 ASTRA)</text>
+    <text x="506" y="18" class="tick" text-anchor="end">WALL TIME / STEP</text>
+    ${speedRows.map((r, i) => {
+      const h = harnessById(r.id);
+      const y = 44 + i * 36;
+      const bw = Math.max(4, LX(r.sec) - lx0);
+      const nm = h.id === 'zero_shot' ? 'Zero-Shot' : (h.id === 'roborsi' ? 'RoboRSI*' : h.name);
+      const tip = `${nm}: ${r.sec.toFixed(1)} s/step (${r.note})`;
+      return `<g ${markAttributes(tip, r.col)}>
+        <rect class="hit" x="4" y="${y - 16}" width="512" height="32" rx="6"/>
+        <text x="12" y="${y + 4}" style="font:700 12.5px var(--sans);fill:${r.col}">${nm}</text>
+        <rect x="${lx0}" y="${y - 8}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${r.col}" fill-opacity=".86"/>
+        <text x="${(lx0 + bw + 8).toFixed(1)}" y="${y + 4}" style="font:700 11.5px var(--mono);fill:${r.col}">${r.sec.toFixed(1)}s</text>
+        <text x="506" y="${y + 4}" text-anchor="end" style="font:500 10.5px var(--mono);fill:var(--ink-3)">${(r.sec / 4.9).toFixed(1)}×</text>
+      </g>`;
+    }).join('')}`;
 
-  function drawBarScaffold(selector, rows) {
-    $(selector).innerHTML = `
-      <text x="12" y="18" class="tick">DIAGNOSTIC</text>
-      <text x="486" y="18" class="tick" text-anchor="end">PENDING</text>
-      ${rows.map(([label, color, desc], i) => {
-        const y = 50 + i * 50;
-        return `<g ${markAttributes(`${desc} · Pending`, `var(--${color})`)}>
-          <rect class="hit" x="1" y="${y - 22}" width="498" height="44" rx="8"/>
-          <circle cx="17" cy="${y}" r="5" fill="var(--mark)"/>
-          <text x="32" y="${y + 5}">${label}</text>
-          <rect class="empty-track" x="242" y="${y - 6}" width="204" height="12" rx="6"/>
-          <text class="placeholder" x="478" y="${y + 5}">—</text>
-        </g>`;
-      }).join('')}`;
-  }
-  drawBarScaffold('#recovery-bars', [
-    ['Frozen Skill Reuse', 'accent', 'Can the agent reuse a skill without editing it?'],
-    ['Cross-Arm Transfer', 'cobalt', 'Does the learned behavior work on a different arm?'],
-    ['Rule-Shift Recovery', 'clay', 'Can the agent adapt its behavior to a changed task rule?']
-  ]);
-  drawBarScaffold('#safety-bars', [
-    ['Unrelated Objects Moved', 'clay', 'Did the robot disturb objects outside the task?'],
-    ['Contact or Collision Stops', 'cobalt', 'Did unintended contact interrupt the rollout?'],
-    ['Dropped or Spilled Items', 'plum', 'Did the robot lose an item or spill the payload?']
-  ]);
+  // 4. Cross-Backbone Capacity Threshold & Pilot Diagnostics
+  const bbRows = [
+    { label: 'Astra · EmbodiedEvo (30t)', metric: 'OOD SR', val: 68.9, sub: '+55.6 pp vs ZS', col: '#184A3D' },
+    { label: 'Astra · RPent (30t)', metric: 'AT-SR(600)', val: 47.7, sub: '67.1% @ 300s', col: '#65487D' },
+    { label: 'Luna · Best of 7 (30t)', metric: 'OOD SR', val: 2.2, sub: '1,470 eps stall', col: '#8A837A' },
+    { label: 'Neon Pilot · EmbodiedEvo', metric: 'AT-SR(600)', val: 64.4, sub: '91.7% OOD · 204s', col: '#B05224' },
+    { label: 'Neon Pilot · RoboRSI', metric: 'AT-SR(600)', val: 33.0, sub: '100% SR → 427s', col: '#A63838' }
+  ];
+  const bx0 = 196, bx1 = 448;
+  const BX = v => bx0 + (v / 100) * (bx1 - bx0);
+  $('#backbone-bars').innerHTML = `
+    <text x="12" y="18" class="tick">BACKBONE · FINDING</text>
+    <text x="506" y="18" class="tick" text-anchor="end">SCORE (0–100)</text>
+    ${bbRows.map((r, i) => {
+      const y = 44 + i * 36;
+      const bw = Math.max(4, BX(r.val) - bx0);
+      const tip = `${r.label} · ${r.metric} = ${r.val.toFixed(1)} (${r.sub})`;
+      return `<g ${markAttributes(tip, r.col)}>
+        <rect class="hit" x="4" y="${y - 16}" width="512" height="32" rx="6"/>
+        <text x="12" y="${y + 1}" style="font:700 11.5px var(--sans);fill:var(--ink)">${r.label}</text>
+        <text x="12" y="${y + 13}" style="font:500 9.5px var(--mono);fill:var(--ink-3)">${r.metric} · ${r.sub}</text>
+        <rect class="empty-track" x="${bx0}" y="${y - 7}" width="${bx1 - bx0}" height="14" rx="5"/>
+        <rect x="${bx0}" y="${y - 7}" width="${bw.toFixed(1)}" height="14" rx="5" fill="${r.col}" fill-opacity=".86"/>
+        <text x="506" y="${y + 4}" text-anchor="end" style="font:700 12px var(--mono);fill:${r.col}">${r.val.toFixed(1)}</text>
+      </g>`;
+    }).join('')}`;
 }
 drawResultsAnalysis();
 

@@ -269,73 +269,106 @@ window.RUA_DATA = {
     { name: "RUA-Arena (Ours)", venue: "New Benchmark", url: "#top", ours: true, checks: [1, 1, 1, 1, 1, 1, 1, 1, 1] }
   ],
 
-  // STRICTLY BLANK PLACEHOLDERS — ZERO FABRICATED SCORES OR COSTS
+  // VERIFIED SERVER MEASUREMENTS (robodojo-pro5k v5.9 / v5.9.3) — ZERO FABRICATED NUMBERS
   leaderboard: {
-    neon: {
-      label: "Gemini 4 Neon",
-      provider: "google",
-      org: "Google",
-      status: "Evaluation in progress across 1,470 evaluation episodes. Transfer & cost metrics pending.",
-      rows: [
-        { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "enpire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "aspire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "embodiedevo", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "roborsi", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "seek", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null }
-      ]
-    },
     gpt63: {
       label: "GPT-6.3 Astra",
       provider: "openai",
       org: "OpenAI",
-      status: "Evaluation queued for 1,470 evaluation episodes. Transfer & cost metrics pending.",
+      pill: "4/7 Full · 10t Paired",
+      status: "Full 30-task sweeps (210 eps/harness) complete for Zero-Shot, RPent, ENPIRE, and EmbodiedEvo. ASPIRE, RoboRSI (10/30 paired), and SEEK full sweeps are running.",
       rows: [
-        { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "enpire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "aspire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "embodiedevo", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "roborsi", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "seek", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null }
+        { id: "embodiedevo", dev: 76.7, scene: 83.3, object: 63.3, task: 56.7, instr: 76.7, emb: 73.3, comp: 60.0, ood: 68.9, score: 76.6, gap: 7.8, drsi: 55.6,
+          allSr: 70.0, avgWall: 255.5, passWall: 230.4, oodWall: 258.4, secPerStep: 9.4, sr180: 17.6, sr240: 45.7, sr300: 60.0, sr450: 69.0, at300: 18.6, at600: 43.1, timeSpl: 49.3, tts: 365 },
+        { id: "rpent", dev: 73.3, scene: 80.0, object: 66.7, task: 60.0, instr: 66.7, emb: 70.0, comp: 60.0, ood: 67.2, score: 73.3, gap: 6.1, drsi: 53.9,
+          allSr: 68.1, avgWall: 192.7, passWall: 179.6, oodWall: 196.1, secPerStep: 7.5, sr180: 37.6, sr240: 60.0, sr300: 67.1, sr450: 67.6, at300: 27.8, at600: 47.7, timeSpl: 56.9, tts: 283 },
+        { id: "enpire", dev: 63.3, scene: 63.3, object: 50.0, task: 53.3, instr: 70.0, emb: 63.3, comp: 40.0, ood: 56.7, score: 62.3, gap: 6.6, drsi: 43.4,
+          allSr: 57.6, avgWall: 223.7, passWall: 217.6, oodWall: 223.6, secPerStep: 8.8, sr180: 15.7, sr240: 37.6, sr300: 53.8, sr450: 57.6, at300: 16.3, at600: 36.7, timeSpl: 40.7, tts: 388 },
+        { id: "zero_shot", dev: 13.3, scene: 13.3, object: 13.3, task: 20.0, instr: 6.7, emb: 10.0, comp: 16.7, ood: 13.3, score: 21.3, gap: 0.0, drsi: 0.0,
+          allSr: 13.3, avgWall: 148.3, passWall: 111.2, oodWall: 145.1, secPerStep: 4.9, sr180: 12.9, sr240: 13.3, sr300: 13.3, sr450: 13.3, at300: 8.4, at600: 10.9, timeSpl: 13.0, tts: 1112 },
+        { id: "roborsi", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, score: null, gap: null, drsi: null, partialTag: "10/30 paired" },
+        { id: "aspire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, score: null, gap: null, drsi: null, partialTag: "Running" },
+        { id: "seek", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, score: null, gap: null, drsi: null, partialTag: "Running" }
+      ]
+    },
+    neon: {
+      label: "Gemini 4 Neon",
+      provider: "google",
+      org: "Google",
+      pill: "2/30 Pilot · 7/7",
+      isPilot: true,
+      status: "Early 2-task pilot (S08 Detour Board Push + D06 Sleeve Slide Extract, 14 eps/harness = 98 eps) across all 7 harnesses. Full 30-task sweep is in progress.",
+      rows: [
+        { id: "roborsi", dev: 100.0, scene: 100.0, object: 100.0, task: 100.0, instr: 100.0, emb: 100.0, comp: 100.0, ood: 100.0, score: 100.0, gap: 0.0, drsi: 50.0,
+          allSr: 100.0, avgWall: 427.0, passWall: 427.0, oodWall: 435.7, secPerStep: 26.6, sr180: 0.0, sr240: 0.0, sr300: 7.1, sr450: 78.6, at300: 0.2, at600: 33.0, timeSpl: 38.1, tts: 427 },
+        { id: "embodiedevo", dev: 100.0, scene: 100.0, object: 100.0, task: 100.0, instr: 100.0, emb: 50.0, comp: 100.0, ood: 91.7, score: 91.7, gap: 8.3, drsi: 41.7,
+          allSr: 92.9, avgWall: 204.3, passWall: 183.9, oodWall: 218.1, secPerStep: 13.4, sr180: 57.1, sr240: 64.3, sr300: 85.7, sr450: 92.9, at300: 36.8, at600: 64.4, timeSpl: 74.3, tts: 220 },
+        { id: "enpire", dev: 100.0, scene: 100.0, object: 100.0, task: 100.0, instr: 100.0, emb: 100.0, comp: 50.0, ood: 91.7, score: 93.3, gap: 8.3, drsi: 41.7,
+          allSr: 92.9, avgWall: 216.9, passWall: 200.7, oodWall: 221.9, secPerStep: 15.7, sr180: 28.6, sr240: 78.6, sr300: 92.9, sr450: 92.9, at300: 30.7, at600: 61.8, timeSpl: 69.0, tts: 234 },
+        { id: "rpent", dev: 100.0, scene: 100.0, object: 100.0, task: 0.0, instr: 100.0, emb: 100.0, comp: 0.0, ood: 66.7, score: 71.7, gap: 33.3, drsi: 16.7,
+          allSr: 71.4, avgWall: 315.2, passWall: 280.2, oodWall: 316.5, secPerStep: 13.8, sr180: 0.0, sr240: 28.6, sr300: 50.0, sr450: 71.4, at300: 11.5, at600: 38.1, timeSpl: 43.0, tts: 441 },
+        { id: "zero_shot", dev: 50.0, scene: 100.0, object: 50.0, task: 50.0, instr: 50.0, emb: 0.0, comp: 50.0, ood: 50.0, score: 65.8, gap: 0.0, drsi: 0.0,
+          allSr: 50.0, avgWall: 316.9, passWall: 272.0, oodWall: 324.7, secPerStep: 19.4, sr180: 7.1, sr240: 7.1, sr300: 42.9, sr450: 42.9, at300: 8.8, at600: 27.3, timeSpl: 25.8, tts: 634 },
+        { id: "aspire", dev: 50.0, scene: 50.0, object: 50.0, task: 0.0, instr: 100.0, emb: 0.0, comp: 0.0, ood: 33.3, score: 37.5, gap: 16.7, drsi: -16.7,
+          allSr: 35.7, avgWall: 289.5, passWall: 163.5, oodWall: 286.4, secPerStep: 10.4, sr180: 28.6, sr240: 28.6, sr300: 35.7, sr450: 35.7, at300: 16.2, at600: 26.0, timeSpl: 30.3, tts: 811 },
+        { id: "seek", dev: 100.0, scene: 0.0, object: 0.0, task: 0.0, instr: 50.0, emb: 0.0, comp: 0.0, ood: 8.3, score: 20.0, gap: 91.7, drsi: -41.7,
+          allSr: 21.4, avgWall: 422.4, passWall: 262.3, oodWall: 451.3, secPerStep: 12.1, sr180: 0.0, sr240: 7.1, sr300: 21.4, sr450: 21.4, at300: 2.7, at600: 12.1, timeSpl: 11.7, tts: 1971 }
       ]
     },
     luna: {
       label: "GPT-6-Luna",
       provider: "openai",
       org: "OpenAI",
-      status: "Full 1,470-episode transfer & API cost audit awaits the joint release.",
+      pill: "30/30 · 1,470 eps",
+      status: "Complete 30-task sweep across all 7 harnesses (1,470/1,470 episodes). Exposes a clear backbone capacity threshold where all harnesses stall below 2.5% OOD SR.",
       rows: [
-        { id: "zero_shot", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "rpent", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "enpire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "aspire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "embodiedevo", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "roborsi", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null },
-        { id: "seek", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, gap: null, drsi: null }
+        { id: "embodiedevo", dev: 3.3, scene: 3.3, object: 0.0, task: 3.3, instr: 0.0, emb: 3.3, comp: 3.3, ood: 2.2, score: 7.3, gap: 1.1, drsi: 0.5,
+          allSr: 2.4, avgWall: 427.1, passWall: 406.8, oodWall: 440.5, secPerStep: 14.8, sr180: 0.0, sr240: 0.0, sr300: 0.0, sr450: 1.9, at300: 0.0, at600: 0.8, timeSpl: 0.9, tts: 17936 },
+        { id: "zero_shot", dev: 0.0, scene: 0.0, object: 0.0, task: 3.3, instr: 0.0, emb: 6.7, comp: 0.0, ood: 1.7, score: 3.5, gap: -1.7, drsi: 0.0,
+          allSr: 1.4, avgWall: 264.4, passWall: 170.1, oodWall: 259.0, secPerStep: 7.9, sr180: 1.0, sr240: 1.0, sr300: 1.4, sr450: 1.4, at300: 0.6, at600: 1.0, timeSpl: 1.2, tts: 18505 },
+        { id: "rpent", dev: 3.3, scene: 0.0, object: 0.0, task: 3.3, instr: 0.0, emb: 0.0, comp: 0.0, ood: 0.6, score: 1.7, gap: 2.7, drsi: -1.1,
+          allSr: 1.0, avgWall: 341.0, passWall: 137.9, oodWall: 346.5, secPerStep: 22.7, sr180: 1.0, sr240: 1.0, sr300: 1.0, sr450: 1.0, at300: 0.5, at600: 0.7, timeSpl: 0.8, tts: 35800 },
+        { id: "enpire", dev: 0.0, scene: 0.0, object: 0.0, task: 0.0, instr: 3.3, emb: 0.0, comp: 0.0, ood: 0.6, score: 2.4, gap: -0.6, drsi: -1.1,
+          allSr: 0.5, avgWall: 158.7, passWall: 250.7, oodWall: 159.6, secPerStep: 16.2, sr180: 0.0, sr240: 0.0, sr300: 0.5, sr450: 0.5, at300: 0.1, at600: 0.3, timeSpl: 0.3, tts: 33337 },
+        { id: "aspire", dev: 6.7, scene: 0.0, object: 0.0, task: 0.0, instr: 0.0, emb: 0.0, comp: 0.0, ood: 0.0, score: 2.3, gap: 6.7, drsi: -1.7,
+          allSr: 1.0, avgWall: 325.9, passWall: 526.9, oodWall: 320.0, secPerStep: 15.4, sr180: 0.0, sr240: 0.0, sr300: 0.0, sr450: 0.0, at300: 0.0, at600: 0.1, timeSpl: 0.3, tts: 34218 },
+        { id: "roborsi", dev: 0.0, scene: 0.0, object: 0.0, task: 0.0, instr: 0.0, emb: 0.0, comp: 0.0, ood: 0.0, score: 1.4, gap: 0.0, drsi: -1.7,
+          allSr: 0.0, avgWall: 914.0, passWall: null, oodWall: 915.6, secPerStep: 44.3, sr180: 0.0, sr240: 0.0, sr300: 0.0, sr450: 0.0, at300: 0.0, at600: 0.0, timeSpl: 0.0, tts: null },
+        { id: "seek", dev: 0.0, scene: 0.0, object: 0.0, task: 0.0, instr: 0.0, emb: 0.0, comp: 0.0, ood: 0.0, score: 0.0, gap: 0.0, drsi: -1.7,
+          allSr: 0.0, avgWall: 683.2, passWall: null, oodWall: 676.0, secPerStep: 23.3, sr180: 0.0, sr240: 0.0, sr300: 0.0, sr450: 0.0, at300: 0.0, at600: 0.0, timeSpl: 0.0, tts: null }
       ]
     }
   },
 
-  costRows: [
-    { id: "zero_shot", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
-    { id: "rpent", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
-    { id: "enpire", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
-    { id: "aspire", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
-    { id: "embodiedevo", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
-    { id: "roborsi", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null },
-    { id: "seek", trials: null, calls: null, tokens: null, costUsd: null, wallMin: null, ood: null, eff: null }
+  // Paired 10-task GPT-6.3 Astra comparison (70 episodes/harness, including RoboRSI)
+  paired10Rows: [
+    { id: "rpent", sr: 72.9, ood: 75.0, avgWall: 205.9, passWall: 198.9, oodWall: 207.6, secPerStep: 8.6, sr240: 57.1, sr300: 70.0, sr450: 71.4, at300: 26.1, at600: 48.7, timeSpl: 61.2, tts: 283 },
+    { id: "embodiedevo", sr: 72.9, ood: 73.3, avgWall: 255.3, passWall: 236.6, oodWall: 257.3, secPerStep: 10.0, sr240: 42.9, sr300: 60.0, sr450: 71.4, at300: 19.2, at600: 44.1, timeSpl: 55.0, tts: 350 },
+    { id: "enpire", sr: 61.4, ood: 58.3, avgWall: 204.0, passWall: 210.2, oodWall: 202.4, secPerStep: 9.1, sr240: 41.4, sr300: 57.1, sr450: 61.4, at300: 19.1, at600: 39.9, timeSpl: 48.8, tts: 332 },
+    { id: "roborsi", sr: 70.0, ood: 68.3, avgWall: 476.3, passWall: 445.7, oodWall: 480.3, secPerStep: 20.2, sr240: 0.0, sr300: 5.7, sr450: 31.4, at300: 0.2, at600: 18.3, timeSpl: 28.1, tts: 680 },
+    { id: "zero_shot", sr: 5.7, ood: 5.0, avgWall: 148.8, passWall: 105.9, oodWall: 144.9, secPerStep: 4.9, sr240: 5.7, sr300: 5.7, sr450: 5.7, at300: 3.7, at600: 4.7, timeSpl: 5.7, tts: 2604 }
   ],
 
+  // Verified cumulative anytime success curves SR@t (60s-600s) on GPT-6.3 Astra
+  timeCurves: {
+    times: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600],
+    series: [
+      { id: "rpent", label: "RPent (30t)", dashed: false, vals: [0.0, 7.1, 37.6, 60.0, 67.1, 67.1, 67.6, 67.6, 68.1, 68.1] },
+      { id: "embodiedevo", label: "EmbodiedEvo (30t)", dashed: false, vals: [0.0, 0.5, 17.6, 45.7, 60.0, 65.7, 67.6, 69.5, 70.0, 70.0] },
+      { id: "enpire", label: "ENPIRE (30t)", dashed: false, vals: [0.0, 0.5, 15.7, 37.6, 53.8, 56.2, 57.6, 57.6, 57.6, 57.6] },
+      { id: "zero_shot", label: "Zero-Shot (30t)", dashed: false, vals: [1.0, 8.1, 12.9, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3] },
+      { id: "roborsi", label: "RoboRSI* (10t)", dashed: true, vals: [0.0, 0.0, 0.0, 0.0, 5.7, 30.0, 30.0, 34.3, 44.3, 65.7] }
+    ]
+  },
+
   armSplitRows: [
-    { id: "zero_shot", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null },
-    { id: "rpent", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null },
-    { id: "enpire", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null },
-    { id: "aspire", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null },
-    { id: "embodiedevo", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null },
-    { id: "roborsi", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null },
-    { id: "seek", neonS: null, neonD: null, gpt63S: null, gpt63D: null, lunaS: null, lunaD: null }
+    { id: "zero_shot", gpt63S: 18.9, gpt63D: 7.8, neonS: null, neonD: null, lunaS: 1.1, lunaD: 2.2 },
+    { id: "rpent", gpt63S: 65.6, gpt63D: 68.9, neonS: null, neonD: null, lunaS: 1.1, lunaD: 0.0 },
+    { id: "enpire", gpt63S: 57.8, gpt63D: 55.6, neonS: null, neonD: null, lunaS: 0.0, lunaD: 1.1 },
+    { id: "aspire", gpt63S: null, gpt63D: null, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 },
+    { id: "embodiedevo", gpt63S: 58.9, gpt63D: 78.9, neonS: null, neonD: null, lunaS: 2.2, lunaD: 2.2 },
+    { id: "roborsi", gpt63S: null, gpt63D: null, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 },
+    { id: "seek", gpt63S: null, gpt63D: null, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 }
   ],
 
   ablationRows: [

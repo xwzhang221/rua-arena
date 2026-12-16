@@ -11,9 +11,9 @@
   <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261215k">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215k">
-  <link rel="stylesheet" href="styles.css?v=20261215m">
-  <script defer src="data/arena_data.js?v=20261215q"></script>
-  <script defer src="app.js?v=20261215l"></script>
+  <link rel="stylesheet" href="styles.css?v=20261216a">
+  <script defer src="data/arena_data.js?v=20261216a"></script>
+  <script defer src="app.js?v=20261216a"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
@@ -30,7 +30,7 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="resources">
-        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215v"><span data-icon="paper"></span>Paper PDF</a>
+        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216a"><span data-icon="paper"></span>Paper PDF</a>
         <a class="repo-link" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
         <button class="btn square" id="menu" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" data-icon="menu"></button>
       </div>
@@ -55,7 +55,7 @@
         </div>
       </div>
       <div class="actions">
-        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215v" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
+        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216a" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
         <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub Repository</a>
         <a href="#bench"><span data-icon="sliders"></span>6-Axis Bench <span data-icon="down"></span></a>
         <a href="#leaderboard"><span data-icon="chart"></span>Leaderboard <span data-icon="down"></span></a>
@@ -264,20 +264,20 @@
 
     <section class="wrap" id="leaderboard">
       <div class="eyebrow">Evaluation &amp; Efficiency<span>05 / 06</span></div>
-      <h2>Leaderboard &amp; Cost Frontier</h2>
-      <p class="lead">Choose a pinned foundation model to inspect the evaluation metrics and leaderboard. Scores and compute costs are pending.</p>
+      <h2>Leaderboard &amp; Time-Efficiency Frontier</h2>
+      <p class="lead">Inspect live transfer and time-aware measurements across pinned foundation models. Scoring end-to-end VLM thinking latency reverses the top harness ranking and highlights the speed advantage of stateless zero-shot control.</p>
 
       <div class="model-strip" id="backbone-cards" role="group" aria-label="Select pinned foundation model"></div>
 
       <div class="analytics-grid">
         <article class="card frontier-card">
           <div class="subhead">
-            <h3><span data-cicon="chart_line"></span>Transfer vs. Cost Frontier</h3>
-            <div class="choices compact" id="cost-axis" role="group" aria-label="Select cost axis"></div>
+            <h3><span data-cicon="chart_line"></span>Transfer vs. Latency Frontier</h3>
+            <div class="choices compact" id="cost-axis" role="group" aria-label="Select latency axis"></div>
           </div>
-          <p class="card-sub">Compare OOD Macro SR with the evaluation budget. Select a harness below to inspect its compute profile.</p>
+          <p class="card-sub">Compare OOD Macro SR against wall-clock VLM latency for the active model. Select a harness below to inspect its measured speed and transfer profile.</p>
           <div class="plot-box">
-            <svg id="pareto-plot" viewBox="0 0 540 248" role="group" aria-label="Transfer versus budget, results pending"></svg>
+            <svg id="pareto-plot" viewBox="0 0 540 248" role="group" aria-label="OOD transfer versus wall-clock latency"></svg>
           </div>
           <div class="harness-legend" id="pareto-legend" role="group" aria-label="Inspect harness profile"></div>
           <p class="plot-caption" id="pareto-note" aria-live="polite"></p>
@@ -286,17 +286,17 @@
         <article class="card profile-card">
           <div class="subhead">
             <h3><span data-cicon="sliders"></span>6-Axis OOD Profile &amp; Metrics</h3>
-            <span class="tag" id="profile-backbone">Gemini 4 Neon</span>
+            <span class="tag" id="profile-backbone">GPT-6.3 Astra</span>
           </div>
-          <p class="card-sub">Compare development performance with each held-out split. Hover over a column to inspect the shift.</p>
+          <p class="card-sub">Compare development success with each held-out shift split across top completed harnesses. Hover over a column for per-harness numbers.</p>
           <div class="plot-box">
-            <svg id="profile-plot" viewBox="0 0 540 248" role="group" aria-label="Per-axis OOD transfer, results pending"></svg>
+            <svg id="profile-plot" viewBox="0 0 540 248" role="group" aria-label="Per-axis OOD transfer profile"></svg>
           </div>
           <dl class="metric-defs">
             <div><dt><span class="swatch" style="--c:var(--accent)"></span><span>OOD Macro SR</span></dt><dd>Mean zero-shot rollout success across all six held-out shift splits.</dd></div>
-            <div><dt><span class="swatch" style="--c:var(--cobalt)"></span><span>RSI Gain (Δ<sub>RSI</sub>)</span></dt><dd>Net OOD gain over the stateless VLM zero-shot control baseline.</dd></div>
-            <div><dt><span class="swatch" style="--c:var(--clay)"></span><span>Overfit Gap</span></dt><dd>Retention drop from dev practice to held-out OOD (Dev − OOD).</dd></div>
-            <div><dt><span class="swatch" style="--c:var(--plum)"></span><span>Cost Efficiency</span></dt><dd>Held-out OOD Macro SR achieved per USD spent on practice &amp; eval.</dd></div>
+            <div><dt><span class="swatch" style="--c:var(--clay)"></span><span>AT-SR(600)</span></dt><dd>Binary-gated anytime success area over a 600s wall-clock budget (inspired by RUABench).</dd></div>
+            <div><dt><span class="swatch" style="--c:var(--cobalt)"></span><span>Time-SPL (SPL<sub>t</sub>)</span></dt><dd>Time-weighted efficiency vs. fast reference budgets (120s single-arm / 180s bimanual).</dd></div>
+            <div><dt><span class="swatch" style="--c:var(--plum)"></span><span>Δ<sub>RSI</sub> &amp; Overfit Gap</span></dt><dd>Net OOD gain over Zero-Shot (OOD − ZS) and retention drop from practice (Dev − OOD).</dd></div>
           </dl>
         </article>
       </div>
@@ -308,34 +308,34 @@
           <p class="swipe-note">Scroll horizontally for all metrics <span data-icon="right"></span></p>
           <div class="table-wrap" id="scores" role="region" tabindex="0" aria-label="Leaderboard scores"></div>
         </div>
-        <p class="note" id="legend">An em dash (—) marks a pending result. Each evaluation sweep covers 1,470 evaluation episodes.</p>
+        <p class="note" id="legend">Bold entries mark the best completed value per column. An em dash (—) marks a full 30-task sweep still running; full evaluation sweeps cover 1,470 episodes per base model.</p>
       </div>
 
       <div class="analysis-block" id="analysis">
         <div class="analysis-header">
           <h2>Results Analysis</h2>
-          <p>Diagnostics are pending for Gemini 4 Neon, GPT-6.3 Astra, and GPT-6-Luna. Explore each category to see what it measures.</p>
+          <p>Empirical findings from completed GPT-6.3 Astra (30-task &amp; paired 10-task), GPT-6-Luna (1,470-episode full sweep), and Gemini 4 Neon (2-task pilot) runs.</p>
         </div>
         <div class="analysis-grid">
           <article class="analysis-panel">
-            <h3 class="serif-title">Where Harnesses Fail</h3>
-            <p class="analysis-sub">Which failure modes account for unsuccessful held-out rollouts?</p>
-            <svg id="fail-donut" viewBox="0 0 500 228" role="group" aria-label="Failure mode taxonomy donut, results pending"></svg>
+            <h3 class="serif-title">Anytime Success Curves SR@t</h3>
+            <p class="analysis-sub">RPent preserves 98.5% of its final success within 300s (67.1%), while RoboRSI stalls at 0% through 240s and 5.7% at 300s.</p>
+            <svg id="curve-svg" viewBox="0 0 540 248" role="group" aria-label="Anytime success rate versus wall-clock time"></svg>
           </article>
           <article class="analysis-panel">
-            <h3 class="serif-title">Practice vs. OOD Transfer</h3>
-            <p class="analysis-sub">How does cumulative success change as agents make more tool calls during practice and transfer?</p>
-            <svg id="curve-svg" viewBox="0 0 540 240" role="group" aria-label="Practice versus OOD transfer curve, results pending"></svg>
+            <h3 class="serif-title">Time-Aware Rank Reversal</h3>
+            <p class="analysis-sub">EmbodiedEvo edges RPent untimed (70.0% vs. 68.1%), but RPent wins every time-aware metric (AT-SR 47.7 vs. 43.1, SPL<sub>t</sub> 56.9 vs. 49.3).</p>
+            <svg id="reversal-svg" viewBox="0 0 520 256" role="group" aria-label="Untimed SR versus Time-SPL and AT-SR(600)"></svg>
           </article>
           <article class="analysis-panel">
-            <h3 class="serif-title">Artifact Retention &amp; Recovery</h3>
-            <p class="analysis-sub">Which skills, memory entries, and code policies still work after a change in the robot or task?</p>
-            <svg id="recovery-bars" viewBox="0 0 500 184" role="group" aria-label="Artifact retention breakdown, results pending"></svg>
+            <h3 class="serif-title">Why Lightweight Harnesses Matter</h3>
+            <p class="analysis-sub">Zero-Shot runs 1.5–4.1× faster per step (4.9 s/step) than every RSI harness, making low-overhead compiled harnesses a clear future direction.</p>
+            <svg id="latency-bars" viewBox="0 0 520 226" role="group" aria-label="Per-step VLM thinking latency across harnesses"></svg>
           </article>
           <article class="analysis-panel">
-            <h3 class="serif-title">Physical Safety &amp; Side Effects</h3>
-            <p class="analysis-sub">How often does an agent disturb nearby objects, collide with its surroundings, or spill a payload?</p>
-            <svg id="safety-bars" viewBox="0 0 500 184" role="group" aria-label="Physical safety diagnostics, results pending"></svg>
+            <h3 class="serif-title">Backbone Threshold &amp; Pilot Check</h3>
+            <p class="analysis-sub">GPT-6-Luna stalls at 0.0–2.2% across all 1,470 episodes, while Gemini 4 Neon pilot replicates both RoboRSI latency collapse and SEEK overfitting.</p>
+            <svg id="backbone-bars" viewBox="0 0 520 226" role="group" aria-label="Cross-backbone transfer comparison"></svg>
           </article>
         </div>
       </div>
@@ -360,7 +360,7 @@
 
   <footer class="wrap">
     <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215k" width="30" height="30" alt="">RUA-Arena</a>
-    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261215v" target="_blank" rel="noopener">Paper PDF</a>
+    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216a" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
   </footer>
