@@ -8,19 +8,19 @@
   <meta name="theme-color" content="#F6F2EC">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261215k">
+  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261216b">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261215k">
-  <link rel="stylesheet" href="styles.css?v=20261216a">
-  <script defer src="data/arena_data.js?v=20261216a"></script>
-  <script defer src="app.js?v=20261216a"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261216b">
+  <link rel="stylesheet" href="styles.css?v=20261216b">
+  <script defer src="data/arena_data.js?v=20261216b"></script>
+  <script defer src="app.js?v=20261216b"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
   <header class="mast">
     <div id="reading-progress" aria-hidden="true"></div>
     <div class="wrap mast-inner">
-      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261215k" width="30" height="30" alt="">RUA-Arena</a>
+      <a href="#top" class="brand"><img src="assets/favicon.svg?v=20261216b" width="30" height="30" alt="">RUA-Arena</a>
       <nav id="navigation" aria-label="Sections">
         <a href="#protocol">Protocol</a>
         <a href="#generalization">Generalization</a>
@@ -30,7 +30,7 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="resources">
-        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216a"><span data-icon="paper"></span>Paper PDF</a>
+        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216b"><span data-icon="paper"></span>Paper PDF</a>
         <a class="repo-link" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
         <button class="btn square" id="menu" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" data-icon="menu"></button>
       </div>
@@ -55,7 +55,7 @@
         </div>
       </div>
       <div class="actions">
-        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216a" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
+        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216b" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
         <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub Repository</a>
         <a href="#bench"><span data-icon="sliders"></span>6-Axis Bench <span data-icon="down"></span></a>
         <a href="#leaderboard"><span data-icon="chart"></span>Leaderboard <span data-icon="down"></span></a>
@@ -64,7 +64,7 @@
       <div class="showreel">
         <figure>
           <div id="hero-player">
-            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261215k"></video>
+            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261216b"></video>
             <div class="film-time" aria-hidden="true"><span id="elapsed">0:00</span> / <span id="runtime"></span></div>
             <div id="hero-tools" class="tools"></div>
             <div class="seg-bar" id="seg-bar" role="group" aria-label="Showreel chapters"></div>
@@ -316,6 +316,28 @@
           <h2>Results Analysis</h2>
           <p>Empirical findings from completed GPT-6.3 Astra (30-task &amp; paired 10-task), GPT-6-Luna (1,470-episode full sweep), and Gemini 4 Neon (2-task pilot) runs.</p>
         </div>
+        <div class="findings" aria-label="Key findings at a glance">
+          <article class="finding">
+            <div class="f-head"><span data-cicon="chart_line"></span><b>01 · OOD Transfer</b></div>
+            <strong class="f-stat">+55.6<small>pp</small></strong>
+            <p>EmbodiedEvo lifts GPT-6.3 Astra from 13.3% zero-shot to 68.9% OOD Macro SR across the full 30-task sweep.</p>
+          </article>
+          <article class="finding">
+            <div class="f-head"><span data-cicon="transfer"></span><b>02 · Rank Reversal</b></div>
+            <strong class="f-stat">47.7<small>vs 43.1</small></strong>
+            <p>RPent ranks #1 on AT-SR(600) and wins every time-aware metric, overtaking EmbodiedEvo&rsquo;s untimed lead (68.1% vs. 70.0%).</p>
+          </article>
+          <article class="finding">
+            <div class="f-head"><span data-icon="clock"></span><b>03 · Lightweight RSI</b></div>
+            <strong class="f-stat">1.5–4.1×<small>faster / step</small></strong>
+            <p>Stateless zero-shot runs at 4.9 s/step versus 7.5–20.2 s/step for RSI harnesses, motivating low-overhead compiled harnesses.</p>
+          </article>
+          <article class="finding">
+            <div class="f-head"><span data-cicon="layers"></span><b>04 · Backbone Threshold</b></div>
+            <strong class="f-stat">≤2.2<small>% OOD SR</small></strong>
+            <p>GPT-6-Luna stalls at 0.0–2.2% OOD SR across all seven harnesses and all 1,470 evaluated episodes.</p>
+          </article>
+        </div>
         <div class="analysis-grid">
           <article class="analysis-panel">
             <h3 class="serif-title">Anytime Success Curves SR@t</h3>
@@ -359,8 +381,8 @@
   </main>
 
   <footer class="wrap">
-    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261215k" width="30" height="30" alt="">RUA-Arena</a>
-    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216a" target="_blank" rel="noopener">Paper PDF</a>
+    <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261216b" width="30" height="30" alt="">RUA-Arena</a>
+    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216b" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
   </footer>

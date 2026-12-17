@@ -944,16 +944,22 @@ function drawPareto() {
     }
   }
 
-  // Non-overlapping label nudges
-  const labelOffsets = {
-    zero_shot: [10, -6, 'start'],
-    rpent: [-10, -10, 'end'],
-    enpire: [-16, 17, 'end'],
-    embodiedevo: [10, -10, 'start'],
-    roborsi: [-12, 14, 'end'],
-    aspire: [10, 12, 'start'],
-    seek: [-10, -10, 'end']
+  // Non-overlapping label offsets tuned per backbone so all points remain legible
+  const offsetsByModel = {
+    gpt63: {
+      zero_shot: [11, -6, 'start'], rpent: [-11, -10, 'end'], enpire: [-16, 17, 'end'],
+      embodiedevo: [11, -10, 'start'], roborsi: [-12, 15, 'end']
+    },
+    neon: {
+      roborsi: [-12, 14, 'end'], embodiedevo: [-10, -10, 'end'], enpire: [11, 14, 'start'],
+      rpent: [11, -8, 'start'], zero_shot: [11, 14, 'start'], aspire: [-10, -10, 'end'], seek: [-12, -8, 'end']
+    },
+    luna: {
+      embodiedevo: [11, -9, 'start'], zero_shot: [-10, -10, 'end'], rpent: [11, -8, 'start'],
+      enpire: [-10, -8, 'end'], aspire: [10, 14, 'start'], roborsi: [-12, -10, 'end'], seek: [-10, -10, 'end']
+    }
   };
+  const labelOffsets = offsetsByModel[modelKey] || offsetsByModel.gpt63;
 
   const dots = pts.map(p => {
     const h = harnessById(p.id);
@@ -1215,9 +1221,16 @@ function drawResultsAnalysis() {
      <text class="tick" x="${cx0 - 8}" y="${(CY(v) + 4).toFixed(1)}" text-anchor="end">${v}%</text>`).join('');
   const gridX = [60, 180, 300, 420, 540, 600].map(t =>
     `<text class="tick" x="${CX(t).toFixed(1)}" y="${cy1 + 16}" text-anchor="middle">${t}s</text>`).join('');
-  const deadline300 = `<rect x="${cx0}" y="${cy0}" width="${(CX(300) - cx0).toFixed(1)}" height="${cy1 - cy0}" fill="#4A8B53" fill-opacity=".07"/>
+  const deadline300 = `<defs>
+      <linearGradient id="rpFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#65487D" stop-opacity=".18"/><stop offset="100%" stop-color="#65487D" stop-opacity=".01"/>
+      </linearGradient>
+    </defs>
+    <rect x="${cx0}" y="${cy0}" width="${(CX(300) - cx0).toFixed(1)}" height="${cy1 - cy0}" fill="#4A8B53" fill-opacity=".07"/>
+    <path d="M${CX(60).toFixed(1)},${cy1} ${series[0].vals.slice(0, 5).map((v, i) => `L${CX(times[i]).toFixed(1)},${CY(v).toFixed(1)}`).join(' ')} L${CX(300).toFixed(1)},${cy1} Z" fill="url(#rpFill)"/>
     <line x1="${CX(300).toFixed(1)}" y1="${cy0}" x2="${CX(300).toFixed(1)}" y2="${cy1}" stroke="#B05224" stroke-width="1.5" stroke-dasharray="5 3"/>
-    <text x="${(CX(300) + 5).toFixed(1)}" y="${cy0 + 12}" class="tick" style="fill:#B05224;font-weight:700">300s deadline</text>`;
+    <rect x="${(CX(300) + 5).toFixed(1)}" y="${cy0 + 2}" width="92" height="17" rx="4" fill="#FFFDF9" stroke="#B05224" stroke-opacity=".42"/>
+    <text x="${(CX(300) + 51).toFixed(1)}" y="${cy0 + 13.5}" text-anchor="middle" class="tick" style="fill:#B05224;font-weight:700;font-size:10px">300s deadline</text>`;
   const lines = series.map(s => {
     const h = harnessById(s.id);
     const pts = s.vals.map((v, i) => [CX(times[i]), CY(v), times[i], v]);
@@ -1270,7 +1283,8 @@ function drawResultsAnalysis() {
       [r.at600, '#184A3D', '#184A3D']
     ].map(([v, col, tc], k) => {
       const bw = Math.max(2, RX(v) - rx0);
-      return `<rect x="${rx0}" y="${y + k * 10}" width="${bw.toFixed(1)}" height="8" rx="2.5" fill="${col}"/>
+      return `<rect x="${rx0}" y="${y + k * 10}" width="${rx1 - rx0}" height="8" rx="2.5" fill="#F2EDE5"/>
+        <rect x="${rx0}" y="${y + k * 10}" width="${bw.toFixed(1)}" height="8" rx="2.5" fill="${col}"/>
         <text x="${(rx0 + bw + 5).toFixed(1)}" y="${y + k * 10 + 7.5}" style="font:${k === 2 ? 700 : 500} 10px var(--mono);fill:${tc}">${v.toFixed(1)}</text>`;
     }).join('');
     return `${sepLine}<g ${markAttributes(tip, h.color)}>
@@ -1304,9 +1318,11 @@ function drawResultsAnalysis() {
       return `<g ${markAttributes(tip, r.col)}>
         <rect class="hit" x="4" y="${y - 16}" width="512" height="32" rx="6"/>
         <text x="12" y="${y + 4}" style="font:700 12.5px var(--sans);fill:${r.col}">${nm}</text>
-        <rect x="${lx0}" y="${y - 8}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${r.col}" fill-opacity=".86"/>
+        <rect x="${lx0}" y="${y - 8}" width="${lx1 - lx0}" height="16" rx="4.5" fill="#F2EDE5" stroke="#E5DED2" stroke-width="0.6"/>
+        <rect x="${lx0}" y="${y - 8}" width="${bw.toFixed(1)}" height="16" rx="4.5" fill="${r.col}" fill-opacity=".88"/>
         <text x="${(lx0 + bw + 8).toFixed(1)}" y="${y + 4}" style="font:700 11.5px var(--mono);fill:${r.col}">${r.sec.toFixed(1)}s</text>
-        <text x="506" y="${y + 4}" text-anchor="end" style="font:500 10.5px var(--mono);fill:var(--ink-3)">${(r.sec / 4.9).toFixed(1)}×</text>
+        <rect x="466" y="${y - 9}" width="42" height="18" rx="9" fill="${r.col}" fill-opacity=".12"/>
+        <text x="487" y="${y + 4}" text-anchor="middle" style="font:700 10.5px var(--mono);fill:${r.col}">${(r.sec / 4.9).toFixed(1)}×</text>
       </g>`;
     }).join('')}`;
 

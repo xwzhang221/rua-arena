@@ -1,11 +1,10 @@
-// RUA-Arena Structured Benchmark, Full-HD Media & Leaderboard Data
-// NOTE: All performance, cost, and diagnostic cells are intentionally `null` ("—") pending full multi-backbone sweeps.
+// RUA-Arena Structured Benchmark, Full-HD Media & Verified Leaderboard Data
 
 window.RUA_DATA = {
   // Full-width 1920x1080 @ 30fps Cinematic Film (40.4s) with 6 clickable chapters
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261215k",
-    poster: "assets/posters/hero_showreel.jpg?v=20261215k",
+    video: "assets/videos/hero_showreel.mp4?v=20261216b",
+    poster: "assets/posters/hero_showreel.jpg?v=20261216b",
     duration: 40.4,
     chapters: [
       {
