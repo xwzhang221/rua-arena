@@ -1,77 +1,77 @@
 // RUA-Arena Structured Benchmark, Full-HD Media & Verified Leaderboard Data
 
 window.RUA_DATA = {
-  // Full-width 1920x1080 @ 30fps Cinematic Film (40.4s) with 6 clickable chapters
+  // Full-width 1920x1080 @ 30fps Cinematic Film (74.0s) with 6 clickable conceptual chapters
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261216b",
-    poster: "assets/posters/hero_showreel.jpg?v=20261216b",
-    duration: 40.4,
+    video: "assets/videos/hero_showreel.mp4?v=20261218a",
+    poster: "assets/posters/hero_showreel.jpg?v=20261218a",
+    duration: 74.0,
     chapters: [
       {
-        id: "cover",
+        id: "agent",
         num: "01",
-        icon: "grid",
-        short: "Cover & Wall",
-        title: "RUA-Arena · 25 Workspaces",
-        meta: "539 Instances · 1,470 Evaluation Episodes · 7 Harnesses · ×4 Arms",
+        icon: "terminal",
+        short: "Robot Use",
+        title: "What is a Robot-Use Agent?",
+        meta: "RGB Only · Live 3-Camera Triptych · 6-DoF JSON-RPC Tool API",
         start: 0.0,
-        end: 6.2,
-        caption: "The camera pulls back to reveal 25 furnished workspaces and the manipulation tasks staged in each one."
+        end: 10.6,
+        caption: "A vision-language model uses RGB views to choose 6-DoF robot tool calls — receiving no simulator depth or ground-truth poses."
       },
       {
-        id: "tasks",
+        id: "practice",
         num: "02",
-        icon: "target",
-        short: "Tasks & Scenes",
-        title: "Furnished Workspaces & Everyday Physical Tasks",
-        meta: "Walnut Dining · Executive Office · Modern Kitchen · Marble Island",
-        start: 6.2,
-        end: 18.6,
-        caption: "Four indoor setups show how the evaluator judges a task by the physical state the robot leaves behind."
-      },
-      {
-        id: "mechanisms",
-        num: "03",
         icon: "gear",
-        short: "Mechanisms",
-        title: "Objects That Obey Real Contact Physics",
-        meta: "Spring Drawers · Articulated Doors · Occluded Stacks · Latches",
-        start: 18.6,
-        end: 22.8,
-        caption: "Close-up survey of articulated doors, spring-loaded drawers, toddler-safety cartons, collapsible baskets, and precision tableware."
+        short: "Embodied RSI",
+        title: "What Changes During Practice?",
+        meta: "Recursive Self-Improvement · Frozen VLM Weights · Evolving Harness",
+        start: 10.6,
+        end: 19.0,
+        caption: "The harness practices on Dev, reads task feedback, and revises its code, skills, or memory while base VLM weights stay frozen."
       },
       {
-        id: "robots",
+        id: "protocol",
+        num: "03",
+        icon: "layers",
+        short: "Freeze Gate",
+        title: "How Do We Isolate Harness Quality?",
+        meta: "1 Pinned VLM · 7 Official Harnesses · SHA-256 Seal · OS Anti-Cheat Firewall",
+        start: 19.0,
+        end: 29.0,
+        caption: "Six harnesses practice while Zero-Shot skips practice; every artifact is SHA-256 hashed, mounted read-only, and evaluated blind."
+      },
+      {
+        id: "shifts",
         num: "04",
         icon: "robot_arm",
-        short: "Four Robots",
-        title: "Four Robots, One Frozen Harness",
-        meta: "Franka Panda · UR5e + 2F-85 · Dual ARX X5 · Dual I2RT YAM",
-        start: 22.8,
-        end: 27.0,
-        caption: "Watch two single-arm robots and two bimanual robots run side by side under the same frozen harness."
+        short: "Six Shifts",
+        title: "What Survives a Change of Conditions?",
+        meta: "539 Verified Instances · 8 Furnished Rooms · 4 Robots · 6 OOD Shift Axes",
+        start: 29.0,
+        end: 46.4,
+        caption: "Evaluate the frozen harness under controlled Scene, Object, Task Rule, Instruction, Cross-Embodiment, and 5-in-1 Multi-Axis shifts."
       },
       {
-        id: "agent",
+        id: "findings",
         num: "05",
-        icon: "terminal",
-        short: "Live Agent",
-        title: "Full Autonomous Rollout & Multi-Axis OOD Wipe",
-        meta: "Frozen Skill · Live Front & Wrist RGB · 6-DoF JSON-RPC",
-        start: 27.0,
-        end: 36.2,
-        caption: "Complete start-to-finish bimanual tray rollout inside the RGB-only harness interface, followed by a five-axis shift wipe."
+        icon: "target",
+        short: "Findings",
+        title: "Who Leads When Thinking Takes Time?",
+        meta: "+55.6 pp OOD Gain · AT-SR(600) Rank Reversal · Lightweight Frontier",
+        start: 46.4,
+        end: 67.6,
+        caption: "On GPT-6.3 Astra, EmbodiedEvo leads untimed transfer (+55.6 pp) while RPent overtakes #1 under AT-SR(600) as heavy reflection collapses to 5.7% at 300s."
       },
       {
-        id: "overview",
+        id: "challenge",
         num: "06",
-        icon: "layers",
-        short: "Overview",
-        title: "Complete Benchmark Architecture",
-        meta: "8 Workspaces · 30 Families · 7 RSI Harnesses · Cost Frontier",
-        start: 36.2,
-        end: 40.4,
-        caption: "See how the task suite, practice and transfer stages, and cost frontier fit together."
+        icon: "grid",
+        short: "Your Harness",
+        title: "Benchmark Your Harness on RUA-Arena",
+        meta: "1,470 Isolated Episodes · OOD SR · AT-SR(600) · Time-SPL",
+        start: 67.6,
+        end: 74.0,
+        caption: "Pin your VLM, practice on Dev, freeze your harness, and report both held-out OOD generalization and time-aware performance."
       }
     ]
   },
