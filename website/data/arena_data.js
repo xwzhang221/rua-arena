@@ -133,37 +133,71 @@ window.RUA_DATA = {
       }
     },
     {
-      id: "h04",
-      code: "S03",
-      label: "Child Safety Sorting",
-      armPair: "Franka Panda → UR5e + 2F-85",
+      id: "d23",
+      code: "D03",
+      label: "Double-Door Cabinet",
+      armPair: "Dual ARX X5 → Dual I2RT YAM",
       images: {
-        Dev: "assets/studio/shift__H04_child_safety__Dev.jpg",
-        Scene: "assets/studio/shift__H04_child_safety__G-Scene.jpg",
-        Object: "assets/studio/shift__H04_child_safety__G-Obj.jpg",
-        Task: "assets/studio/shift__H04_child_safety__G-Task.jpg",
-        Instruction: "assets/studio/shift__H04_child_safety__G-Instr.jpg",
-        Embodiment: "assets/studio/shift__H04_child_safety__G-Emb.jpg",
-        Compositional: "assets/studio/shift__H04_child_safety__G-All.jpg"
+        Dev: "assets/studio/shift__D23_double_door_cabinet__Dev.jpg",
+        Scene: "assets/studio/shift__D23_double_door_cabinet__G-Scene.jpg",
+        Object: "assets/studio/shift__D23_double_door_cabinet__G-Obj.jpg",
+        Task: "assets/studio/shift__D23_double_door_cabinet__G-Task.jpg",
+        Instruction: "assets/studio/shift__D23_double_door_cabinet__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__D23_double_door_cabinet__G-Emb.jpg",
+        Compositional: "assets/studio/shift__D23_double_door_cabinet__G-All.jpg"
       },
       prompts: {
-        Dev: "My two-year-old niece is visiting soon. Pack away whatever on the table could hurt her into the cardboard box, shut all four flaps, and keep the harmless things out.",
-        Task: "My two-year-old niece is visiting soon. Pack the unsafe items into the cardboard box and shut all four flaps, and gather the safe food items onto the tray.",
+        Dev: "Open both hinged doors of the tabletop cabinet with both arms, put the apple inside, and close both doors shut.",
+        Task: "Swing open both doors of the cabinet, take the medicine box out onto the green mat, and close both doors shut.",
         tiers: [
-          { id: "I1", label: "Tier 1 · Direct Paraphrase", text: "My two-year-old niece is visiting soon. Pack away whatever on the table could hurt her into the cardboard box, shut all four flaps, and keep the harmless things out." },
-          { id: "I2", label: "Tier 2 · Intent / Goal-Oriented", text: "A toddler is about to visit. Make this table safe for her; the cardboard box is for anything risky, and it should end up closed." },
-          { id: "I3", label: "Tier 3 · Indirect / Referential", text: "A small child will be here shortly. Put the items a toddler could choke on, swallow or get hurt by into the carton and fold its four flaps shut; the other items stay out." }
+          { id: "I1", label: "Tier 1 · Direct Paraphrase", text: "Open both hinged doors of the tabletop cabinet with both arms, put the apple inside, and close both doors shut." },
+          { id: "I2", label: "Tier 2 · Intent / Goal-Oriented", text: "Store the apple inside the twin-door cabinet and leave both doors neatly closed." },
+          { id: "I3", label: "Tier 3 · Indirect / Referential", text: "Swing open the left and right panels of the small cupboard, place the red fruit into the interior, and shut both panels." }
         ],
-        Compositional: "A small child will be here shortly. Put the risky items into the carton and fold its four flaps closed, and move the harmless things onto the flat tray."
+        Compositional: "Open both hinged cupboard panels with left and right arms, retrieve the pharmaceutical box onto the green pad, and close both panels."
       },
       notes: {
-        Dev: "Franka Panda reasons over toddler hazards on the desk, packs unsafe items into the carton, folds all four flaps shut, and leaves safe items outside.",
-        Scene: "The carton and tabletop items move onto a pale ribbed-ash desk in the executive office.",
-        Object: "Unseen pharmaceutical boxes, utility cutters, and fresh fruit replace the development object inventory.",
-        Task: "Beyond sealing hazardous items inside the carton, harmless food items must also be gathered onto the tray.",
-        Instruction: "The physical setup stays fixed while phrasing varies from direct commands to implicit toddler-safety intent.",
+        Dev: "Parquet study baseline (locked camera): Dual ARX X5 opens both hinged doors, stores the apple inside, and closes both panels.",
+        Scene: "The exact twin-door cabinet moves onto a brushed-steel modern kitchen counter under identical camera framing.",
+        Object: "An unseen avocado replaces the apple while the cabinet geometry and twin-door mechanics stay fixed.",
+        Task: "The physical goal reverses: instead of storing an item, both arms open the cabinet to retrieve a medicine box onto the green mat.",
+        Instruction: "The locked RGB scene stays unchanged while phrasing shifts across Direct (I1), Intent (I2), and Indirect (I3) tiers.",
+        Embodiment: "Dual I2RT YAM replaces Dual ARX X5 under the exact locked camera viewpoint.",
+        Compositional: "In the modern kitchen, Dual I2RT YAM retrieves an unseen box onto the mat under an indirect referential instruction."
+      }
+    },
+    {
+      id: "h17",
+      code: "S09",
+      label: "Unstack & Uncover",
+      armPair: "Franka Panda → UR5e + 2F-85",
+      images: {
+        Dev: "assets/studio/shift__H17_unstack_uncover__Dev.jpg",
+        Scene: "assets/studio/shift__H17_unstack_uncover__G-Scene.jpg",
+        Object: "assets/studio/shift__H17_unstack_uncover__G-Obj.jpg",
+        Task: "assets/studio/shift__H17_unstack_uncover__G-Task.jpg",
+        Instruction: "assets/studio/shift__H17_unstack_uncover__G-Instr.jpg",
+        Embodiment: "assets/studio/shift__H17_unstack_uncover__G-Emb.jpg",
+        Compositional: "assets/studio/shift__H17_unstack_uncover__G-All.jpg"
+      },
+      prompts: {
+        Dev: "Unstack the center tower step by step: set the coffee cup upright on the left blue coaster, place the wooden cover lid on the right grey mat, and move the uncovered apple onto the front green mat.",
+        Task: "Build the covered three-layer stack in the center bay: put the item inside the bay, lay the wooden cover lid squarely across the rails, and stand the mug upright on top of the lid.",
+        tiers: [
+          { id: "I1", label: "Tier 1 · Direct Paraphrase", text: "Unstack the center tower step by step: set the coffee cup upright on the left blue coaster, place the wooden cover lid on the right grey mat, and move the uncovered apple onto the front green mat." },
+          { id: "I2", label: "Tier 2 · Intent / Goal-Oriented", text: "There is an apple covered beneath that wooden lid with a coffee cup on top—move the cup upright to the left blue coaster, park the lid on the right grey mat, and serve the apple on the front green mat." },
+          { id: "I3", label: "Tier 3 · Indirect / Referential", text: "Clear the stacked drinkware and cover off the center rails so the hidden fruit can be placed on the front green pad while the vessel and lid rest on their coasters." }
+        ],
+        Compositional: "Build the covered three-layer stack in the center bay: put the muffin inside the bay, lay the wooden cover lid squarely across the rails, and stand the cream mug upright on top of the lid."
+      },
+      notes: {
+        Dev: "Parquet study baseline (locked camera): Franka Panda disassembles the three-layer occluded tower in strict dependency order.",
+        Scene: "The exact three-layer stack relocates to a bright matte-white desk in the sunlit living room under the exact locked viewpoint.",
+        Object: "A white ceramic mug and baked muffin replace the yellow enamel cup and apple under matched occlusion geometry.",
+        Task: "The dependency rule reverses from unstacking to assembling the three-layer covered tower inside the center rails.",
+        Instruction: "The locked RGB scene stays unchanged while phrasing varies across Direct (I1), Intent (I2), and Indirect (I3) tiers.",
         Embodiment: "UR5e + Robotiq 2F-85 replaces Franka Panda under the exact locked camera angle.",
-        Compositional: "In the executive office, UR5e + 2F-85 sorts unseen objects into both carton and tray under an indirect prompt."
+        Compositional: "In the sunlit living room, UR5e + 2F-85 builds the three-layer covered tower with unseen objects under a shifted rule."
       }
     },
     {
