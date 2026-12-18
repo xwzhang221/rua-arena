@@ -8,12 +8,12 @@
   <meta name="theme-color" content="#F6F2EC">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261218a">
+  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261218b">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261216b">
   <link rel="stylesheet" href="styles.css?v=20261216b">
-  <script defer src="data/arena_data.js?v=20261218a"></script>
-  <script defer src="app.js?v=20261216b"></script>
+  <script defer src="data/arena_data.js?v=20261218b"></script>
+  <script defer src="app.js?v=20261218b"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
@@ -30,7 +30,7 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="resources">
-        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216b"><span data-icon="paper"></span>Paper PDF</a>
+        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261218b"><span data-icon="paper"></span>Paper PDF</a>
         <a class="repo-link" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
         <button class="btn square" id="menu" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" data-icon="menu"></button>
       </div>
@@ -55,7 +55,7 @@
         </div>
       </div>
       <div class="actions">
-        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216b" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
+        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261218b" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
         <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub Repository</a>
         <a href="#bench"><span data-icon="sliders"></span>6-Axis Bench <span data-icon="down"></span></a>
         <a href="#leaderboard"><span data-icon="chart"></span>Leaderboard <span data-icon="down"></span></a>
@@ -64,7 +64,7 @@
       <div class="showreel">
         <figure>
           <div id="hero-player">
-            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261218a"></video>
+            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261218b"></video>
             <div class="film-time" aria-hidden="true"><span id="elapsed">0:00</span> / <span id="runtime"></span></div>
             <div id="hero-tools" class="tools"></div>
             <div class="seg-bar" id="seg-bar" role="group" aria-label="Showreel chapters"></div>
@@ -308,56 +308,56 @@
           <p class="swipe-note">Scroll horizontally for all metrics <span data-icon="right"></span></p>
           <div class="table-wrap" id="scores" role="region" tabindex="0" aria-label="Leaderboard scores"></div>
         </div>
-        <p class="note" id="legend">Bold entries mark the best completed value per column. An em dash (—) marks a full 30-task sweep still running; full evaluation sweeps cover 1,470 episodes per base model.</p>
+        <p class="note" id="legend">Bold entries mark the best value per column. Both GPT-6.3 Astra and GPT-6-Luna cover all 30 tasks × 7 harnesses (1,470 isolated episodes each); Gemini 4 Neon reports the completed 9-task cohort (441 episodes).</p>
       </div>
 
       <div class="analysis-block" id="analysis">
         <div class="analysis-header">
           <h2>Results Analysis</h2>
-          <p>Empirical findings from completed GPT-6.3 Astra (30-task &amp; paired 10-task), GPT-6-Luna (1,470-episode full sweep), and Gemini 4 Neon (2-task pilot) runs.</p>
+          <p>Empirical findings from complete 30-task sweeps of GPT-6.3 Astra (1,470 episodes) and GPT-6-Luna (1,470 episodes), alongside the completed 9-task Gemini 4 Neon cohort (441 episodes).</p>
         </div>
         <div class="findings" aria-label="Key findings at a glance">
           <article class="finding">
             <div class="f-head"><span data-cicon="chart_line"></span><b>01 · OOD Transfer</b></div>
             <strong class="f-stat">+55.6<small>pp</small></strong>
-            <p>EmbodiedEvo lifts GPT-6.3 Astra from 13.3% zero-shot to 68.9% OOD Macro SR across the full 30-task sweep.</p>
+            <p>EmbodiedEvo lifts GPT-6.3 Astra from 13.3% zero-shot to 68.9% OOD Macro SR across all 30 tasks and 1,470 isolated episodes.</p>
           </article>
           <article class="finding">
             <div class="f-head"><span data-cicon="transfer"></span><b>02 · Rank Reversal</b></div>
             <strong class="f-stat">47.7<small>vs 43.1</small></strong>
-            <p>RPent ranks #1 on AT-SR(600) and wins every time-aware metric, overtaking EmbodiedEvo&rsquo;s untimed lead (68.1% vs. 70.0%).</p>
+            <p>RPent ranks #1 on AT-SR(600) and wins every time-aware metric (67.1% @ 300s), overtaking EmbodiedEvo&rsquo;s untimed lead (68.1% vs. 70.0%).</p>
           </article>
           <article class="finding">
-            <div class="f-head"><span data-icon="clock"></span><b>03 · Lightweight RSI</b></div>
-            <strong class="f-stat">1.5–4.1×<small>faster / step</small></strong>
-            <p>Stateless zero-shot runs at 4.9 s/step versus 7.5–20.2 s/step for RSI harnesses, motivating low-overhead compiled harnesses.</p>
+            <div class="f-head"><span data-icon="clock"></span><b>03 · Latency Collapse</b></div>
+            <strong class="f-stat">8.8<small>AT-SR (#7)</small></strong>
+            <p>RoboRSI averages 609.9s/ep (23.8 s/step, 4.9× Zero-Shot), dropping from #4 untimed (50.0% OOD) to dead last on AT-SR(600) with 1.9% @ 300s.</p>
           </article>
           <article class="finding">
             <div class="f-head"><span data-cicon="layers"></span><b>04 · Backbone Threshold</b></div>
             <strong class="f-stat">≤2.2<small>% OOD SR</small></strong>
-            <p>GPT-6-Luna stalls at 0.0–2.2% OOD SR across all seven harnesses and all 1,470 evaluated episodes.</p>
+            <p>GPT-6-Luna stalls at 0.0–2.2% OOD SR across all 1,470 episodes, while Gemini 4 Neon (9t) replicates RoboRSI&rsquo;s collapse and SEEK/ASPIRE negative transfer.</p>
           </article>
         </div>
         <div class="analysis-grid">
           <article class="analysis-panel">
             <h3 class="serif-title">Anytime Success Curves SR@t</h3>
-            <p class="analysis-sub">RPent preserves 98.5% of its final success within 300s (67.1%), while RoboRSI stalls at 0% through 240s and 5.7% at 300s.</p>
-            <svg id="curve-svg" viewBox="0 0 540 248" role="group" aria-label="Anytime success rate versus wall-clock time"></svg>
+            <p class="analysis-sub">RPent preserves 98.5% of its final success within 300s (67.1%), while RoboRSI stays at 0.0% through 240s and reaches only 1.9% at 300s across all 210 episodes.</p>
+            <svg id="curve-svg" viewBox="0 0 540 264" role="group" aria-label="Anytime success rate versus wall-clock time"></svg>
           </article>
           <article class="analysis-panel">
             <h3 class="serif-title">Time-Aware Rank Reversal</h3>
-            <p class="analysis-sub">EmbodiedEvo edges RPent untimed (70.0% vs. 68.1%), but RPent wins every time-aware metric (AT-SR 47.7 vs. 43.1, SPL<sub>t</sub> 56.9 vs. 49.3).</p>
-            <svg id="reversal-svg" viewBox="0 0 520 256" role="group" aria-label="Untimed SR versus Time-SPL and AT-SR(600)"></svg>
+            <p class="analysis-sub">Across all 7 harnesses on GPT-6.3 Astra (1,470 eps), RPent overtakes EmbodiedEvo on AT-SR(600) (47.7 vs. 43.1), while SEEK (17.7) and Zero-Shot (10.9) both beat RoboRSI (8.8).</p>
+            <svg id="reversal-svg" viewBox="0 0 520 310" role="group" aria-label="Untimed SR versus Time-SPL and AT-SR(600)"></svg>
           </article>
           <article class="analysis-panel">
             <h3 class="serif-title">Why Lightweight Harnesses Matter</h3>
-            <p class="analysis-sub">Zero-Shot runs 1.5–4.1× faster per step (4.9 s/step) than every RSI harness, making low-overhead compiled harnesses a clear future direction.</p>
-            <svg id="latency-bars" viewBox="0 0 520 226" role="group" aria-label="Per-step VLM thinking latency across harnesses"></svg>
+            <p class="analysis-sub">SEEK (4.1 s/step) and Zero-Shot (4.9 s/step) run up to 4.9× faster per step than heavy reflection (RoboRSI 23.8 s/step), motivating low-overhead compiled harnesses.</p>
+            <svg id="latency-bars" viewBox="0 0 520 272" role="group" aria-label="Per-step VLM thinking latency across harnesses"></svg>
           </article>
           <article class="analysis-panel">
-            <h3 class="serif-title">Backbone Threshold &amp; Pilot Check</h3>
-            <p class="analysis-sub">GPT-6-Luna stalls at 0.0–2.2% across all 1,470 episodes, while Gemini 4 Neon pilot replicates both RoboRSI latency collapse and SEEK overfitting.</p>
-            <svg id="backbone-bars" viewBox="0 0 520 226" role="group" aria-label="Cross-backbone transfer comparison"></svg>
+            <h3 class="serif-title">Cross-Backbone Replication</h3>
+            <p class="analysis-sub">GPT-6-Luna stalls at 0.0–2.2% across all 1,470 episodes; Gemini 4 Neon (9t, 441 eps) replicates RoboRSI&rsquo;s collapse (51.9% OOD → 12.4 AT-SR) and SEEK/ASPIRE negative transfer.</p>
+            <svg id="backbone-bars" viewBox="0 0 520 264" role="group" aria-label="Cross-backbone transfer comparison"></svg>
           </article>
         </div>
       </div>
@@ -382,7 +382,7 @@
 
   <footer class="wrap">
     <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261216b" width="30" height="30" alt="">RUA-Arena</a>
-    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261216b" target="_blank" rel="noopener">Paper PDF</a>
+    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261218b" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
   </footer>

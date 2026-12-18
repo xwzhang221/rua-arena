@@ -893,11 +893,6 @@ function getFrontierPoints(modelKey) {
       pts.push({ ...r, partial: false });
     }
   }
-  // On GPT-6.3 Astra, also show verified paired 10-task RoboRSI point (clearly marked with dashed ring)
-  if (modelKey === 'gpt63') {
-    const rr = data.paired10Rows.find(r => r.id === 'roborsi');
-    if (rr) pts.push({ ...rr, partial: true, partialNote: '10-task paired subset' });
-  }
   return pts;
 }
 
@@ -911,14 +906,14 @@ function drawPareto() {
   // Dynamic clean x-axis range per model & metric
   let xMax, ticks;
   if (ax.id === 'wall') {
-    xMax = modelKey === 'luna' ? 1000 : 520;
-    ticks = modelKey === 'luna' ? [0, 250, 500, 750, 1000] : [0, 130, 260, 390, 520];
+    xMax = modelKey === 'luna' ? 1000 : 680;
+    ticks = modelKey === 'luna' ? [0, 250, 500, 750, 1000] : [0, 170, 340, 510, 680];
   } else if (ax.id === 'step') {
-    xMax = modelKey === 'luna' ? 48 : 30;
-    ticks = modelKey === 'luna' ? [0, 12, 24, 36, 48] : [0, 7.5, 15, 22.5, 30];
+    xMax = modelKey === 'luna' ? 48 : 28;
+    ticks = modelKey === 'luna' ? [0, 12, 24, 36, 48] : [0, 7, 14, 21, 28];
   } else {
-    xMax = modelKey === 'luna' ? 40000 : (modelKey === 'neon' ? 2000 : 1200);
-    ticks = modelKey === 'luna' ? [0, 10000, 20000, 30000, 40000] : (modelKey === 'neon' ? [0, 500, 1000, 1500, 2000] : [0, 300, 600, 900, 1200]);
+    xMax = modelKey === 'luna' ? 40000 : (modelKey === 'neon' ? 5400 : 1300);
+    ticks = modelKey === 'luna' ? [0, 10000, 20000, 30000, 40000] : (modelKey === 'neon' ? [0, 1350, 2700, 4050, 5400] : [0, 325, 650, 975, 1300]);
   }
   const yMax = modelKey === 'luna' ? 10 : 100;
   const yTicks = modelKey === 'luna' ? [0, 2.5, 5, 7.5, 10] : [0, 25, 50, 75, 100];
@@ -935,24 +930,24 @@ function drawPareto() {
   const zs = pts.find(p => p.id === 'zero_shot');
   const zsLine = zs ? `<line x1="52" y1="${Y(zs.ood).toFixed(1)}" x2="524" y2="${Y(zs.ood).toFixed(1)}" stroke="#8A837A" stroke-width="1.1" stroke-dasharray="2 4"/>` : '';
 
-  // Pareto curve on Astra Avg Wall connecting Zero-Shot -> RPent -> EmbodiedEvo
+  // Pareto curve on Astra Avg Wall connecting SEEK -> RPent -> EmbodiedEvo
   let frontierLine = '';
   if (modelKey === 'gpt63' && ax.id === 'wall') {
-    const seq = ['zero_shot', 'rpent', 'embodiedevo'].map(id => pts.find(p => p.id === id)).filter(Boolean);
+    const seq = ['seek', 'rpent', 'embodiedevo'].map(id => pts.find(p => p.id === id)).filter(Boolean);
     if (seq.length >= 2) {
       frontierLine = `<path d="M${seq.map(p => `${X(p[ax.field]).toFixed(1)},${Y(p.ood).toFixed(1)}`).join(' L')}" fill="none" stroke="#4A8B53" stroke-width="1.8" stroke-dasharray="5 4"/>`;
     }
   }
 
-  // Non-overlapping label offsets tuned per backbone so all points remain legible
+  // Non-overlapping label offsets tuned per backbone so all 7 points remain legible
   const offsetsByModel = {
     gpt63: {
-      zero_shot: [11, -6, 'start'], rpent: [-11, -10, 'end'], enpire: [-16, 17, 'end'],
-      embodiedevo: [11, -10, 'start'], roborsi: [-12, 15, 'end']
+      zero_shot: [11, 14, 'start'], seek: [-10, -6, 'end'], rpent: [-11, -10, 'end'],
+      enpire: [11, 13, 'start'], embodiedevo: [11, -10, 'start'], aspire: [11, 5, 'start'], roborsi: [-12, -10, 'end']
     },
     neon: {
-      roborsi: [-12, 14, 'end'], embodiedevo: [-10, -10, 'end'], enpire: [11, 14, 'start'],
-      rpent: [11, -8, 'start'], zero_shot: [11, 14, 'start'], aspire: [-10, -10, 'end'], seek: [-12, -8, 'end']
+      roborsi: [-11, -10, 'end'], embodiedevo: [-11, -10, 'end'], enpire: [-11, 15, 'end'],
+      rpent: [11, 12, 'start'], zero_shot: [-11, -8, 'end'], aspire: [-11, 12, 'end'], seek: [-11, 14, 'end']
     },
     luna: {
       embodiedevo: [11, -9, 'start'], zero_shot: [-10, -10, 'end'], rpent: [11, -8, 'start'],
@@ -969,18 +964,18 @@ function drawPareto() {
     const [dx, dy, anc] = labelOffsets[p.id] || [10, -8, 'start'];
     const lx = Math.max(60, Math.min(516, cx + dx));
     const ly = Math.max(54, Math.min(188, cy + dy));
-    const shortName = h.id === 'zero_shot' ? 'Zero-Shot' : (p.partial ? h.name + '*' : h.name);
-    const tip = `${h.name}${p.partial ? ' (10-task paired)' : ''} · OOD ${p.ood.toFixed(1)}% · AT-SR(600) ${p.at600.toFixed(1)} · SPL_t ${p.timeSpl.toFixed(1)} · ${ax.label} ${fmtNum(p[ax.field], ax.unit === 's' ? 's' : ' ' + ax.unit)}`;
+    const shortName = h.id === 'zero_shot' ? 'Zero-Shot' : h.name;
+    const tip = `${h.name} · OOD ${p.ood.toFixed(1)}% · AT-SR(600) ${p.at600.toFixed(1)} · SPL_t ${p.timeSpl.toFixed(1)} · ${ax.label} ${fmtNum(p[ax.field], ax.unit === 's' ? 's' : ' ' + ax.unit)}`;
     return `<g ${markAttributes(tip, h.color)} data-hid="${h.id}">
       ${isSel ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="${h.color}" fill-opacity=".15"/>` : ''}
-      ${svgMarker(h.shape, cx, cy, isSel ? 7.2 : 5.8, h.color, p.partial)}
+      ${svgMarker(h.shape, cx, cy, isSel ? 7.2 : 5.8, h.color, false)}
       <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" style="font:700 11px var(--sans);fill:${h.color}">${shortName}</text>
     </g>`;
   }).join('');
 
   const tickLabels = ticks.map(v => {
     const x = X(v);
-    const txt = v >= 10000 ? (v / 1000) + 'k' : (ax.id === 'wall' || ax.id === 'tts' ? v + 's' : v + 's');
+    const txt = v >= 10000 ? (v / 1000) + 'k' : (v + 's');
     return `<line class="grid-line" x1="${x.toFixed(1)}" y1="42" x2="${x.toFixed(1)}" y2="194"/>
       <text class="tick" x="${x.toFixed(1)}" y="213" text-anchor="middle">${txt}</text>`;
   }).join('');
@@ -988,7 +983,7 @@ function drawPareto() {
   plot.setAttribute('aria-label', `${model.label} OOD Macro SR versus ${ax.label}`);
   plot.innerHTML = `
     ${targetZone}${plotGrid(yMax, yTicks)}${tickLabels}${budgetLine}${zsLine}${frontierLine}
-    <text x="52" y="21" class="chart-label">OOD Macro SR (${model.label}${model.isPilot ? ' · 2t Pilot' : ''})</text>
+    <text x="52" y="21" class="chart-label">OOD Macro SR (${model.label}${model.isPilot ? ' · 9t Cohort' : ' · 30t Full'})</text>
     <text x="524" y="21" text-anchor="end" class="tick">← FASTER &amp; HIGHER ↑</text>
     <path class="axis-line" d="M52 42V194H524"/>
     ${dots}
@@ -997,23 +992,20 @@ function drawPareto() {
   // Update harness profile caption with real measured metrics!
   const row = getFrontierPoints(modelKey).find(p => p.id === selectedH.id);
   if (row) {
-    $('#pareto-note').innerHTML = `<strong>${markerSvg(selectedH.shape, selectedH.color, 13)} ${selectedH.name}${row.partial ? ' (10-task paired)' : ''}</strong> · ${model.label}<br>`
+    $('#pareto-note').innerHTML = `<strong>${markerSvg(selectedH.shape, selectedH.color, 13)} ${selectedH.name}</strong> · ${model.label}<br>`
       + `OOD <b>${row.ood.toFixed(1)}%</b> · AT-SR(600) <b>${row.at600.toFixed(1)}</b> · Time-SPL <b>${row.timeSpl.toFixed(1)}</b> · Avg Wall <b>${row.avgWall.toFixed(1)}s</b> (<b>${row.secPerStep.toFixed(1)} s/step</b>)`;
-  } else {
-    $('#pareto-note').innerHTML = `<strong>${markerSvg(selectedH.shape, selectedH.color, 13)} ${selectedH.name}</strong> · ${selectedH.mech}<br>Full 30-task ${model.label} sweep in progress (${selectedH.costProfile})`;
   }
 }
 
 function drawProfileChart(modelKey) {
   const model = data.leaderboard[modelKey];
-  $('#profile-backbone').textContent = model.label + (model.isPilot ? ' (2t Pilot)' : '');
+  $('#profile-backbone').textContent = model.label + (model.isPilot ? ' (9t Cohort)' : ' (30t Full)');
   const labels = ['Dev', 'Scene', 'Object', 'Rule', 'Instr.', 'Emb.', 'Comp.'];
   const keys = ['dev', 'scene', 'object', 'task', 'instr', 'emb', 'comp'];
   const completed = model.rows.filter(r => r.ood !== null && r.ood !== undefined);
-  // Display up to 4 representative harnesses cleanly per split column
   const shownIds = modelKey === 'gpt63'
-    ? ['embodiedevo', 'rpent', 'enpire', 'zero_shot']
-    : (modelKey === 'neon' ? ['roborsi', 'embodiedevo', 'enpire', 'zero_shot'] : ['embodiedevo', 'zero_shot', 'rpent', 'aspire']);
+    ? ['embodiedevo', 'rpent', 'roborsi', 'zero_shot']
+    : (modelKey === 'neon' ? ['embodiedevo', 'roborsi', 'enpire', 'zero_shot'] : ['embodiedevo', 'zero_shot', 'rpent', 'aspire']);
   const shown = shownIds.map(id => completed.find(r => r.id === id)).filter(Boolean);
   const yMax = modelKey === 'luna' ? 10 : 100;
   const yTicks = modelKey === 'luna' ? [0, 2.5, 5, 7.5, 10] : [0, 25, 50, 75, 100];
@@ -1054,7 +1046,7 @@ function drawProfileChart(modelKey) {
     <path class="split-line" d="M119 32V198"/>
     <path class="axis-line" d="M52 42V194H524"/>
     ${cols}
-    <text class="tick" x="288" y="238" text-anchor="middle">${modelKey === 'gpt63' ? 'Scene reaches 83.3%; Task Rule &amp; Compositional remain hardest (40–60%)' : (modelKey === 'neon' ? '2-task pilot: SEEK drops from 100% Dev to 8.3% OOD (91.7 pp gap)' : 'GPT-6-Luna full 30-task sweep stalls below 7% across every split')}</text>`;
+    <text class="tick" x="288" y="238" text-anchor="middle">${modelKey === 'gpt63' ? 'Scene reaches 83.3%; Compositional (5-in-1) is hardest (10.0–60.0%)' : (modelKey === 'neon' ? 'Neon 9-task cohort (441 eps): EmbodiedEvo &amp; RoboRSI tie untimed (51.9%)' : 'GPT-6-Luna (1,470 eps) stalls below 7% across every split')}</text>`;
 }
 
 choices('#cost-axis', costAxes.map(a => a.label), i => {
@@ -1164,33 +1156,25 @@ function showBoard(index) {
       return `<tr><th scope="row">${hLabel(h)}${tag}</th>${renderCells(row, mainCols, best)}</tr>`;
     });
   } else if (index === models.length) {
-    // Time-Aware (Full 30-task GPT-6.3 Astra, sorted by AT-SR(600)!)
+    // Complete 7-Harness Time-Aware Leaderboard (Full 30-task GPT-6.3 Astra, 1,470 eps, sorted by AT-SR(600)!)
     type = 'cost-board';
-    const rows = data.leaderboard.gpt63.rows.filter(r => r.at600 !== null && r.at600 !== undefined)
-      .slice().sort((a, b) => b.at600 - a.at600);
+    const rows = data.leaderboard.gpt63.rows.slice().sort((a, b) => b.at600 - a.at600);
     const best = bestMap(rows, timeCols);
-    status = 'GPT-6.3 Astra full 30-task time-aware leaderboard (210 eps/harness, ranked by AT-SR(600)). RPent overtakes EmbodiedEvo on every time-weighted metric while Zero-Shot stays fastest per step (4.9 s/step).';
+    status = 'Complete 7-harness GPT-6.3 Astra time-aware leaderboard (30 tasks, 210 eps/harness = 1,470 eps, ranked by AT-SR(600)). RPent overtakes EmbodiedEvo on every time-aware metric while RoboRSI collapses from #4 untimed to #7 dead last (8.8 AT-SR, 1.9% @ 300s).';
     head = `<tr>${headers(['Harness', ...timeCols.map(c => c.label)])}</tr>`;
     body = rows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${renderCells(row, timeCols, best)}</tr>`);
   } else if (index === models.length + 1) {
-    // Paired 10-Task GPT-6.3 Astra (+RoboRSI)
-    type = 'cost-board';
-    const best = bestMap(data.paired10Rows, pairedCols);
-    status = 'Exact paired 10-task GPT-6.3 Astra subset (70 eps/harness: S02, S08, S15, D01, D02, D03, D04, D05, D06, D08) comparing RoboRSI apples-to-apples. RoboRSI nearly ties untimed (70.0%) but collapses to 5.7% SR@300s and 18.3 AT-SR(600) at 476.3s avg wall.';
-    head = `<tr>${headers(['Harness', ...pairedCols.map(c => c.label)])}</tr>`;
-    body = data.paired10Rows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${renderCells(row, pairedCols, best)}</tr>`);
-  } else if (index === models.length + 2) {
     type = 'arm-board';
     const armCols = models.flatMap(([k]) => [{ key: k + 'S' }, { key: k + 'D' }]);
     const best = bestMap(data.armSplitRows, armCols);
-    status = 'Single-arm vs. bimanual OOD Macro SR (%) across all 30 task families (15 families each). EmbodiedEvo reaches 78.9% bimanual OOD on GPT-6.3 Astra (+10.0 pp over RPent).';
+    status = 'Single-arm vs. bimanual OOD Macro SR (%) across all 30 task families (15 families each). On GPT-6.3 Astra, RPent leads single-arm (65.6%) while EmbodiedEvo leads bimanual (78.9%) and RoboRSI skews strongly bimanual (62.2% vs. 37.8%).';
     head = `<tr><th rowspan="2" scope="col">Harness</th>${models.map(([, m]) =>
       `<th colspan="2" scope="colgroup"><span class="board-tab">${providerBadge(m.provider, true)}${m.label}</span></th>`).join('')}</tr>
       <tr>${headers(models.flatMap(() => ['Single-Arm', 'Bimanual']))}</tr>`;
     body = data.armSplitRows.map(row => `<tr><th scope="row">${hLabel(harnessById(row.id))}</th>${renderCells(row, armCols, best)}</tr>`);
   } else {
     type = 'ablations';
-    status = 'Protocol validity ablations are queued to run once all seven full 30-task baseline sweeps complete.';
+    status = 'Protocol validity ablations are queued to run once full 30-task Gemini 4 Neon baseline sweeps complete.';
     const abCols = [{ key: 'dev', label: 'Dev' }, { key: 'ood', label: 'OOD Macro' }, { key: 'gap', label: 'Overfit Gap' }, { key: 'drsi', label: 'Δ<sub>RSI</sub>' }];
     head = `<tr>${headers(['Evaluation setting', ...abCols.map(c => c.label)])}</tr>`;
     body = data.ablationRows.map(row =>
@@ -1204,23 +1188,23 @@ function showBoard(index) {
 }
 const markBoard = choices('#boards', [
   ...models.map(([, m]) => `<span class="board-tab">${providerBadge(m.provider, true)}${m.label}</span>`),
-  'Time-Aware (Astra 30t)', 'Paired 10-Task (+RoboRSI)', 'Single vs. Bimanual', 'Protocol Ablations'
+  'Time-Aware (Astra 7/7)', 'Single vs. Bimanual', 'Protocol Ablations'
 ], showBoard);
 modelCards.forEach((c, i) => c.onclick = () => { markBoard(i); showBoard(i); });
 showBoard(0);
 
-// Real measured Results Analysis interactive SVGs (100% verified server data)
+// Real measured Results Analysis interactive SVGs (100% verified full 1,470-ep Astra + 9-task Neon + 1,470-ep Luna)
 function drawResultsAnalysis() {
-  // 1. Anytime Success Curves SR@t (60s-600s) on GPT-6.3 Astra
+  // 1. Anytime Success Curves SR@t (60s-600s) across ALL 7 harnesses on GPT-6.3 Astra (210 eps each)
   const { times, series } = data.timeCurves;
-  const cx0 = 52, cx1 = 520, cy0 = 36, cy1 = 190;
+  const cx0 = 52, cx1 = 520, cy0 = 36, cy1 = 186;
   const CX = t => cx0 + (t - 60) / 540 * (cx1 - cx0);
   const CY = v => cy1 - (v / 80) * (cy1 - cy0);
   const gridY = [0, 20, 40, 60, 80].map(v =>
     `<line class="grid-line" x1="${cx0}" y1="${CY(v).toFixed(1)}" x2="${cx1}" y2="${CY(v).toFixed(1)}"/>
      <text class="tick" x="${cx0 - 8}" y="${(CY(v) + 4).toFixed(1)}" text-anchor="end">${v}%</text>`).join('');
   const gridX = [60, 180, 300, 420, 540, 600].map(t =>
-    `<text class="tick" x="${CX(t).toFixed(1)}" y="${cy1 + 16}" text-anchor="middle">${t}s</text>`).join('');
+    `<text class="tick" x="${CX(t).toFixed(1)}" y="${cy1 + 15}" text-anchor="middle">${t}s</text>`).join('');
   const deadline300 = `<defs>
       <linearGradient id="rpFill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#65487D" stop-opacity=".18"/><stop offset="100%" stop-color="#65487D" stop-opacity=".01"/>
@@ -1235,37 +1219,37 @@ function drawResultsAnalysis() {
     const h = harnessById(s.id);
     const pts = s.vals.map((v, i) => [CX(times[i]), CY(v), times[i], v]);
     const path = 'M' + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L');
-    const ds = s.dashed ? ' stroke-dasharray="6 4"' : '';
+    const ds = s.dashed ? ' stroke-dasharray="6 3.5"' : '';
     const dots = pts.filter(([, , t]) => [120, 180, 240, 300, 420, 600].includes(t)).map(([x, y, t, v]) =>
-      `<g ${markAttributes(`${s.label} · SR@${t}s = ${v.toFixed(1)}%`, h.color)}>
+      `<g ${markAttributes(`${s.label} · SR@${t}s = ${v.toFixed(1)}% (210 eps)`, h.color)}>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" class="hit"/>
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${h.color}" stroke="#fff" stroke-width="1"/>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${h.color}" stroke="#fff" stroke-width="1"/>
       </g>`).join('');
-    return `<path d="${path}" fill="none" stroke="${h.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"${ds}/>${dots}`;
+    return `<path d="${path}" fill="none" stroke="${h.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${ds}/>${dots}`;
   }).join('');
-  const curveXs = [22, 114, 240, 336, 440];
   const curveLegend = series.map((s, i) => {
     const h = harnessById(s.id);
-    const lx = curveXs[i];
+    const row = i < 4 ? 0 : 1;
+    const col = i < 4 ? i : i - 4;
+    const lx = 26 + col * 128;
+    const ly = 230 + row * 18;
     const ds = s.dashed ? ' stroke-dasharray="4 2"' : '';
-    return `<line x1="${lx}" y1="236" x2="${lx + 14}" y2="236" stroke="${h.color}" stroke-width="2.4"${ds}/>
-      <text x="${lx + 18}" y="240" style="font:600 10.5px var(--sans);fill:var(--ink-2)">${s.label.replace(' (30t)', '').replace(' (10t)', '')}</text>`;
+    return `<line x1="${lx}" y1="${ly}" x2="${lx + 14}" y2="${ly}" stroke="${h.color}" stroke-width="2.3"${ds}/>
+      <text x="${lx + 18}" y="${ly + 3.5}" style="font:600 10.5px var(--sans);fill:var(--ink-2)">${s.label}</text>`;
   }).join('');
   $('#curve-svg').innerHTML = `${deadline300}${gridY}${gridX}
     <path class="axis-line" d="M${cx0} ${cy0}V${cy1}H${cx1}"/>
-    <text class="chart-label" x="${cx0}" y="20">SR@t (%)</text>
-    <text class="tick" x="286" y="218" text-anchor="middle">Wall-clock budget t (seconds, incl. VLM thinking)</text>
+    <text class="chart-label" x="${cx0}" y="20">SR@t (%) · All 7 Harnesses (30t)</text>
+    <text class="tick" x="286" y="213" text-anchor="middle">Wall-clock budget t (seconds, incl. VLM thinking)</text>
     ${lines}${curveLegend}`;
 
-  // 2. Time-Aware Rank Reversal (Untimed SR% vs Time-SPL vs AT-SR(600))
+  // 2. Time-Aware Rank Reversal across ALL 7 full-suite Astra harnesses (sorted by AT-SR(600))
   const a30 = data.leaderboard.gpt63.rows;
-  const revRows = [
-    { ...a30.find(r => r.id === 'rpent'), tag: '#1 AT-SR' },
-    { ...a30.find(r => r.id === 'embodiedevo'), tag: '#1 SR' },
-    { ...a30.find(r => r.id === 'enpire'), tag: '' },
-    { ...a30.find(r => r.id === 'zero_shot'), tag: 'Fastest' },
-    { ...data.paired10Rows.find(r => r.id === 'roborsi'), allSr: 70.0, tag: '10t*', sep: true }
+  const revOrder = [
+    ['rpent', '#1 AT-SR'], ['embodiedevo', '#1 SR'], ['enpire', ''],
+    ['aspire', ''], ['seek', 'Fastest'], ['zero_shot', 'Control'], ['roborsi', '#7 AT-SR']
   ];
+  const revRows = revOrder.map(([id, tag]) => ({ ...a30.find(r => r.id === id), tag }));
   const rx0 = 112, rx1 = 482;
   const RX = v => rx0 + (v / 80) * (rx1 - rx0);
   const revLegend = [['#CEC6BA', 'Untimed SR%'], ['#255278', 'Time-SPL'], ['#184A3D', 'AT-SR(600)']].map(([c, l], i) =>
@@ -1273,9 +1257,8 @@ function drawResultsAnalysis() {
      <text x="${rx0 + i * 114 + 14}" y="19" style="font:600 11px var(--sans);fill:var(--ink-2)">${l}</text>`).join('');
   const revBars = revRows.map((r, i) => {
     const h = harnessById(r.id);
-    const y = 38 + i * 40 + (r.sep ? 8 : 0);
-    const sepLine = r.sep ? `<line x1="12" y1="${y - 6}" x2="508" y2="${y - 6}" stroke="var(--line-strong)" stroke-dasharray="4 3"/>` : '';
-    const nm = h.id === 'zero_shot' ? 'Zero-Shot' : (r.sep ? h.name + '*' : h.name);
+    const y = 34 + i * 39;
+    const nm = h.id === 'zero_shot' ? 'Zero-Shot' : h.name;
     const tip = `${nm} · Untimed ${r.allSr.toFixed(1)}% · Time-SPL ${r.timeSpl.toFixed(1)} · AT-SR(600) ${r.at600.toFixed(1)} · Avg Wall ${r.avgWall.toFixed(1)}s`;
     const bars = [
       [r.allSr, '#CEC6BA', '#6B645C'],
@@ -1283,68 +1266,71 @@ function drawResultsAnalysis() {
       [r.at600, '#184A3D', '#184A3D']
     ].map(([v, col, tc], k) => {
       const bw = Math.max(2, RX(v) - rx0);
-      return `<rect x="${rx0}" y="${y + k * 10}" width="${rx1 - rx0}" height="8" rx="2.5" fill="#F2EDE5"/>
-        <rect x="${rx0}" y="${y + k * 10}" width="${bw.toFixed(1)}" height="8" rx="2.5" fill="${col}"/>
-        <text x="${(rx0 + bw + 5).toFixed(1)}" y="${y + k * 10 + 7.5}" style="font:${k === 2 ? 700 : 500} 10px var(--mono);fill:${tc}">${v.toFixed(1)}</text>`;
+      return `<rect x="${rx0}" y="${y + k * 9.5}" width="${rx1 - rx0}" height="7.5" rx="2" fill="#F2EDE5"/>
+        <rect x="${rx0}" y="${y + k * 9.5}" width="${bw.toFixed(1)}" height="7.5" rx="2" fill="${col}"/>
+        <text x="${(rx0 + bw + 5).toFixed(1)}" y="${y + k * 9.5 + 7}" style="font:${k === 2 ? 700 : 500} 9.8px var(--mono);fill:${tc}">${v.toFixed(1)}</text>`;
     }).join('');
-    return `${sepLine}<g ${markAttributes(tip, h.color)}>
-      <rect class="hit" x="4" y="${y - 3}" width="512" height="36" rx="6"/>
-      <text x="12" y="${y + 13}" style="font:700 12px var(--sans);fill:${h.color}">${nm}</text>
-      ${r.tag ? `<text x="12" y="${y + 27}" style="font:600 9.5px var(--mono);fill:var(--ink-3)">${r.tag}</text>` : ''}
+    return `<g ${markAttributes(tip, h.color)}>
+      <rect class="hit" x="4" y="${y - 3}" width="512" height="34" rx="6"/>
+      <text x="12" y="${y + 12}" style="font:700 11.8px var(--sans);fill:${h.color}">${nm}</text>
+      ${r.tag ? `<text x="12" y="${y + 25}" style="font:600 9.2px var(--mono);fill:var(--ink-3)">${r.tag}</text>` : ''}
       ${bars}
     </g>`;
   }).join('');
   $('#reversal-svg').innerHTML = `${revLegend}${revBars}`;
 
-  // 3. Per-Step VLM Thinking Latency (s/step) — Why Lightweight Harnesses Matter
+  // 3. Per-Step VLM Thinking Latency (s/step) across ALL 7 full-suite Astra harnesses
   const speedRows = [
-    { id: 'zero_shot', sec: 4.9, note: '1.0× baseline · 111s pass', col: '#2F6B3A' },
+    { id: 'seek', sec: 4.1, note: '0.8× ZS · 137.5s avg · fastest', col: '#1B7A68' },
+    { id: 'zero_shot', sec: 4.9, note: '1.0× baseline · 111.2s pass', col: '#57514A' },
     { id: 'rpent', sec: 7.5, note: '1.5× · #1 AT-SR (47.7)', col: '#65487D' },
     { id: 'enpire', sec: 8.8, note: '1.8× · gated policies', col: '#255278' },
+    { id: 'aspire', sec: 8.8, note: '1.8× · 93.1% retention', col: '#184A3D' },
     { id: 'embodiedevo', sec: 9.4, note: '1.9× · #1 untimed SR (70.0%)', col: '#B05224' },
-    { id: 'roborsi', sec: 20.2, note: '4.1× · heavy reflection (10t*)', col: '#A63838' }
+    { id: 'roborsi', sec: 23.8, note: '4.9× · 609.9s avg · #7 AT-SR (8.8)', col: '#A63838' }
   ];
   const lx0 = 114, lx1 = 442;
-  const LX = v => lx0 + (v / 22) * (lx1 - lx0);
+  const LX = v => lx0 + (v / 26) * (lx1 - lx0);
   $('#latency-bars').innerHTML = `
-    <text x="12" y="18" class="tick">HARNESS (GPT-6.3 ASTRA)</text>
+    <text x="12" y="18" class="tick">HARNESS (GPT-6.3 ASTRA · 30T)</text>
     <text x="506" y="18" class="tick" text-anchor="end">WALL TIME / STEP</text>
     ${speedRows.map((r, i) => {
       const h = harnessById(r.id);
-      const y = 44 + i * 36;
+      const y = 42 + i * 34;
       const bw = Math.max(4, LX(r.sec) - lx0);
-      const nm = h.id === 'zero_shot' ? 'Zero-Shot' : (h.id === 'roborsi' ? 'RoboRSI*' : h.name);
+      const nm = h.id === 'zero_shot' ? 'Zero-Shot' : h.name;
       const tip = `${nm}: ${r.sec.toFixed(1)} s/step (${r.note})`;
       return `<g ${markAttributes(tip, r.col)}>
-        <rect class="hit" x="4" y="${y - 16}" width="512" height="32" rx="6"/>
-        <text x="12" y="${y + 4}" style="font:700 12.5px var(--sans);fill:${r.col}">${nm}</text>
-        <rect x="${lx0}" y="${y - 8}" width="${lx1 - lx0}" height="16" rx="4.5" fill="#F2EDE5" stroke="#E5DED2" stroke-width="0.6"/>
-        <rect x="${lx0}" y="${y - 8}" width="${bw.toFixed(1)}" height="16" rx="4.5" fill="${r.col}" fill-opacity=".88"/>
-        <text x="${(lx0 + bw + 8).toFixed(1)}" y="${y + 4}" style="font:700 11.5px var(--mono);fill:${r.col}">${r.sec.toFixed(1)}s</text>
-        <rect x="466" y="${y - 9}" width="42" height="18" rx="9" fill="${r.col}" fill-opacity=".12"/>
-        <text x="487" y="${y + 4}" text-anchor="middle" style="font:700 10.5px var(--mono);fill:${r.col}">${(r.sec / 4.9).toFixed(1)}×</text>
+        <rect class="hit" x="4" y="${y - 15}" width="512" height="30" rx="6"/>
+        <text x="12" y="${y + 4}" style="font:700 12px var(--sans);fill:${r.col}">${nm}</text>
+        <rect x="${lx0}" y="${y - 7.5}" width="${lx1 - lx0}" height="15" rx="4" fill="#F2EDE5" stroke="#E5DED2" stroke-width="0.6"/>
+        <rect x="${lx0}" y="${y - 7.5}" width="${bw.toFixed(1)}" height="15" rx="4" fill="${r.col}" fill-opacity=".88"/>
+        <text x="${(lx0 + bw + 7).toFixed(1)}" y="${y + 4}" style="font:700 11px var(--mono);fill:${r.col}">${r.sec.toFixed(1)}s</text>
+        <rect x="466" y="${y - 8.5}" width="42" height="17" rx="8.5" fill="${r.col}" fill-opacity=".12"/>
+        <text x="487" y="${y + 3.5}" text-anchor="middle" style="font:700 10px var(--mono);fill:${r.col}">${(r.sec / 4.9).toFixed(1)}×</text>
       </g>`;
     }).join('')}`;
 
-  // 4. Cross-Backbone Capacity Threshold & Pilot Diagnostics
+  // 4. Cross-Backbone Capacity Threshold & 9-Task Neon Replication
   const bbRows = [
     { label: 'Astra · EmbodiedEvo (30t)', metric: 'OOD SR', val: 68.9, sub: '+55.6 pp vs ZS', col: '#184A3D' },
     { label: 'Astra · RPent (30t)', metric: 'AT-SR(600)', val: 47.7, sub: '67.1% @ 300s', col: '#65487D' },
-    { label: 'Luna · Best of 7 (30t)', metric: 'OOD SR', val: 2.2, sub: '1,470 eps stall', col: '#8A837A' },
-    { label: 'Neon Pilot · EmbodiedEvo', metric: 'AT-SR(600)', val: 64.4, sub: '91.7% OOD · 204s', col: '#B05224' },
-    { label: 'Neon Pilot · RoboRSI', metric: 'AT-SR(600)', val: 33.0, sub: '100% SR → 427s', col: '#A63838' }
+    { label: 'Astra · RoboRSI (30t)', metric: 'AT-SR(600)', val: 8.8, sub: '50% OOD → 610s', col: '#A63838' },
+    { label: 'Neon 9t · EmbodiedEvo', metric: 'AT-SR(600)', val: 25.4, sub: '51.9% OOD · 446s', col: '#B05224' },
+    { label: 'Neon 9t · RoboRSI', metric: 'AT-SR(600)', val: 12.4, sub: '51.9% OOD · 1.6%@300s', col: '#C45A3B' },
+    { label: 'Luna · Best of 7 (30t)', metric: 'OOD SR', val: 2.2, sub: '1,470 eps stall', col: '#8A837A' }
   ];
-  const bx0 = 196, bx1 = 448;
+  const bx0 = 212, bx1 = 452;
   const BX = v => bx0 + (v / 100) * (bx1 - bx0);
   $('#backbone-bars').innerHTML = `
     <text x="12" y="18" class="tick">BACKBONE · FINDING</text>
     <text x="506" y="18" class="tick" text-anchor="end">SCORE (0–100)</text>
     ${bbRows.map((r, i) => {
-      const y = 44 + i * 36;
+      const y = 42 + i * 38;
       const bw = Math.max(4, BX(r.val) - bx0);
       const tip = `${r.label} · ${r.metric} = ${r.val.toFixed(1)} (${r.sub})`;
       return `<g ${markAttributes(tip, r.col)}>
-        <rect class="hit" x="4" y="${y - 16}" width="512" height="32" rx="6"/>
+        <rect class="hit" x="4" y="${y - 16}" width="512" height="34" rx="6"/>
         <text x="12" y="${y + 1}" style="font:700 11.5px var(--sans);fill:var(--ink)">${r.label}</text>
         <text x="12" y="${y + 13}" style="font:500 9.5px var(--mono);fill:var(--ink-3)">${r.metric} · ${r.sub}</text>
         <rect class="empty-track" x="${bx0}" y="${y - 7}" width="${bx1 - bx0}" height="14" rx="5"/>

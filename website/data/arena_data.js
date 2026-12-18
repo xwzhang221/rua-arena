@@ -1,77 +1,77 @@
 // RUA-Arena Structured Benchmark, Full-HD Media & Verified Leaderboard Data
 
 window.RUA_DATA = {
-  // Full-width 1920x1080 @ 30fps Cinematic Film (74.0s) with 6 clickable conceptual chapters
+  // Full-width 1920x1080 @ 30fps Cinematic Film (40.4s) with 6 clickable chapters
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261218a",
-    poster: "assets/posters/hero_showreel.jpg?v=20261218a",
-    duration: 74.0,
+    video: "assets/videos/hero_showreel.mp4?v=20261218b",
+    poster: "assets/posters/hero_showreel.jpg?v=20261218b",
+    duration: 40.4,
     chapters: [
       {
-        id: "agent",
+        id: "cover",
         num: "01",
-        icon: "terminal",
-        short: "Robot Use",
-        title: "What is a Robot-Use Agent?",
-        meta: "RGB Only · Live 3-Camera Triptych · 6-DoF JSON-RPC Tool API",
+        icon: "grid",
+        short: "Cover & Wall",
+        title: "RUA-Arena · 25 Workspaces",
+        meta: "539 Instances · 1,470 Evaluation Episodes · 7 Harnesses · ×4 Arms",
         start: 0.0,
-        end: 10.6,
-        caption: "A vision-language model uses RGB views to choose 6-DoF robot tool calls — receiving no simulator depth or ground-truth poses."
+        end: 6.2,
+        caption: "The camera pulls back to reveal 25 furnished workspaces and the manipulation tasks staged in each one."
       },
       {
-        id: "practice",
+        id: "tasks",
         num: "02",
-        icon: "gear",
-        short: "Embodied RSI",
-        title: "What Changes During Practice?",
-        meta: "Recursive Self-Improvement · Frozen VLM Weights · Evolving Harness",
-        start: 10.6,
-        end: 19.0,
-        caption: "The harness practices on Dev, reads task feedback, and revises its code, skills, or memory while base VLM weights stay frozen."
+        icon: "target",
+        short: "Tasks & Scenes",
+        title: "Furnished Workspaces & Everyday Physical Tasks",
+        meta: "Walnut Dining · Executive Office · Modern Kitchen · Marble Island",
+        start: 6.2,
+        end: 18.6,
+        caption: "Four indoor setups show how the evaluator judges a task by the physical state the robot leaves behind."
       },
       {
-        id: "protocol",
+        id: "mechanisms",
         num: "03",
-        icon: "layers",
-        short: "Freeze Gate",
-        title: "How Do We Isolate Harness Quality?",
-        meta: "1 Pinned VLM · 7 Official Harnesses · SHA-256 Seal · OS Anti-Cheat Firewall",
-        start: 19.0,
-        end: 29.0,
-        caption: "Six harnesses practice while Zero-Shot skips practice; every artifact is SHA-256 hashed, mounted read-only, and evaluated blind."
+        icon: "gear",
+        short: "Mechanisms",
+        title: "Objects That Obey Real Contact Physics",
+        meta: "Spring Drawers · Articulated Doors · Occluded Stacks · Latches",
+        start: 18.6,
+        end: 22.8,
+        caption: "Close-up survey of articulated doors, spring-loaded drawers, toddler-safety cartons, collapsible baskets, and precision tableware."
       },
       {
-        id: "shifts",
+        id: "robots",
         num: "04",
         icon: "robot_arm",
-        short: "Six Shifts",
-        title: "What Survives a Change of Conditions?",
-        meta: "539 Verified Instances · 8 Furnished Rooms · 4 Robots · 6 OOD Shift Axes",
-        start: 29.0,
-        end: 46.4,
-        caption: "Evaluate the frozen harness under controlled Scene, Object, Task Rule, Instruction, Cross-Embodiment, and 5-in-1 Multi-Axis shifts."
+        short: "Four Robots",
+        title: "Four Robots, One Frozen Harness",
+        meta: "Franka Panda · UR5e + 2F-85 · Dual ARX X5 · Dual I2RT YAM",
+        start: 22.8,
+        end: 27.0,
+        caption: "Watch two single-arm robots and two bimanual robots execute simultaneously in real time under the same frozen harness."
       },
       {
-        id: "findings",
+        id: "agent",
         num: "05",
-        icon: "target",
-        short: "Findings",
-        title: "Who Leads When Thinking Takes Time?",
-        meta: "+55.6 pp OOD Gain · AT-SR(600) Rank Reversal · Lightweight Frontier",
-        start: 46.4,
-        end: 67.6,
-        caption: "On GPT-6.3 Astra, EmbodiedEvo leads untimed transfer (+55.6 pp) while RPent overtakes #1 under AT-SR(600) as heavy reflection collapses to 5.7% at 300s."
+        icon: "terminal",
+        short: "Live Agent",
+        title: "Full Autonomous Rollout & Multi-Axis OOD Wipe",
+        meta: "Frozen Skill · Live Front & Synchronized Wrists · 6-DoF JSON-RPC",
+        start: 27.0,
+        end: 36.2,
+        caption: "Complete zero-spin bimanual tray rollout with live synchronized left and right wrist RGB feeds, followed by a five-axis shift wipe."
       },
       {
-        id: "challenge",
+        id: "overview",
         num: "06",
-        icon: "grid",
-        short: "Your Harness",
-        title: "Benchmark Your Harness on RUA-Arena",
-        meta: "1,470 Isolated Episodes · OOD SR · AT-SR(600) · Time-SPL",
-        start: 67.6,
-        end: 74.0,
-        caption: "Pin your VLM, practice on Dev, freeze your harness, and report both held-out OOD generalization and time-aware performance."
+        icon: "layers",
+        short: "Overview",
+        title: "Complete Benchmark Architecture & 7-Harness Frontier",
+        meta: "8 Rooms · 539 Instances · 1,470 Episodes · Full 7-Harness Astra Results",
+        start: 36.2,
+        end: 40.4,
+        caption: "See how the task suite, Practice → Freeze → Transfer protocol, and full 7-harness GPT-6.3 Astra frontier fit together."
       }
     ]
   },
@@ -274,44 +274,47 @@ window.RUA_DATA = {
       label: "GPT-6.3 Astra",
       provider: "openai",
       org: "OpenAI",
-      pill: "4/7 Full · 10t Paired",
-      status: "Full 30-task sweeps (210 eps/harness) complete for Zero-Shot, RPent, ENPIRE, and EmbodiedEvo. ASPIRE, RoboRSI (10/30 paired), and SEEK full sweeps are running.",
+      pill: "30/30 · 1,470 eps",
+      status: "Complete 30-task sweep across all 7 official harnesses (1,470/1,470 episodes). EmbodiedEvo leads untimed OOD SR (68.9%), RPent leads every time-aware metric (AT-SR 47.7, Time-SPL 56.9), and heavy-reflection RoboRSI drops to #7 under wall-clock scoring (AT-SR 8.8).",
       rows: [
         { id: "embodiedevo", dev: 76.7, scene: 83.3, object: 63.3, task: 56.7, instr: 76.7, emb: 73.3, comp: 60.0, ood: 68.9, score: 76.6, gap: 7.8, drsi: 55.6,
           allSr: 70.0, avgWall: 255.5, passWall: 230.4, oodWall: 258.4, secPerStep: 9.4, sr180: 17.6, sr240: 45.7, sr300: 60.0, sr450: 69.0, at300: 18.6, at600: 43.1, timeSpl: 49.3, tts: 365 },
         { id: "rpent", dev: 73.3, scene: 80.0, object: 66.7, task: 60.0, instr: 66.7, emb: 70.0, comp: 60.0, ood: 67.2, score: 73.3, gap: 6.1, drsi: 53.9,
           allSr: 68.1, avgWall: 192.7, passWall: 179.6, oodWall: 196.1, secPerStep: 7.5, sr180: 37.6, sr240: 60.0, sr300: 67.1, sr450: 67.6, at300: 27.8, at600: 47.7, timeSpl: 56.9, tts: 283 },
-        { id: "enpire", dev: 63.3, scene: 63.3, object: 50.0, task: 53.3, instr: 70.0, emb: 63.3, comp: 40.0, ood: 56.7, score: 62.3, gap: 6.6, drsi: 43.4,
+        { id: "enpire", dev: 63.3, scene: 63.3, object: 50.0, task: 53.3, instr: 70.0, emb: 63.3, comp: 40.0, ood: 56.7, score: 62.3, gap: 6.7, drsi: 43.3,
           allSr: 57.6, avgWall: 223.7, passWall: 217.6, oodWall: 223.6, secPerStep: 8.8, sr180: 15.7, sr240: 37.6, sr300: 53.8, sr450: 57.6, at300: 16.3, at600: 36.7, timeSpl: 40.7, tts: 388 },
+        { id: "roborsi", dev: 63.3, scene: 63.3, object: 43.3, task: 40.0, instr: 60.0, emb: 56.7, comp: 36.7, ood: 50.0, score: 57.4, gap: 13.3, drsi: 36.7,
+          allSr: 51.9, avgWall: 609.9, passWall: 541.8, oodWall: 613.4, secPerStep: 23.8, sr180: 0.0, sr240: 0.0, sr300: 1.9, sr450: 16.7, at300: 0.1, at600: 8.8, timeSpl: 16.8, tts: 1175 },
+        { id: "aspire", dev: 40.0, scene: 43.3, object: 33.3, task: 40.0, instr: 46.7, emb: 33.3, comp: 26.7, ood: 37.2, score: 44.3, gap: 2.8, drsi: 23.9,
+          allSr: 37.6, avgWall: 278.5, passWall: 249.4, oodWall: 283.4, secPerStep: 8.8, sr180: 5.7, sr240: 18.1, sr300: 30.0, sr450: 36.2, at300: 7.8, at600: 22.0, timeSpl: 23.5, tts: 740 },
+        { id: "seek", dev: 33.3, scene: 20.0, object: 16.7, task: 23.3, instr: 36.7, emb: 16.7, comp: 10.0, ood: 20.6, score: 29.9, gap: 12.8, drsi: 7.2,
+          allSr: 22.4, avgWall: 137.5, passWall: 126.2, oodWall: 144.4, secPerStep: 4.1, sr180: 19.5, sr240: 21.0, sr300: 21.4, sr450: 22.4, at300: 13.2, at600: 17.7, timeSpl: 20.5, tts: 614 },
         { id: "zero_shot", dev: 13.3, scene: 13.3, object: 13.3, task: 20.0, instr: 6.7, emb: 10.0, comp: 16.7, ood: 13.3, score: 21.3, gap: 0.0, drsi: 0.0,
-          allSr: 13.3, avgWall: 148.3, passWall: 111.2, oodWall: 145.1, secPerStep: 4.9, sr180: 12.9, sr240: 13.3, sr300: 13.3, sr450: 13.3, at300: 8.4, at600: 10.9, timeSpl: 13.0, tts: 1112 },
-        { id: "roborsi", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, score: null, gap: null, drsi: null, partialTag: "10/30 paired" },
-        { id: "aspire", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, score: null, gap: null, drsi: null, partialTag: "Running" },
-        { id: "seek", dev: null, scene: null, object: null, task: null, instr: null, emb: null, comp: null, ood: null, score: null, gap: null, drsi: null, partialTag: "Running" }
+          allSr: 13.3, avgWall: 148.3, passWall: 111.2, oodWall: 145.1, secPerStep: 4.9, sr180: 12.9, sr240: 13.3, sr300: 13.3, sr450: 13.3, at300: 8.4, at600: 10.9, timeSpl: 13.0, tts: 1112 }
       ]
     },
     neon: {
       label: "Gemini 4 Neon",
       provider: "google",
       org: "Google",
-      pill: "2/30 Pilot · 7/7",
+      pill: "9/30 Cohort · 7/7",
       isPilot: true,
-      status: "Early 2-task pilot (S08 Detour Board Push + D06 Sleeve Slide Extract, 14 eps/harness = 98 eps) across all 7 harnesses. Full 30-task sweep is in progress.",
+      status: "Completed 9-task cohort across all 7 harnesses (S01, S02, S07, S08, D02, D03, D04, D05, D06 — 63 eps/harness = 441 eps). Remaining 21 task families are running.",
       rows: [
-        { id: "roborsi", dev: 100.0, scene: 100.0, object: 100.0, task: 100.0, instr: 100.0, emb: 100.0, comp: 100.0, ood: 100.0, score: 100.0, gap: 0.0, drsi: 50.0,
-          allSr: 100.0, avgWall: 427.0, passWall: 427.0, oodWall: 435.7, secPerStep: 26.6, sr180: 0.0, sr240: 0.0, sr300: 7.1, sr450: 78.6, at300: 0.2, at600: 33.0, timeSpl: 38.1, tts: 427 },
-        { id: "embodiedevo", dev: 100.0, scene: 100.0, object: 100.0, task: 100.0, instr: 100.0, emb: 50.0, comp: 100.0, ood: 91.7, score: 91.7, gap: 8.3, drsi: 41.7,
-          allSr: 92.9, avgWall: 204.3, passWall: 183.9, oodWall: 218.1, secPerStep: 13.4, sr180: 57.1, sr240: 64.3, sr300: 85.7, sr450: 92.9, at300: 36.8, at600: 64.4, timeSpl: 74.3, tts: 220 },
-        { id: "enpire", dev: 100.0, scene: 100.0, object: 100.0, task: 100.0, instr: 100.0, emb: 100.0, comp: 50.0, ood: 91.7, score: 93.3, gap: 8.3, drsi: 41.7,
-          allSr: 92.9, avgWall: 216.9, passWall: 200.7, oodWall: 221.9, secPerStep: 15.7, sr180: 28.6, sr240: 78.6, sr300: 92.9, sr450: 92.9, at300: 30.7, at600: 61.8, timeSpl: 69.0, tts: 234 },
-        { id: "rpent", dev: 100.0, scene: 100.0, object: 100.0, task: 0.0, instr: 100.0, emb: 100.0, comp: 0.0, ood: 66.7, score: 71.7, gap: 33.3, drsi: 16.7,
-          allSr: 71.4, avgWall: 315.2, passWall: 280.2, oodWall: 316.5, secPerStep: 13.8, sr180: 0.0, sr240: 28.6, sr300: 50.0, sr450: 71.4, at300: 11.5, at600: 38.1, timeSpl: 43.0, tts: 441 },
-        { id: "zero_shot", dev: 50.0, scene: 100.0, object: 50.0, task: 50.0, instr: 50.0, emb: 0.0, comp: 50.0, ood: 50.0, score: 65.8, gap: 0.0, drsi: 0.0,
-          allSr: 50.0, avgWall: 316.9, passWall: 272.0, oodWall: 324.7, secPerStep: 19.4, sr180: 7.1, sr240: 7.1, sr300: 42.9, sr450: 42.9, at300: 8.8, at600: 27.3, timeSpl: 25.8, tts: 634 },
-        { id: "aspire", dev: 50.0, scene: 50.0, object: 50.0, task: 0.0, instr: 100.0, emb: 0.0, comp: 0.0, ood: 33.3, score: 37.5, gap: 16.7, drsi: -16.7,
-          allSr: 35.7, avgWall: 289.5, passWall: 163.5, oodWall: 286.4, secPerStep: 10.4, sr180: 28.6, sr240: 28.6, sr300: 35.7, sr450: 35.7, at300: 16.2, at600: 26.0, timeSpl: 30.3, tts: 811 },
-        { id: "seek", dev: 100.0, scene: 0.0, object: 0.0, task: 0.0, instr: 50.0, emb: 0.0, comp: 0.0, ood: 8.3, score: 20.0, gap: 91.7, drsi: -41.7,
-          allSr: 21.4, avgWall: 422.4, passWall: 262.3, oodWall: 451.3, secPerStep: 12.1, sr180: 0.0, sr240: 7.1, sr300: 21.4, sr450: 21.4, at300: 2.7, at600: 12.1, timeSpl: 11.7, tts: 1971 }
+        { id: "embodiedevo", dev: 55.6, scene: 33.3, object: 33.3, task: 77.8, instr: 55.6, emb: 55.6, comp: 55.6, ood: 51.9, score: 63.9, gap: 3.7, drsi: 29.6,
+          allSr: 52.4, avgWall: 446.0, passWall: 363.2, oodWall: 454.1, secPerStep: 16.9, sr180: 15.9, sr240: 22.2, sr300: 28.6, sr450: 44.4, at300: 11.4, at600: 25.4, timeSpl: 31.9, tts: 851 },
+        { id: "roborsi", dev: 66.7, scene: 55.6, object: 55.6, task: 44.4, instr: 55.6, emb: 55.6, comp: 44.4, ood: 51.9, score: 62.5, gap: 14.8, drsi: 29.6,
+          allSr: 54.0, avgWall: 574.1, passWall: 517.8, oodWall: 576.9, secPerStep: 22.0, sr180: 0.0, sr240: 0.0, sr300: 1.6, sr450: 17.5, at300: 0.1, at600: 12.4, timeSpl: 18.5, tts: 1064 },
+        { id: "enpire", dev: 55.6, scene: 55.6, object: 55.6, task: 44.4, instr: 66.7, emb: 66.7, comp: 11.1, ood: 50.0, score: 61.5, gap: 5.6, drsi: 27.8,
+          allSr: 50.8, avgWall: 435.5, passWall: 389.5, oodWall: 441.2, secPerStep: 16.8, sr180: 7.9, sr240: 17.5, sr300: 22.2, sr450: 39.7, at300: 7.8, at600: 21.0, timeSpl: 26.8, tts: 857 },
+        { id: "rpent", dev: 44.4, scene: 55.6, object: 55.6, task: 22.2, instr: 77.8, emb: 55.6, comp: 22.2, ood: 48.1, score: 57.9, gap: -3.7, drsi: 25.9,
+          allSr: 47.6, avgWall: 453.4, passWall: 396.3, oodWall: 454.8, secPerStep: 16.5, sr180: 1.6, sr240: 6.3, sr300: 15.9, sr450: 36.5, at300: 3.1, at600: 18.2, timeSpl: 23.2, tts: 952 },
+        { id: "zero_shot", dev: 22.2, scene: 33.3, object: 11.1, task: 33.3, instr: 11.1, emb: 33.3, comp: 11.1, ood: 22.2, score: 35.0, gap: 0.0, drsi: 0.0,
+          allSr: 22.2, avgWall: 634.1, passWall: 407.7, oodWall: 639.0, secPerStep: 21.9, sr180: 1.6, sr240: 1.6, sr300: 11.1, sr450: 17.5, at300: 2.5, at600: 8.3, timeSpl: 8.8, tts: 2853 },
+        { id: "aspire", dev: 11.1, scene: 11.1, object: 22.2, task: 11.1, instr: 33.3, emb: 11.1, comp: 0.0, ood: 14.8, score: 23.4, gap: -3.7, drsi: -7.4,
+          allSr: 14.3, avgWall: 484.9, passWall: 325.1, oodWall: 487.8, secPerStep: 15.6, sr180: 6.3, sr240: 6.3, sr300: 7.9, sr450: 11.1, at300: 3.8, at600: 7.1, timeSpl: 8.6, tts: 3395 },
+        { id: "seek", dev: 33.3, scene: 0.0, object: 0.0, task: 11.1, instr: 33.3, emb: 11.1, comp: 0.0, ood: 9.3, score: 20.7, gap: 24.1, drsi: -13.0,
+          allSr: 12.7, avgWall: 644.2, passWall: 500.6, oodWall: 659.7, secPerStep: 18.8, sr180: 0.0, sr240: 1.6, sr300: 4.8, sr450: 7.9, at300: 0.7, at600: 2.9, timeSpl: 4.5, tts: 5073 }
       ]
     },
     luna: {
@@ -319,9 +322,9 @@ window.RUA_DATA = {
       provider: "openai",
       org: "OpenAI",
       pill: "30/30 · 1,470 eps",
-      status: "Complete 30-task sweep across all 7 harnesses (1,470/1,470 episodes). Exposes a clear backbone capacity threshold where all harnesses stall below 2.5% OOD SR.",
+      status: "Complete 30-task sweep across all 7 harnesses (1,470/1,470 episodes). Exposes a clear backbone capacity threshold where all harnesses stall at or below 2.2% OOD SR.",
       rows: [
-        { id: "embodiedevo", dev: 3.3, scene: 3.3, object: 0.0, task: 3.3, instr: 0.0, emb: 3.3, comp: 3.3, ood: 2.2, score: 7.3, gap: 1.1, drsi: 0.5,
+        { id: "embodiedevo", dev: 3.3, scene: 3.3, object: 0.0, task: 3.3, instr: 0.0, emb: 3.3, comp: 3.3, ood: 2.2, score: 7.3, gap: 1.1, drsi: 0.6,
           allSr: 2.4, avgWall: 427.1, passWall: 406.8, oodWall: 440.5, secPerStep: 14.8, sr180: 0.0, sr240: 0.0, sr300: 0.0, sr450: 1.9, at300: 0.0, at600: 0.8, timeSpl: 0.9, tts: 17936 },
         { id: "zero_shot", dev: 0.0, scene: 0.0, object: 0.0, task: 3.3, instr: 0.0, emb: 6.7, comp: 0.0, ood: 1.7, score: 3.5, gap: -1.7, drsi: 0.0,
           allSr: 1.4, avgWall: 264.4, passWall: 170.1, oodWall: 259.0, secPerStep: 7.9, sr180: 1.0, sr240: 1.0, sr300: 1.4, sr450: 1.4, at300: 0.6, at600: 1.0, timeSpl: 1.2, tts: 18505 },
@@ -339,24 +342,17 @@ window.RUA_DATA = {
     }
   },
 
-  // Paired 10-task GPT-6.3 Astra comparison (70 episodes/harness, including RoboRSI)
-  paired10Rows: [
-    { id: "rpent", sr: 72.9, ood: 75.0, avgWall: 205.9, passWall: 198.9, oodWall: 207.6, secPerStep: 8.6, sr240: 57.1, sr300: 70.0, sr450: 71.4, at300: 26.1, at600: 48.7, timeSpl: 61.2, tts: 283 },
-    { id: "embodiedevo", sr: 72.9, ood: 73.3, avgWall: 255.3, passWall: 236.6, oodWall: 257.3, secPerStep: 10.0, sr240: 42.9, sr300: 60.0, sr450: 71.4, at300: 19.2, at600: 44.1, timeSpl: 55.0, tts: 350 },
-    { id: "enpire", sr: 61.4, ood: 58.3, avgWall: 204.0, passWall: 210.2, oodWall: 202.4, secPerStep: 9.1, sr240: 41.4, sr300: 57.1, sr450: 61.4, at300: 19.1, at600: 39.9, timeSpl: 48.8, tts: 332 },
-    { id: "roborsi", sr: 70.0, ood: 68.3, avgWall: 476.3, passWall: 445.7, oodWall: 480.3, secPerStep: 20.2, sr240: 0.0, sr300: 5.7, sr450: 31.4, at300: 0.2, at600: 18.3, timeSpl: 28.1, tts: 680 },
-    { id: "zero_shot", sr: 5.7, ood: 5.0, avgWall: 148.8, passWall: 105.9, oodWall: 144.9, secPerStep: 4.9, sr240: 5.7, sr300: 5.7, sr450: 5.7, at300: 3.7, at600: 4.7, timeSpl: 5.7, tts: 2604 }
-  ],
-
-  // Verified cumulative anytime success curves SR@t (60s-600s) on GPT-6.3 Astra
+  // Verified cumulative anytime success curves SR@t (60s-600s) across ALL 7 harnesses on GPT-6.3 Astra (30 tasks, 210 eps each)
   timeCurves: {
     times: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600],
     series: [
-      { id: "rpent", label: "RPent (30t)", dashed: false, vals: [0.0, 7.1, 37.6, 60.0, 67.1, 67.1, 67.6, 67.6, 68.1, 68.1] },
-      { id: "embodiedevo", label: "EmbodiedEvo (30t)", dashed: false, vals: [0.0, 0.5, 17.6, 45.7, 60.0, 65.7, 67.6, 69.5, 70.0, 70.0] },
-      { id: "enpire", label: "ENPIRE (30t)", dashed: false, vals: [0.0, 0.5, 15.7, 37.6, 53.8, 56.2, 57.6, 57.6, 57.6, 57.6] },
-      { id: "zero_shot", label: "Zero-Shot (30t)", dashed: false, vals: [1.0, 8.1, 12.9, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3] },
-      { id: "roborsi", label: "RoboRSI* (10t)", dashed: true, vals: [0.0, 0.0, 0.0, 0.0, 5.7, 30.0, 30.0, 34.3, 44.3, 65.7] }
+      { id: "rpent", label: "RPent", dashed: false, vals: [0.0, 7.1, 37.6, 60.0, 67.1, 67.1, 67.6, 67.6, 68.1, 68.1] },
+      { id: "embodiedevo", label: "EmbodiedEvo", dashed: false, vals: [0.0, 0.5, 17.6, 45.7, 60.0, 65.7, 67.6, 69.5, 70.0, 70.0] },
+      { id: "enpire", label: "ENPIRE", dashed: false, vals: [0.0, 0.5, 15.7, 37.6, 53.8, 56.2, 57.6, 57.6, 57.6, 57.6] },
+      { id: "aspire", label: "ASPIRE", dashed: false, vals: [0.0, 0.0, 5.7, 18.1, 30.0, 35.2, 36.2, 37.1, 37.6, 37.6] },
+      { id: "seek", label: "SEEK", dashed: false, vals: [2.9, 12.9, 19.5, 21.0, 21.4, 21.9, 22.4, 22.4, 22.4, 22.4] },
+      { id: "zero_shot", label: "Zero-Shot", dashed: false, vals: [1.0, 8.1, 12.9, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3] },
+      { id: "roborsi", label: "RoboRSI", dashed: true, vals: [0.0, 0.0, 0.0, 0.0, 1.9, 12.4, 14.8, 17.6, 22.4, 32.4] }
     ]
   },
 
@@ -364,10 +360,10 @@ window.RUA_DATA = {
     { id: "zero_shot", gpt63S: 18.9, gpt63D: 7.8, neonS: null, neonD: null, lunaS: 1.1, lunaD: 2.2 },
     { id: "rpent", gpt63S: 65.6, gpt63D: 68.9, neonS: null, neonD: null, lunaS: 1.1, lunaD: 0.0 },
     { id: "enpire", gpt63S: 57.8, gpt63D: 55.6, neonS: null, neonD: null, lunaS: 0.0, lunaD: 1.1 },
-    { id: "aspire", gpt63S: null, gpt63D: null, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 },
+    { id: "aspire", gpt63S: 42.2, gpt63D: 32.2, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 },
     { id: "embodiedevo", gpt63S: 58.9, gpt63D: 78.9, neonS: null, neonD: null, lunaS: 2.2, lunaD: 2.2 },
-    { id: "roborsi", gpt63S: null, gpt63D: null, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 },
-    { id: "seek", gpt63S: null, gpt63D: null, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 }
+    { id: "roborsi", gpt63S: 37.8, gpt63D: 62.2, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 },
+    { id: "seek", gpt63S: 31.1, gpt63D: 10.0, neonS: null, neonD: null, lunaS: 0.0, lunaD: 0.0 }
   ],
 
   ablationRows: [
