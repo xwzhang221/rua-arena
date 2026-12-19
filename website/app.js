@@ -363,8 +363,8 @@ function inspect() {
   $('#seal-artifact').textContent = harness.artifact;
   $('#transfer-access').textContent = baseline ? 'Zero-shot · 458 held-out' : 'Read-only · 458 held-out';
   $('#flow-note').innerHTML = {
-    practice: baseline ? 'The stateless zero-shot baseline bypasses Stage 1 practice. Select any of the six RSI harnesses below to inspect which artifact layers evolve.'
-      : `${harness.name} practices across 81 development layouts under a matched budget, iteratively diagnosing failures and patching its ${harness.artifact.toLowerCase()} while base VLM weights remain frozen.`,
+    practice: baseline ? 'The stateless zero-shot baseline skips Stage 1 practice. Select any of the six RSI harnesses below to inspect how it fits Dev tasks under a fixed trial budget.'
+      : `${harness.name} practices across 81 Dev layouts under a fixed attempt budget—measuring fitting speed as it diagnoses failures and patches its ${harness.artifact.toLowerCase()} with frozen VLM weights.`,
     freeze: baseline ? 'The zero-shot control carries no practice artifacts into Stage 2, serving as the reference lower bound for Δ<sub>RSI</sub>.'
       : `The Freeze Gate hashes ${harness.name}'s ${harness.artifact.toLowerCase()} with SHA-256 and mounts it read-only inside a fresh OS-isolated sandbox for every test episode.`,
     transfer: '<strong>Dual-axis offline grading</strong><span>OOD Macro SR</span><span>Overfit Gap</span><span>Δ<sub>RSI</sub></span><span>AT-SR(600)</span><span>Time-SPL (SPL<sub>t</sub>)</span>'

@@ -8,12 +8,12 @@
   <meta name="theme-color" content="#F6F2EC">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261219c">
+  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261219d">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261216b">
-  <link rel="stylesheet" href="styles.css?v=20261219c">
-  <script defer src="data/arena_data.js?v=20261219c"></script>
-  <script defer src="app.js?v=20261219c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261219d">
+  <script defer src="data/arena_data.js?v=20261219d"></script>
+  <script defer src="app.js?v=20261219d"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
@@ -30,7 +30,7 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="resources">
-        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261219b"><span data-icon="paper"></span>Paper PDF</a>
+        <a class="paper-link" target="_blank" rel="noopener" href="static/paper/RUA-Arena_ICML2027.pdf?v=20261219d"><span data-icon="paper"></span>Paper PDF</a>
         <a class="repo-link" target="_blank" rel="noopener" href="https://github.com/xwzhang221/rua-arena" aria-label="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
         <button class="btn square" id="menu" aria-controls="navigation" aria-label="Open menu" aria-expanded="false" data-icon="menu"></button>
       </div>
@@ -55,7 +55,7 @@
         </div>
       </div>
       <div class="actions">
-        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261219b" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
+        <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261219d" target="_blank" rel="noopener"><span data-icon="paper"></span>Read Paper PDF</a>
         <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub Repository</a>
         <a href="#bench"><span data-icon="sliders"></span>6-Axis Bench <span data-icon="down"></span></a>
         <a href="#leaderboard"><span data-icon="chart"></span>Leaderboard <span data-icon="down"></span></a>
@@ -64,7 +64,7 @@
       <div class="showreel">
         <figure>
           <div id="hero-player">
-            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261219c"></video>
+            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261219d"></video>
             <div class="film-time" aria-hidden="true"><span id="elapsed">0:00</span> / <span id="runtime"></span></div>
             <div id="hero-tools" class="tools"></div>
             <div class="seg-bar" id="seg-bar" role="group" aria-label="Showreel chapters"></div>
@@ -78,7 +78,7 @@
     <section class="wrap" id="protocol">
       <div class="eyebrow">Evaluation Protocol<span>01 / 06</span></div>
       <h2>Practice, Freeze, Transfer</h2>
-      <p class="lead">Select a stage or any of the seven harnesses below to inspect how artifacts evolve across development trials, get sealed via SHA-256, and transfer zero-shot under OS-level isolation.</p>
+      <p class="lead">RUA-Arena separates two complementary axes: fixed-budget practice on Dev measures how fast a harness fits a task, while frozen Stage 2 rollouts measure how well its learned artifacts generalize across six distribution shifts.</p>
       <div class="card pipeline" role="group" aria-label="Evaluation stages" data-stage="practice">
         <button id="practice" aria-pressed="true" aria-controls="practice-flow behavior">
           <strong>Stage 1 · Unfrozen Practice</strong><span>Practice</span>
@@ -134,7 +134,7 @@ rule: dual-arm sync</pre>
           <div class="p-traits">
             <span><span data-cicon="snowflake"></span>Frozen VLM</span>
             <span><span data-cicon="checkmark"></span>Writable workspace</span>
-            <span><span data-cicon="transfer"></span>Matched Dev budget</span>
+            <span><span data-cicon="transfer"></span>Fixed budget · fitting speed</span>
           </div>
         </div>
 
@@ -204,7 +204,7 @@ rule: dual-arm sync</pre>
 
           <div class="p-traits">
             <span><span data-cicon="lock"></span>Immutable artifacts</span>
-            <span><span data-cicon="robot_arm"></span>1 rollout / split</span>
+            <span><span data-cicon="target"></span>Zero-shot generalization</span>
             <span><span data-cicon="dismiss"></span>No test rewards</span>
           </div>
         </div>
@@ -539,7 +539,7 @@ rule: dual-arm sync</pre>
 
   <footer class="wrap">
     <a class="brand" href="#top"><img src="assets/favicon.svg?v=20261216b" width="30" height="30" alt="">RUA-Arena</a>
-    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261219b" target="_blank" rel="noopener">Paper PDF</a>
+    <a href="static/paper/RUA-Arena_ICML2027.pdf?v=20261219d" target="_blank" rel="noopener">Paper PDF</a>
     <a href="https://github.com/xwzhang221/rua-arena" target="_blank" rel="noopener">GitHub</a>
     <a href="#top">Back to top <span data-icon="up"></span></a>
   </footer>
