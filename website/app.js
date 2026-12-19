@@ -1313,7 +1313,7 @@ function drawResultsAnalysis() {
 
   // 4. Cross-Backbone Capacity Threshold & 9-Task Neon Replication
   const bbRows = [
-    { label: 'Astra · EmbodiedEvo (30t)', metric: 'OOD SR', val: 68.9, sub: '+55.6 pp vs ZS', col: '#184A3D' },
+    { label: 'Astra · EmbodiedEvo (30t)', metric: 'OOD SR', val: 68.9, sub: '+55.6% vs ZS', col: '#184A3D' },
     { label: 'Astra · RPent (30t)', metric: 'AT-SR(600)', val: 47.7, sub: '67.1% @ 300s', col: '#65487D' },
     { label: 'Astra · RoboRSI (30t)', metric: 'AT-SR(600)', val: 8.8, sub: '50% OOD → 610s', col: '#A63838' },
     { label: 'Neon 9t · EmbodiedEvo', metric: 'AT-SR(600)', val: 25.4, sub: '51.9% OOD · 446s', col: '#B05224' },

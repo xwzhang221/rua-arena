@@ -1,44 +1,44 @@
 // RUA-Arena Structured Benchmark, Full-HD Media & Verified Leaderboard Data
 
 window.RUA_DATA = {
-  // Full-width 1920x1080 @ 30fps Cinematic Film (40.4s) with 6 clickable chapters
+  // Full-width 1920x1080 @ 30fps Cinematic Film (41.0s) — Controlled 6-Axis Generalization First!
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261218b",
-    poster: "assets/posters/hero_showreel.jpg?v=20261218b",
-    duration: 40.4,
+    video: "assets/videos/hero_showreel.mp4?v=20261219a",
+    poster: "assets/posters/hero_showreel.jpg?v=20261219a",
+    duration: 41.0,
     chapters: [
       {
         id: "cover",
         num: "01",
         icon: "grid",
         short: "Cover & Wall",
-        title: "RUA-Arena · 25 Workspaces",
+        title: "RUA-Arena · 25 Living Workspaces",
         meta: "539 Instances · 1,470 Evaluation Episodes · 7 Harnesses · ×4 Arms",
         start: 0.0,
-        end: 6.2,
-        caption: "The camera pulls back to reveal 25 furnished workspaces and the manipulation tasks staged in each one."
+        end: 6.0,
+        caption: "The camera pulls back from a live bimanual tray rollout to reveal 25 furnished manipulation workspaces."
+      },
+      {
+        id: "generalization",
+        num: "02",
+        icon: "sparkles",
+        short: "6-Axis Shifts",
+        title: "Controlled 6-Axis Generalization · Live Matrix & Wipe",
+        meta: "Scene · Object · Task Rule · Instruction · Embodiment · Multi-Axis",
+        start: 6.0,
+        end: 17.6,
+        caption: "All six camera-locked worlds run live in sync, followed by a Dev-to-5-in-1 wipe with active shift diff and multi-task instruction tiers."
       },
       {
         id: "tasks",
-        num: "02",
+        num: "03",
         icon: "target",
         short: "Tasks & Scenes",
-        title: "Furnished Workspaces & Everyday Physical Tasks",
-        meta: "Walnut Dining · Executive Office · Modern Kitchen · Marble Island",
-        start: 6.2,
-        end: 18.6,
-        caption: "Four indoor setups show how the evaluator judges a task by the physical state the robot leaves behind."
-      },
-      {
-        id: "mechanisms",
-        num: "03",
-        icon: "gear",
-        short: "Mechanisms",
-        title: "Objects That Obey Real Contact Physics",
-        meta: "Spring Drawers · Articulated Doors · Occluded Stacks · Latches",
-        start: 18.6,
-        end: 22.8,
-        caption: "Close-up survey of articulated doors, spring-loaded drawers, toddler-safety cartons, collapsible baskets, and precision tableware."
+        title: "Contact-Rich Manipulation & Real Physics Mechanisms",
+        meta: "30 Task Families · 8 Indoor Rooms · Live 2×2 & 3×2 Rollouts",
+        start: 17.6,
+        end: 25.6,
+        caption: "Four flagship indoor setups and six interactive physical mechanisms execute live under real rigid-body contact dynamics."
       },
       {
         id: "robots",
@@ -47,20 +47,20 @@ window.RUA_DATA = {
         short: "Four Robots",
         title: "Four Robots, One Frozen Harness",
         meta: "Franka Panda · UR5e + 2F-85 · Dual ARX X5 · Dual I2RT YAM",
-        start: 22.8,
-        end: 27.0,
-        caption: "Watch two single-arm robots and two bimanual robots execute simultaneously in real time under the same frozen harness."
+        start: 25.6,
+        end: 29.8,
+        caption: "Two single-arm and two bimanual embodiments execute simultaneously in real time under the same SHA-256 frozen harness."
       },
       {
         id: "agent",
         num: "05",
         icon: "terminal",
         short: "Live Agent",
-        title: "Full Autonomous Rollout & Multi-Axis OOD Wipe",
-        meta: "Frozen Skill · Live Front & Synchronized Wrists · 6-DoF JSON-RPC",
-        start: 27.0,
-        end: 36.2,
-        caption: "Complete zero-spin bimanual tray rollout with live synchronized left and right wrist RGB feeds, followed by a five-axis shift wipe."
+        title: "Closed-Loop Autonomous Rollout & Live Dual Wrists",
+        meta: "Frozen Skill · Synchronized Front & Wrist RGB · 6-DoF JSON-RPC",
+        start: 29.8,
+        end: 36.6,
+        caption: "Full zero-spin bimanual tray transfer with live left and right wrist RGB streams, JSON-RPC tool calls, and offline verification."
       },
       {
         id: "overview",
@@ -69,9 +69,9 @@ window.RUA_DATA = {
         short: "Overview",
         title: "Complete Benchmark Architecture & 7-Harness Frontier",
         meta: "8 Rooms · 539 Instances · 1,470 Episodes · Full 7-Harness Astra Results",
-        start: 36.2,
-        end: 40.4,
-        caption: "See how the task suite, Practice → Freeze → Transfer protocol, and full 7-harness GPT-6.3 Astra frontier fit together."
+        start: 36.6,
+        end: 41.0,
+        caption: "Overview of the eight rooms, curated tasks, Practice → Freeze → Transfer pipeline, and complete 7-harness GPT-6.3 Astra frontier."
       }
     ]
   },
