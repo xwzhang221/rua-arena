@@ -333,36 +333,48 @@ $('#hero-tools').append(toggle, control('expand', 'Expand showreel', () => {
 }));
 playbackLabel();
 
-// The selected stage and harness jointly determine the inspector readout.
-// Stretch only the shaft so each arrowhead stays the same size at every breakpoint.
-const connector = `<svg class="connector" aria-hidden="true">
-  <line class="stream" x2="100%" y1="6" y2="6"/><path d="M-7 1.5 -1 6 -7 10.5"/></svg>`;
-$$('.route div + div, .seal').forEach(node => node.insertAdjacentHTML('afterbegin', connector));
-$('.seal').insertAdjacentHTML('beforeend', connector);
+// The selected stage and harness jointly drive the unfolded Fig-2-aligned protocol & inspector.
 const stages = $$('.pipeline button');
 let activeStage = stages[0];
 let harness = data.harnesses[1];
+const harnessLayers = {
+  zero_shot: [],
+  rpent: ['memory'],
+  seek: ['memory'],
+  enpire: ['code'],
+  embodiedevo: ['code', 'memory'],
+  aspire: ['skills'],
+  roborsi: ['skills']
+};
 function inspect() {
   stages.forEach(button => button.setAttribute('aria-pressed', button === activeStage));
   const stage = activeStage.id;
-  $('.pipeline').dataset.stage = stage;
+  const pipe = $('.pipeline');
+  const baseline = harness.id === 'zero_shot';
+  pipe.dataset.stage = stage;
+  pipe.dataset.baseline = baseline ? 'true' : 'false';
+  const activeLayers = harnessLayers[harness.id] || [];
+  $$('.p-layer').forEach(el => {
+    const hit = activeLayers.includes(el.dataset.layer);
+    el.dataset.active = hit ? 'true' : 'false';
+    el.dataset.dim = !baseline && !hit ? 'true' : 'false';
+  });
   $('#seal-name').textContent = harness.name;
   $('#seal-artifact').textContent = harness.artifact;
-  const baseline = harness.id === 'zero_shot';
-  $('#transfer-access').textContent = baseline ? harness.artifact : 'Read-only';
+  $('#transfer-access').textContent = baseline ? 'Zero-shot · 458 held-out' : 'Read-only · 458 held-out';
   $('#flow-note').innerHTML = {
-    practice: baseline ? 'The zero-shot baseline skips practice. Select an RSI harness to inspect its feedback loop.'
-      : `${harness.name} can use multiple trials on each development instance to refine its ${harness.artifact.toLowerCase()}.`,
-    freeze: baseline ? 'The zero-shot baseline has no artifact to seal or mount.'
-      : `The evaluator seals the ${harness.artifact.toLowerCase()} and mounts it read-only in a fresh workspace.`,
-    transfer: '<strong>Offline post-rollout grading</strong><span>OOD Macro SR</span><span>Overfit Gap</span><span>Retention</span><span>Δ<sub>RSI</sub></span>'
+    practice: baseline ? 'The stateless zero-shot baseline bypasses Stage 1 practice. Select any of the six RSI harnesses below to inspect which artifact layers evolve.'
+      : `${harness.name} practices across 81 development layouts under a matched budget, iteratively diagnosing failures and patching its ${harness.artifact.toLowerCase()} while base VLM weights remain frozen.`,
+    freeze: baseline ? 'The zero-shot control carries no practice artifacts into Stage 2, serving as the reference lower bound for Δ<sub>RSI</sub>.'
+      : `The Freeze Gate hashes ${harness.name}'s ${harness.artifact.toLowerCase()} with SHA-256 and mounts it read-only inside a fresh OS-isolated sandbox for every test episode.`,
+    transfer: '<strong>Dual-axis offline grading</strong><span>OOD Macro SR</span><span>Overfit Gap</span><span>Δ<sub>RSI</sub></span><span>AT-SR(600)</span><span>Time-SPL (SPL<sub>t</sub>)</span>'
   }[stage];
   const status = $('#active-stage');
   status.dataset.stage = stage;
   status.textContent = activeStage.querySelector('strong').textContent;
   const freeze = baseline
-    ? 'The stateless control carries no artifacts into evaluation.'
-    : 'The evaluator hashes this artifact and mounts it read-only for every held-out rollout.';
+    ? 'The stateless control carries no artifacts into evaluation and establishes the reference for ΔRSI.'
+    : 'The evaluator hashes this artifact with SHA-256, mounts it read-only, and audits integrity after every held-out rollout.';
   const [label, behavior] = {
     practice: ['Practice behavior', harness.practiceBehavior],
     freeze: ['Freeze contract', freeze],

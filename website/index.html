@@ -8,12 +8,12 @@
   <meta name="theme-color" content="#F6F2EC">
   <meta property="og:title" content="RUA-Arena · Benchmarking Recursive Self-Improvement for Robot-Use Agents">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261219a">
+  <meta property="og:image" content="assets/posters/hero_showreel.jpg?v=20261219c">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261216b">
-  <link rel="stylesheet" href="styles.css?v=20261216b">
-  <script defer src="data/arena_data.js?v=20261219a"></script>
-  <script defer src="app.js?v=20261219a"></script>
+  <link rel="stylesheet" href="styles.css?v=20261219c">
+  <script defer src="data/arena_data.js?v=20261219c"></script>
+  <script defer src="app.js?v=20261219c"></script>
 </head>
 <body>
   <a href="#top" class="skip">Skip to content</a>
@@ -64,7 +64,7 @@
       <div class="showreel">
         <figure>
           <div id="hero-player">
-            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261219a"></video>
+            <video aria-label="RUA-Arena showreel" width="1920" height="1080" muted playsinline loop preload="auto" poster="assets/posters/hero_showreel.jpg?v=20261219c"></video>
             <div class="film-time" aria-hidden="true"><span id="elapsed">0:00</span> / <span id="runtime"></span></div>
             <div id="hero-tools" class="tools"></div>
             <div class="seg-bar" id="seg-bar" role="group" aria-label="Showreel chapters"></div>
@@ -78,63 +78,220 @@
     <section class="wrap" id="protocol">
       <div class="eyebrow">Evaluation Protocol<span>01 / 06</span></div>
       <h2>Practice, Freeze, Transfer</h2>
-      <p class="lead">Select a stage and a harness to see what it learns during practice, what gets frozen, and how it acts on a new task.</p>
+      <p class="lead">Select a stage or any of the seven harnesses below to inspect how artifacts evolve across development trials, get sealed via SHA-256, and transfer zero-shot under OS-level isolation.</p>
       <div class="card pipeline" role="group" aria-label="Evaluation stages" data-stage="practice">
         <button id="practice" aria-pressed="true" aria-controls="practice-flow behavior">
-          <strong>Stage 1 · Practice</strong><span>Practice</span>
+          <strong>Stage 1 · Unfrozen Practice</strong><span>Practice</span>
         </button>
         <div id="practice-flow" class="flow">
-          <div class="route">
-            <div><span data-cicon="camera"></span>Dev RGB<small>81 instances</small></div>
-            <div><span data-cicon="python"></span>Edit code,<br>skills &amp; memory</div>
-            <div><span data-cicon="robot_arm"></span>Execute</div>
-            <div><span data-cicon="checkmark"></span>Oracle<br>reward</div>
-            <svg class="feedback" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path class="stream" d="M100 0 V10 Q100 16 94 16 H6 Q0 16 0 10 V1" vector-effect="non-scaling-stroke"/></svg>
+          <div class="p-vlm-row">
+            <div class="p-vlm-chip">
+              <span data-cicon="snowflake"></span>
+              <div><b>Pinned Foundation VLM</b><small>Weights frozen · shared by all 7</small></div>
+            </div>
+            <div class="p-dev-chip">
+              <img src="assets/studio/shift__D23_double_door_cabinet__Dev.jpg" alt="D03 Dev world">
+              <div><b>D03 · Dev World</b><small>81 Dev layouts · Trial k = 1..K</small></div>
+            </div>
           </div>
-          <dl class="contracts">
-            <div><dt>Workspace</dt><dd>Writable</dd></div>
-            <div><dt>Trials</dt><dd>Unlimited</dd></div>
-            <div><dt>Rewards</dt><dd>Enabled</dd></div>
-          </dl>
+
+          <div class="p-harness-frame">
+            <div class="p-frame-cap"><span data-cicon="layers"></span>Unfolded Adaptive Harness (6 RSI Systems)</div>
+            <div class="p-layers">
+              <div class="p-layer" data-layer="code">
+                <div class="p-layer-hd"><span data-cicon="code"></span><b>Policy Code</b></div>
+                <pre class="p-mini-code"><span>+ def open_doors():</span>
+  move("both", hinge)</pre>
+                <div class="p-layer-pills"><span>ENPIRE</span><span>EmbodiedEvo</span></div>
+              </div>
+              <div class="p-layer" data-layer="skills">
+                <div class="p-layer-hd"><span data-cicon="puzzle"></span><b>Skill Library</b></div>
+                <pre class="p-mini-code"><span>✓ grasp_handle_v3</span>
+├─ pull_arc · └─ stow</pre>
+                <div class="p-layer-pills"><span>ASPIRE</span><span>RoboRSI</span></div>
+              </div>
+              <div class="p-layer" data-layer="memory">
+                <div class="p-layer-hd"><span data-cicon="brain_real"></span><b>Memory &amp; Rules</b></div>
+                <pre class="p-mini-code"><span># lesson_04: clear</span>
+rule: dual-arm sync</pre>
+                <div class="p-layer-pills"><span>RPent</span><span>SEEK</span></div>
+              </div>
+            </div>
+            <div class="p-iter-bar" aria-label="Iterative self-improvement cycle">
+              <div class="p-trials">
+                <span class="t-fail">T<sub>1</sub> FAIL</span>
+                <span class="t-arr">→</span>
+                <span class="t-ok">T<sub>K</sub> ✓</span>
+              </div>
+              <span class="p-step"><b>1. Diagnose</b><small>RGB &amp; fail cue</small></span>
+              <span class="p-arr">→</span>
+              <span class="p-step"><b>2. VLM Reflect</b><small>propose diff</small></span>
+              <span class="p-arr">→</span>
+              <span class="p-step p-patch"><b>3. Patch v<sub>k</sub>→v<sub>k+1</sub></b><small>update workspace</small></span>
+            </div>
+          </div>
+
+          <div class="p-traits">
+            <span><span data-cicon="snowflake"></span>Frozen VLM</span>
+            <span><span data-cicon="checkmark"></span>Writable workspace</span>
+            <span><span data-cicon="transfer"></span>Matched Dev budget</span>
+          </div>
         </div>
+
         <button id="freeze" aria-pressed="false" aria-controls="freeze-flow behavior">
           <strong>Freeze Gate</strong><span>Freeze</span>
         </button>
         <div id="freeze-flow" class="flow">
-          <div class="seal">
-            <span class="seal-icons"><span data-cicon="snowflake"></span><span data-cicon="lock"></span></span>
-            <strong>SHA-256 artifact seal</strong>
-            <small>Read-only bind mount</small>
+          <div class="p-seal-head">
+            <span data-cicon="snowflake"></span><span data-cicon="lock"></span>
+            <b>Immutable Seal</b>
+          </div>
+          <div class="p-seal-steps">
+            <div class="p-sstep"><b>SHA-256 Digest</b><small>hash every artifact file</small></div>
+            <span class="p-sarr">↓</span>
+            <div class="p-sstep"><b>Read-Only Mount</b><small>zero test-time writes</small></div>
+            <span class="p-sarr">↓</span>
+            <div class="p-sstep"><b>Fresh Sandbox</b><small>post-episode audit</small></div>
           </div>
           <div class="artifact"><b id="seal-name"></b><span id="seal-artifact"></span></div>
+          <div class="p-zs-bypass" id="zs-bypass">
+            <span data-cicon="bot"></span>
+            <div><b>Zero-Shot Control</b><small>bypasses Stage 1 (Δ<sub>RSI</sub> baseline)</small></div>
+          </div>
         </div>
+
         <button id="transfer" aria-pressed="false" aria-controls="transfer-flow behavior">
-          <strong>Stage 2 · Zero-Shot OOD Transfer</strong><span>Transfer</span>
+          <strong>Stage 2 · Frozen OOD Transfer</strong><span>Transfer</span>
         </button>
         <div id="transfer-flow" class="flow">
-          <div class="route">
-            <div><span data-cicon="folder_color"></span>Frozen artifact<small id="transfer-access"></small></div>
-            <div><span data-cicon="transfer"></span>One autonomous<br>closed-loop rollout<small>458 held-out instances</small></div>
-            <div><span data-cicon="chart_bar"></span>Offline grading<small>After each rollout</small></div>
+          <div class="p-ood-top">
+            <div class="p-shift-grid" aria-label="Six controlled shift axes">
+              <div style="--ac:#255278"><span data-cicon="home"></span><b>Scene</b><small>74</small></div>
+              <div style="--ac:#3B7A47"><span data-cicon="cube"></span><b>Object</b><small>74</small></div>
+              <div style="--ac:#B05224"><span data-cicon="sliders"></span><b>Task</b><small>74</small></div>
+              <div style="--ac:#65487D"><span data-cicon="chat"></span><b>Instr.</b><small>81</small></div>
+              <div style="--ac:#1B7A68"><span data-cicon="robot_arm"></span><b>Emb.</b><small>81</small></div>
+              <div style="--ac:#A63838"><span data-cicon="sparkles"></span><b>Multi</b><small>74</small></div>
+            </div>
+            <div class="p-ood-shot">
+              <div class="p-ood-img">
+                <img src="assets/studio/shift__D23_double_door_cabinet__G-All.jpg" alt="D03 5-in-1 OOD rollout">
+                <span class="p-ood-badge">5-IN-1 OOD</span>
+              </div>
+              <div class="p-ood-meta">
+                <div><b>D03 · Frozen Rollout</b><small id="transfer-access">Read-only · 458 held-out</small></div>
+                <span class="p-timer">t<sub>wall</sub></span>
+              </div>
+            </div>
           </div>
-          <div class="firewall">
-            <strong><span data-cicon="shield"></span>Anti-Cheat Firewall</strong>
-            Blocks simulator depth, 3D poses, USD files, test rewards and retries.
+
+          <div class="p-grader">
+            <div class="p-grader-hd">
+              <span data-cicon="server"></span><b>Offline Grader &amp; Dual-Axis Diagnostics</b>
+              <small>deterministic predicates · no VLM judge</small>
+            </div>
+            <div class="p-grader-cols">
+              <div class="p-gcol" style="--gc:#A63838">
+                <b><span data-cicon="target"></span>Transfer Quality</b>
+                <code>OOD Macro SR · Gap · Δ<sub>RSI</sub> · Ret.</code>
+              </div>
+              <div class="p-gcol" style="--gc:#B05224">
+                <b><span data-cicon="chart_line"></span><span>Time-Aware (VLM t<sub>wall</sub>)</span></b>
+                <code>AT-SR(600) · SPL<sub>t</sub> · SR@300s · TTS</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-traits">
+            <span><span data-cicon="lock"></span>Immutable artifacts</span>
+            <span><span data-cicon="robot_arm"></span>1 rollout / split</span>
+            <span><span data-cicon="dismiss"></span>No test rewards</span>
           </div>
         </div>
+
         <p class="flow-note" aria-live="polite" id="flow-note"></p>
-        <div class="protocol-specs">
-          <div class="ps-item">
-            <div class="ps-head"><span data-cicon="camera"></span><strong>RGB-Only 6-DoF API</strong></div>
-            <p class="ps-code"><code>look()</code> <code>move(arm, pose6d)</code> <code>gripper(arm, w)</code> <code>set_compliance(k)</code> <code>park()</code></p>
+
+        <div class="protocol-arch">
+          <div class="pa-iso">
+            <div class="pa-head">
+              <span data-cicon="shield"></span>
+              <strong>Isolated Execution &amp; RGB-Only Interface</strong>
+              <em>narrow JSON-RPC channel</em>
+            </div>
+            <div class="pa-bridge-grid">
+              <div class="pa-node pa-sandbox">
+                <div class="pa-node-hd">Unprivileged Agent Sandbox</div>
+                <div class="pa-node-row"><span data-cicon="bot"></span><span>Harness Process</span><code>no web</code></div>
+                <div class="pa-node-row"><span data-cicon="lock"></span><span>Sealed Volume</span><code>RO</code></div>
+                <div class="pa-perc">
+                  <div class="pa-perc-hd"><span data-cicon="eye"></span><b>Shared RGB</b><small>2 sys.</small></div>
+                  <div class="pa-perc-pills"><span>SAM 3.1</span><span>Depth-Anything-3</span></div>
+                </div>
+              </div>
+
+              <div class="pa-mid">
+                <div class="pa-api">
+                  <div class="pa-api-hd"><span>6-DoF Action API →</span><small>JSON-RPC</small></div>
+                  <code>look() · move(pose6d) · gripper() · compliance()</code>
+                </div>
+                <div class="pa-fw">
+                  <b><span data-cicon="shield"></span>Anti-Cheat Firewall</b>
+                  <div><span>⊗ No Depth</span><span>⊗ No 3D Poses/USD</span><span>⊗ No GT</span></div>
+                </div>
+                <div class="pa-rgb">
+                  <div class="pa-rgb-thumbs">
+                    <img class="pa-front" src="assets/wrists/front.jpg" alt="Front RGB camera">
+                    <div class="pa-wrists">
+                      <img src="assets/wrists/left_wrist.jpg" alt="Left wrist RGB">
+                      <img src="assets/wrists/right_wrist.jpg" alt="Right wrist RGB">
+                    </div>
+                  </div>
+                  <div class="pa-rgb-copy">
+                    <b>← RGB-Only + Proprio</b>
+                    <small>Front 640×480 + wrists · intrinsics · joints</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pa-node pa-sim">
+                <div class="pa-node-hd">Privileged Isaac Sim Server</div>
+                <div class="pa-sim-row"><span data-cicon="chip"></span><div><b>Sealed Physics &amp; RTX</b><small>rigid contact · IK / impedance</small></div></div>
+                <div class="pa-sim-row"><span data-cicon="checkmark"></span><div><b>Hidden Task Checker</b><small>deterministic final predicates</small></div></div>
+                <div class="pa-sim-row"><span data-cicon="shield"></span><div><b>SHA-256 Post-Audit</b><small>verifies zero artifact mutation</small></div></div>
+              </div>
+            </div>
           </div>
-          <div class="ps-item">
-            <div class="ps-head"><span data-cicon="robot_arm"></span><strong>Four Physical Morphologies</strong></div>
-            <p>Franka Panda (191) · UR5e + 2F-85 (77)<br>Dual ARX X5 (193) · Dual I2RT YAM (78)</p>
-          </div>
-          <div class="ps-item">
-            <div class="ps-head"><span data-cicon="shield"></span><strong>OS Process Isolation</strong></div>
-            <p>JSON-RPC sandbox · read-only frozen mount · private offline post-rollout scoring</p>
+
+          <div class="pa-bots">
+            <div class="pa-head">
+              <span data-cicon="robot_arm"></span>
+              <strong>4 Physical Robot Morphologies</strong>
+              <em>source to target OOD</em>
+            </div>
+            <div class="pa-bot-pairs">
+              <div class="pa-pair">
+                <div class="pa-bot">
+                  <img src="assets/studio/shift__H04_child_safety__Dev.jpg" alt="Franka Panda">
+                  <div><b>Franka Panda</b><small>7-DoF</small><div class="pa-btags"><span class="b-dev">Dev</span><span class="b-ood">OOD</span></div><strong class="b-num" style="color:#184A3D">191 <small>inst.</small></strong></div>
+                </div>
+                <span class="pa-pair-arr">→</span>
+                <div class="pa-bot">
+                  <img src="assets/studio/room__rw_study.jpg" alt="UR5e + 2F-85">
+                  <div><b>UR5e + 2F-85</b><small>6-DoF</small><div class="pa-btags"><span class="b-ood">OOD</span></div><strong class="b-num" style="color:#255278">77 <small>inst.</small></strong></div>
+                </div>
+              </div>
+              <div class="pa-pair">
+                <div class="pa-bot">
+                  <img src="assets/studio/shift__D25_bimanual_tray_carry__G-Scene.jpg" alt="Dual ARX X5">
+                  <div><b>Dual ARX X5</b><small>2×6-DoF</small><div class="pa-btags"><span class="b-dev">Dev</span><span class="b-ood">OOD</span></div><strong class="b-num" style="color:#B05224">193 <small>inst.</small></strong></div>
+                </div>
+                <span class="pa-pair-arr">→</span>
+                <div class="pa-bot">
+                  <img src="assets/studio/shift__D3_spring_drawer__G-All.jpg" alt="Dual I2RT YAM">
+                  <div><b>Dual I2RT YAM</b><small>2×6-DoF</small><div class="pa-btags"><span class="b-ood">OOD</span></div><strong class="b-num" style="color:#65487D">78 <small>inst.</small></strong></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -3,8 +3,8 @@
 window.RUA_DATA = {
   // Full-width 1920x1080 @ 30fps Cinematic Film (41.0s) — Controlled 6-Axis Generalization First!
   heroShowreel: {
-    video: "assets/videos/hero_showreel.mp4?v=20261219a",
-    poster: "assets/posters/hero_showreel.jpg?v=20261219a",
+    video: "assets/videos/hero_showreel.mp4?v=20261219c",
+    poster: "assets/posters/hero_showreel.jpg?v=20261219c",
     duration: 41.0,
     chapters: [
       {
